@@ -93,8 +93,15 @@ enum NativeSpaceWorkspaceLink {
     /// moves focus there.
     static func handlesSwitch(to workspaceId: WorkspaceDescriptor.ID, _ controller: WMController) -> Bool {
         guard isEnabled else { return false }
-        guard let monitorId = controller.workspaceManager.monitorId(for: workspaceId) else { return false }
-        return controller.workspaceManager.activeWorkspace(on: monitorId)?.id != workspaceId
+        let manager = controller.workspaceManager
+        let name = manager.descriptor(for: workspaceId)?.name ?? "?"
+        guard let monitorId = manager.monitorId(for: workspaceId) else {
+            log.notice("switch to workspace \(name): it has no display, left to OmniWM")
+            return false
+        }
+        let showing = manager.activeWorkspace(on: monitorId)?.id == workspaceId
+        log.notice("switch to workspace \(name): \(showing ? "already showing, left to OmniWM" : "asking macOS")")
+        return !showing
     }
 
     /// Switches to the workspace's Desktop by pressing macOS's "Switch to Desktop N" shortcut, as
@@ -120,6 +127,20 @@ enum NativeSpaceWorkspaceLink {
         up.post(tap: .cghidEventTap)
         log.notice("sent Switch to Desktop \(target.desktopNumber)")
         return true
+    }
+
+    private struct PendingFocus {
+        let token: WindowToken
+        let workspaceId: WorkspaceDescriptor.ID
+        let origin: ManagedFocusOrigin
+        let expires: Date
+    }
+
+    private static var pendingFocus: PendingFocus?
+
+    /// Focuses this window once OmniWM has followed macOS to its workspace (within 2 seconds).
+    static func focusAfterSwitch(token: WindowToken, workspaceId: WorkspaceDescriptor.ID, origin: ManagedFocusOrigin) {
+        pendingFocus = PendingFocus(token: token, workspaceId: workspaceId, origin: origin, expires: Date() + 2)
     }
 
     /// macOS's shortcut for "Switch to Desktop N" (symbolic hot keys 118 onward), if it is on.
@@ -230,5 +251,15 @@ enum NativeSpaceWorkspaceLink {
         controller.syncMonitorsToNiriEngine()
         // No focus handoff: macOS has already focused a window on the new Space.
         controller.layoutRefreshController.commitWorkspaceTransition(affectedWorkspaces: switched)
+        if let pending = pendingFocus, switched.contains(pending.workspaceId) {
+            pendingFocus = nil
+            guard Date() < pending.expires,
+                  let monitorId = manager.monitorId(for: pending.workspaceId),
+                  manager.activeWorkspace(on: monitorId)?.id == pending.workspaceId
+            else { return }
+            controller.windowActionHandler.navigateToWindowInternal(
+                token: pending.token, workspaceId: pending.workspaceId, focusOrigin: pending.origin
+            )
+        }
     }
 }

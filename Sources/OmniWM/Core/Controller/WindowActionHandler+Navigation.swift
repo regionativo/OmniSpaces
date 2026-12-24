@@ -12,6 +12,14 @@ extension WindowActionHandler {
         affectedWorkspaces: Set<WorkspaceDescriptor.ID> = [],
         focusOrigin: ManagedFocusOrigin = .keyboardOrProgrammatic
     ) -> Bool {
+        // OmniSpaces: a window on a Desktop not showing: macOS changes Space, then OmniWM focuses it.
+        if affectedWorkspaces.isEmpty, let controller,
+           NativeSpaceWorkspaceLink.handlesSwitch(to: workspaceId, controller),
+           NativeSpaceWorkspaceLink.switchToDesktop(of: workspaceId, controller)
+        {
+            NativeSpaceWorkspaceLink.focusAfterSwitch(token: token, workspaceId: workspaceId, origin: focusOrigin)
+            return true
+        }
         guard let controller,
               let handle = prepareWindowNavigation(token: token, workspaceId: workspaceId)
         else {
