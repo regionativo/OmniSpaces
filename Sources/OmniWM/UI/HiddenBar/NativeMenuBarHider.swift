@@ -29,6 +29,7 @@ final class NativeMenuBarHider {
     @ObservationIgnored private var journalLoaded = false
     @ObservationIgnored private var verifiedVisibility: [String: Bool] = [:]
     private(set) var available = false
+    @ObservationIgnored private var loggedUnavailable = false
 
     init(preferences: NativeMenuBarPreferences? = nil, journalURL: URL? = nil) {
         self.preferences = preferences
@@ -49,6 +50,12 @@ final class NativeMenuBarHider {
             _ = try NativeMenuBarApplications(data: preferences.read())
             available = true
         } catch {
+            if available || !loggedUnavailable {
+                loggedUnavailable = true
+                Self.logger.error(
+                    "Menu bar item settings unavailable: \(String(describing: error), privacy: .public). Hidden bar is off."
+                )
+            }
             available = false
         }
     }
