@@ -14,6 +14,7 @@ extension WindowActionHandler {
     ) -> Bool {
         // OmniSpaces: a window on a Desktop not showing: macOS changes Space, then OmniWM focuses it.
         if affectedWorkspaces.isEmpty, let controller,
+           controller.workspaceManager.layoutReason(for: token) != .nativeFullscreen,
            NativeSpaceWorkspaceLink.handlesSwitch(to: workspaceId, controller),
            NativeSpaceWorkspaceLink.switchToDesktop(of: workspaceId, controller)
         {

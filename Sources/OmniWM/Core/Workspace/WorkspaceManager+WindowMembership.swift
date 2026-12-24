@@ -48,6 +48,7 @@ extension WorkspaceManager {
         let removesNativeFullscreenFocusOwner = activeNativeFullscreenFocusOwnerToken == entry.token
         let departedEntry = settings.workspaces.restoreReopenedAppWindowsUntracked
             ? departingWindowRestoreEntry(for: entry) : nil
+        NativeSpaceWorkspaceLink.noteWindowRemoved(entry, manager: self)
         recordReconcileEvent(
             .windowRemoved(
                 token: entry.token,

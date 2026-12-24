@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // OmniSpaces: each native Space is a workspace.
 
-import CoreGraphics
+import AppKit
 import Foundation
 
 /// Links each display's native Desktops to that display's workspaces by position: Desktop N shows
@@ -154,6 +154,36 @@ enum NativeSpaceWorkspaceLink {
               parameters.count == 3, parameters[1] != 65535
         else { return nil }
         return (CGKeyCode(parameters[1]), CGEventFlags(rawValue: UInt64(parameters[2])))
+    }
+
+    // MARK: windows on other Spaces
+
+    /// Windows last seen on a Desktop that is not showing, which the window server still has on a
+    /// Space. Accessibility does not list them, but they are not gone.
+    static func windowsOnInactiveSpaces(_ entries: [WindowState], controller: WMController) -> [WindowState] {
+        guard isEnabled else { return [] }
+        let topology = controller.workspaceManager.spaceTopology
+        return entries.filter { entry in
+            guard entry.windowId > 0,
+                  let spaceId = topology.spaceForWindow(entry.windowId),
+                  topology.isKnownSpace(spaceId), !topology.isCurrentSpace(spaceId)
+            else { return false }
+            return !SkyLight.shared.spacesForWindow(UInt32(entry.windowId)).isEmpty
+        }
+    }
+
+    /// Logs each window OmniWM stops managing, to find windows dropped while on another Space.
+    static func noteWindowRemoved(_ entry: WindowState, manager: WorkspaceManager) {
+        guard isEnabled, entry.windowId > 0 else { return }
+        let topology = manager.spaceTopology
+        let space = topology.spaceForWindow(entry.windowId)
+        let onCurrent = space.map(topology.isCurrentSpace) ?? false
+        let stillThere = !SkyLight.shared.spacesForWindow(UInt32(entry.windowId)).isEmpty
+        let name = NSRunningApplication(processIdentifier: entry.pid)?.localizedName ?? "pid \(entry.pid)"
+        log.notice(
+            "window \(entry.windowId) (\(name)) removed: last on \(space.map { String($0) } ?? "no Space")"
+                + "\(onCurrent ? " (current)" : ""), \(stillThere ? "STILL in the window server" : "gone")"
+        )
     }
 
     // MARK: windows moved between Spaces (Mission Control drag)
