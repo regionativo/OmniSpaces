@@ -57,6 +57,15 @@ extension TrackpadScrollStyle {
         switch self {
         case .snap: "Snap to Columns"
         case .momentum: "Momentum"
+        case .focus: "Focus Columns"
+        }
+    }
+
+    var localizedCaption: String {
+        switch self {
+        case .momentum: "Free inertial scrolling with rubber-band edges."
+        case .snap: "Scroll snaps to the nearest column."
+        case .focus: "Each swipe moves focus one column; the strip moves only to reveal it."
         }
     }
 }
