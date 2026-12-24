@@ -132,7 +132,9 @@ struct WorldView {
             bars.append(
                 DesiredBarSurface(
                     monitor: monitor,
-                    visible: controller.isWorkspaceBarVisible(on: monitor, resolved: resolved),
+                    // OmniSpaces: the bar would cover the Desktops at the top of Mission Control.
+                    visible: controller.isWorkspaceBarVisible(on: monitor, resolved: resolved)
+                        && !MissionControlWatch.isOpen,
                     snapshot: WorkspaceBarSnapshot(
                         projection: projection,
                         showLabels: resolved.showLabels,
@@ -147,6 +149,7 @@ struct WorldView {
                         barBorder: resolved.barBorder
                     ),
                     retainWhileHidden: controller.canAutoHideWorkspaceBar(on: monitor, resolved: resolved)
+                        || MissionControlWatch.isOpen
                 )
             )
         }
