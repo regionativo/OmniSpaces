@@ -263,9 +263,19 @@ final class ServiceLifecycleManager {
         guard let controller else { return }
         controller.workspaceManager.borderBoundsObservation.invalidate()
         controller.axEventHandler.frameObservations.parkedWindowGeometryRevision &+= 1
+        let baseline = controller.workspaceManager.spaceTopology
+        // OmniSpaces: follow the new Space at once, before focus events can switch workspaces
+        // against a stale topology. The inventory below still settles window membership.
+        if NativeSpaceWorkspaceLink.isEnabled, let sample = controller.spaceTracker.currentTopologySample() {
+            controller.spaceTracker.refresh(
+                using: sample,
+                windowMembershipUpdate: .carryForwardKnown,
+                reconcilesNativeFullscreen: false
+            )
+        }
         topologyInventory.schedule(
             reason: .activeSpaceChanged,
-            baseline: controller.workspaceManager.spaceTopology
+            baseline: baseline
         )
     }
 
