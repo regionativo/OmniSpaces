@@ -66,8 +66,13 @@ extension WorkspaceBarManager {
             case .menu:
                 if let page = hiddenBar.menuSession.page { host.hiddenBarMenu?.update(page: page) }
             case .missingChildren,
-                 .noMenu,
-                 .unavailable:
+                 .noMenu:
+                // The item opens a popover or panel, not a menu: there is nothing to read, so
+                // click the real item instead.
+                Log.hiddenBar.notice("\(key.bundleID) has no readable menu: clicking the item itself")
+                host.closeHiddenBarMenu()
+                hiddenBar.activate(key)
+            case .unavailable:
                 host.hiddenBarMenu?.update(page: .unavailable)
             }
         }
