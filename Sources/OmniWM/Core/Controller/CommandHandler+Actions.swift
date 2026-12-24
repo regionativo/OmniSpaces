@@ -101,6 +101,10 @@ extension CommandHandler {
         navigation: WorkspaceNavigationHandler,
         controller: WMController
     ) -> ExternalCommandResult {
+        // OmniSpaces: let macOS change Space, as ctrl-arrow does; OmniWM follows the Space.
+        if action != .backAndForth, NativeSpaceWorkspaceLink.isEnabled {
+            return NativeSpaceWorkspaceLink.sendSpaceKey(next: action == .next) ? .executed : .noChange
+        }
         let origin = if action == .backAndForth {
             navigation.workspaceBackAndForth()
         } else {
