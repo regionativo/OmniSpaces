@@ -32,6 +32,10 @@ final class HiddenBarController {
     private var activationTask: Task<Void, Never>?
     private var activationGeneration = 0
     private var activeActivation: ActiveActivation?
+    /// Apps whose item opened no readable menu (a popover or panel instead). Their items are
+    /// clicked directly from then on, like `nativeMenuBundleIDs`, without first trying the menu.
+    var bundleIDsWithoutMenu: Set<String> = []
+
     var temporarilyRevealed: Set<String> = [] {
         didSet {
             if !oldValue.isEmpty, temporarilyRevealed.isEmpty, holdsMenuAccess {

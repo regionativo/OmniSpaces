@@ -70,7 +70,9 @@ extension WorkspaceBarManager {
                 // The item opens a popover or panel, not a menu: there is nothing to read, so
                 // click the real item instead.
                 Log.hiddenBar.notice("\(key.bundleID) has no readable menu: clicking the item itself")
+                hiddenBar.bundleIDsWithoutMenu.insert(key.bundleID)
                 host.closeHiddenBarMenu()
+                hiddenBar.dismissPanel()
                 hiddenBar.activate(key)
             case .unavailable:
                 host.hiddenBarMenu?.update(page: .unavailable)
@@ -110,8 +112,10 @@ extension WorkspaceBarManager {
             return
         }
         publishShellHiddenBar(glyphs, placement: placement)
+        // Open under the widget when it draws a button; otherwise under the middle of the bar.
         let panel = barsByMonitor[monitor].map(\.primary.panel)
-        let anchor = panel.flatMap { $0.isVisible ? ShellAnchor(frame: $0.frame, level: $0.level) : nil }
+        let anchor = host.barAnchor(of: widget, on: monitor)
+            ?? panel.flatMap { $0.isVisible ? ShellAnchor(frame: $0.frame, level: $0.level) : nil }
         _ = host.togglePopout(of: widget, on: monitor, anchor: anchor, drawer: ShellPopoutDrawer(
             placement: placement,
             isExemptWindow: { [weak hiddenBar] in hiddenBar?.isExemptWindow($0) == true },
