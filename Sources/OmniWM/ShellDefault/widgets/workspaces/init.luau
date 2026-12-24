@@ -137,6 +137,26 @@ local function hiddenIndicator(item: BarItem, m: Metrics)
             color = full and WHITE or "badge" } }
 end
 
+-- OmniSpaces: a window of this app is in full screen, on its own Space. Styles can replace it with
+-- look.fullscreenIndicator(item, m).
+local function fullscreenIndicator(item: BarItem, m: Metrics)
+    if not item.fullscreen then
+        return nil
+    end
+    if look.fullscreenIndicator then
+        local custom = look.fullscreenIndicator(item, m)
+        if custom then
+            return custom
+        end
+    end
+    local size = math.max(8, m.icon * 0.48)
+    local glyph = math.max(6, m.icon * 0.28)
+    return ui.stack{ align = "bottomLeading", dx = math.max(0, m.margin - m.icon * 0.2),
+        dy = math.max(5, m.icon * 0.1) - m.margin, w = size, h = size, radius = size / 2,
+        fill = "accent",
+        look.glyph{ name = "arrow.up.left.and.arrow.down.right", size = glyph, weight = "bold", color = WHITE } }
+end
+
 local function windowHelp(item: BarItem, bar: Bar): string
     local text
     if item.count > 1 then
@@ -147,6 +167,9 @@ local function windowHelp(item: BarItem, bar: Bar): string
     end
     if bar.badges ~= "off" and item.badge ~= "" then
         text ..= ", " .. string.format("%s notification badge: %s", item.name, item.badge)
+    end
+    if item.fullscreen then
+        text ..= ", full screen"
     end
     return text
 end
@@ -192,6 +215,7 @@ local function windowIcon(item: BarItem, workspace: BarWorkspace, bar: Bar, m: M
     end
     icon[#icon + 1] = notificationBadge(item, bar.badges, m)
     icon[#icon + 1] = hiddenIndicator(item, m)
+    icon[#icon + 1] = fullscreenIndicator(item, m)
     slot[1] = ui.stack(icon)
     return ui.stack(slot)
 end

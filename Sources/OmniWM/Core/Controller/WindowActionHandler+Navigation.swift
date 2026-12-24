@@ -12,6 +12,14 @@ extension WindowActionHandler {
         affectedWorkspaces: Set<WorkspaceDescriptor.ID> = [],
         focusOrigin: ManagedFocusOrigin = .keyboardOrProgrammatic
     ) -> Bool {
+        // OmniSpaces: a full-screen window has its own Space; bring that Space forward.
+        if NativeSpaceWorkspaceLink.isEnabled, let controller,
+           controller.workspaceManager.layoutReason(for: token) == .nativeFullscreen,
+           let record = controller.workspaceManager.nativeFullscreenRecord(for: token)
+        {
+            controller.activateNativeFullscreenPlaceholder(record.originalToken)
+            return true
+        }
         // OmniSpaces: a window on a Desktop not showing: macOS changes Space, then OmniWM focuses it.
         if affectedWorkspaces.isEmpty, let controller,
            controller.workspaceManager.layoutReason(for: token) != .nativeFullscreen,
