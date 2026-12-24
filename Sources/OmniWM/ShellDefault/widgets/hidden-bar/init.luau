@@ -26,11 +26,12 @@ function render(ctx: Context)
     return button
 end
 
-local function glyph(item: HiddenBarItem)
+-- Icons come at their menu bar size; a taller bar draws them larger, to match it.
+local function glyph(item: HiddenBarItem, scale: number)
     if item.image then
-        return ui.image{ image = item.image, w = item.w, h = item.h }
+        return ui.image{ image = item.image, w = item.w * scale, h = item.h * scale }
     end
-    return look.glyph{ name = "app.dashed", w = 16, h = 16, color = "secondaryForeground" }
+    return look.glyph{ name = "app.dashed", w = 16 * scale, h = 16 * scale, color = "secondaryForeground" }
 end
 
 local function lineRanges(widths: { number }, hidden: HiddenBar): { { number } }
@@ -56,7 +57,8 @@ end
 
 function popout(ctx: Context)
     local hidden = ctx.data.hiddenBar
-    local cell = hidden and hidden.cell or 20
+    local scale = math.max(1, look.scale(ctx))
+    local cell = (hidden and hidden.cell or 20) * scale
     if not hidden or #hidden.items == 0 then
         return ui.stack{ w = 140, h = cell + 4,
             look.text{ text = "No hidden items", style = "small", color = "secondaryForeground" } }
@@ -64,7 +66,7 @@ function popout(ctx: Context)
     local vertical = hidden.vertical
     local widths = {}
     for index, item in ipairs(hidden.items) do
-        widths[index] = math.max(20, math.ceil(item.w))
+        widths[index] = math.max(20, math.ceil(item.w)) * scale
     end
     local lines = { gap = 2, center = not vertical }
     for _, range in ipairs(lineRanges(widths, hidden)) do
@@ -81,7 +83,7 @@ function popout(ctx: Context)
                 onRightClick = "hidden-bar activate " .. item.id,
                 ui.box{ w = width - 4, h = cell - 4, radius = look.radius(6),
                     hover = look.hiddenBarHover or look.hover },
-                glyph(item) }
+                glyph(item, scale) }
         end
         line[#line + 1] = vertical and ui.box{ w = 1, h = 2 } or ui.box{ w = 2, h = 1 }
         lines[#lines + 1] = vertical and ui.column(line) or ui.row(line)
