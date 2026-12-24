@@ -76,6 +76,8 @@ final class DiagnosticsEventRecorder: @unchecked Sendable {
             recordVerbose(name: "cgs.titleChanged", windowId: windowId)
         case let .frontAppChanged(pid):
             recordVerbose(name: "cgs.frontAppChanged", pid: pid)
+        case .frontAppSignal:
+            recordVerbose(name: "cgs.frontAppSignal")
         }
     }
 

@@ -11,6 +11,8 @@ enum CGSWindowEvent: Equatable {
     case frameChanged(windowId: UInt32)
     case closed(windowId: UInt32)
     case frontAppChanged(pid: pid_t)
+    /// OmniSpaces: event 1508 with no pid, as Mission Control sends it when it opens and closes.
+    case frontAppSignal
     case orderChanged(windowId: UInt32)
     case visibilityChanged(windowId: UInt32, orderedIn: Bool)
     case titleChanged(windowId: UInt32)
@@ -219,7 +221,7 @@ private func decodeCGSEvent(
 
     case .frontmostApplicationChanged:
         guard let pid = copyInt32(from: data, length: length, offset: 0) else {
-            return .malformed
+            return .event(.frontAppSignal)
         }
         return .event(.frontAppChanged(pid: pid))
 

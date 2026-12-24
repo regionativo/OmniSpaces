@@ -103,6 +103,7 @@ enum EventIntakeTrace {
             Identity(kind: orderedIn ? "cgs.ordered-in" : "cgs.ordered-out", windowId: Int(windowId))
         case let .titleChanged(windowId): Identity(kind: "cgs.title", windowId: Int(windowId))
         case let .frontAppChanged(pid): Identity(kind: "cgs.front-app", pid: pid)
+        case .frontAppSignal: Identity(kind: "cgs.front-app-signal")
         }
     }
 

@@ -50,6 +50,10 @@ extension AXEventHandler {
             NativeSpaceWorkspaceLink.checkWindowSpacesSoon(controller)
             MissionControlWatch.windowServerSignalled(controller)
 
+        case .frontAppSignal:
+            NativeSpaceWorkspaceLink.checkWindowSpacesSoon(controller)
+            MissionControlWatch.windowServerSignalled(controller)
+
         case let .orderChanged(windowId):
             noteHostedWindowRestack(windowId: windowId)
             enqueueLifecycleQuery(windowId: windowId, kind: .orderChanged)
