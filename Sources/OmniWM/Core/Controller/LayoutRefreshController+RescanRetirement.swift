@@ -92,6 +92,10 @@ extension LayoutRefreshController {
                 windowServerInfoByWindowId: enumerationSnapshot.windowServerInfoByWindowId,
                 seenKeys: &progress.seenKeys
             )
+            // OmniSpaces: apps list through Accessibility only the windows on the current Space.
+            for entry in NativeSpaceWorkspaceLink.windowsOnInactiveSpaces(trackedEntries, controller: controller) {
+                progress.seenKeys.insert(.init(pid: entry.pid, windowId: entry.windowId))
+            }
         }
     }
 
