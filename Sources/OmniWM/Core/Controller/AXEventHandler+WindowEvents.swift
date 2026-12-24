@@ -46,6 +46,8 @@ extension AXEventHandler {
                 )
             }
             handleAppActivation(pid: pid, source: .cgsFrontAppChanged)
+            // OmniSpaces: Mission Control opening or closing sends this too; a drag may have moved windows.
+            NativeSpaceWorkspaceLink.checkWindowSpacesSoon(controller)
 
         case let .orderChanged(windowId):
             noteHostedWindowRestack(windowId: windowId)

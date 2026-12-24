@@ -15,6 +15,9 @@ enum NativeSpaceWorkspaceLink {
         UserDefaults.standard.object(forKey: "OmniSpacesNativeSpaces") as? Bool ?? true
     }
 
+    /// The window server's Spaces per display; tests replace it.
+    static var managedSpaces: () -> [ManagedDisplaySpaces] = { SkyLight.shared.managedSpaces() }
+
     struct Target: Equatable {
         let monitorId: Monitor.ID
         let workspaceId: WorkspaceDescriptor.ID
@@ -24,12 +27,18 @@ enum NativeSpaceWorkspaceLink {
     /// The workspace linked to the Desktop each display shows now. A display showing a full-screen
     /// app, or a Desktop past its last workspace, has none.
     static func currentTargets(_ controller: WMController) -> [Target] {
+        linkedDesktops(controller).current
+    }
+
+    /// Every Desktop's linked workspace, by Space id, and the ones shown now.
+    static func linkedDesktops(_ controller: WMController) -> (bySpace: [UInt64: Target], current: [Target]) {
         let manager = controller.workspaceManager
         let monitors = manager.monitors
-        guard !monitors.isEmpty else { return [] }
+        guard !monitors.isEmpty else { return ([:], []) }
 
-        var targets: [Target] = []
-        for display in SkyLight.shared.managedSpaces() {
+        var bySpace: [UInt64: Target] = [:]
+        var current: [Target] = []
+        for display in managedSpaces() {
             let identifier = SpaceTopology(
                 displays: [.init(
                     displayIdentifier: display.displayIdentifier,
@@ -43,12 +52,80 @@ enum NativeSpaceWorkspaceLink {
 
             // Mission Control order; full-screen apps are not Desktops.
             let desktops = display.spaceIds.filter { !display.fullscreenSpaceIds.contains($0) }
-            guard let index = desktops.firstIndex(of: display.currentSpaceId) else { continue }
             let workspaces = manager.workspaces(on: monitor.id)
-            guard index < workspaces.count else { continue }
-            targets.append(Target(monitorId: monitor.id, workspaceId: workspaces[index].id, desktopNumber: index + 1))
+            for (index, spaceId) in desktops.enumerated() where index < workspaces.count {
+                let target = Target(monitorId: monitor.id, workspaceId: workspaces[index].id, desktopNumber: index + 1)
+                bySpace[spaceId] = target
+                if spaceId == display.currentSpaceId { current.append(target) }
+            }
         }
-        return targets
+        return (bySpace, current)
+    }
+
+    // MARK: windows moved between Spaces (Mission Control drag)
+
+    /// Puts each window into the workspace of the Desktop it sits on, without moving it: macOS
+    /// already did. `windowSpaces` holds only windows on exactly one Space; a window on every
+    /// Space, a full-screen one, or one on a Desktop with no workspace stays where it is.
+    static func adoptWindowSpaces(_ controller: WMController, _ windowSpaces: [Int: UInt64]) {
+        guard isEnabled, !windowSpaces.isEmpty else { return }
+        let manager = controller.workspaceManager
+        let navigation = controller.workspaceNavigationHandler
+        let desktops = linkedDesktops(controller).bySpace
+        var mutations: [StructuralMutation] = []
+        for (windowId, spaceId) in windowSpaces {
+            guard let target = desktops[spaceId],
+                  let entry = manager.entry(forWindowId: windowId),
+                  entry.workspaceId != target.workspaceId,
+                  !manager.isScratchpadToken(entry.token)
+            else { continue }
+            let from = manager.descriptor(for: entry.workspaceId)?.name ?? "?"
+            guard case let .changed(mutation) = navigation.moveWindow(
+                handle: WindowHandle(id: entry.token),
+                toWorkspaceId: target.workspaceId
+            ) else {
+                log.notice("window \(windowId) on Desktop \(target.desktopNumber): could not adopt it")
+                continue
+            }
+            mutations.append(mutation)
+            log.notice(
+                "window \(windowId) moved to Desktop \(target.desktopNumber): workspace \(from) -> "
+                    + (manager.descriptor(for: target.workspaceId)?.name ?? "?")
+            )
+        }
+        for mutation in mutations {
+            navigation.finishWorkspaceMove(mutation, focusPolicy: .retainCurrent)
+        }
+    }
+
+    /// Asks the window server which Space each managed window is on, records it, and adopts moves.
+    static func checkWindowSpaces(_ controller: WMController) {
+        guard isEnabled else { return }
+        let manager = controller.workspaceManager
+        var topology = manager.spaceTopology
+        var single: [Int: UInt64] = [:]
+        for entry in manager.allEntries() where entry.windowId > 0 {
+            let spaces = SkyLight.shared.spacesForWindow(UInt32(entry.windowId))
+            guard spaces.count == 1, topology.isKnownSpace(spaces[0]) else { continue }
+            single[entry.windowId] = spaces[0]
+            topology.windowSpace[entry.windowId] = spaces[0]
+        }
+        if topology != manager.spaceTopology { manager.commitSpaceTopology(topology) }
+        adoptWindowSpaces(controller, single)
+    }
+
+    private static var pendingCheck: Task<Void, Never>?
+
+    /// Mission Control sends the window server's front-app event (1508) as it opens and closes,
+    /// with no event of its own for a drag. Check a moment later, once, after a burst of them.
+    static func checkWindowSpacesSoon(_ controller: WMController) {
+        guard isEnabled else { return }
+        pendingCheck?.cancel()
+        pendingCheck = Task { @MainActor [weak controller] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled, let controller else { return }
+            checkWindowSpaces(controller)
+        }
     }
 
     /// Makes each display's active workspace the one linked to its current Desktop. Windows stay
