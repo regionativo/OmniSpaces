@@ -63,7 +63,9 @@ extension WorkspaceBarManager {
             return
         case let .hiddenBarActivate(item):
             guard let key = MenuBarItemKey(shellID: item) else { return }
-            if origin.event.button == .right {
+            // A real right-click on the item cannot get past a bar drawn over the menu bar: it lands
+            // on the bar's own widgets. Then right-click shows the item's menu, like a left-click.
+            if origin.event.button == .right, !barCoversMenuBar {
                 shellHost?.closeHiddenBarMenu()
                 controller.hiddenBarController.activate(key, button: .right)
             } else if controller.settings.hiddenBar.nativeMenuBundleIDs.contains(key.bundleID)

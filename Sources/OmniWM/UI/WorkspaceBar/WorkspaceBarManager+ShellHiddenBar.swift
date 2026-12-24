@@ -80,6 +80,14 @@ extension WorkspaceBarManager {
         }
     }
 
+    /// Whether a visible bar reaches the top edge of its display, over the menu bar.
+    var barCoversMenuBar: Bool {
+        barsByMonitor.values.contains { instance in
+            let panel = instance.primary.panel
+            return panel.isVisible && panel.frame.maxY >= instance.monitor.frame.maxY - 1
+        }
+    }
+
     func makeShellHiddenBarDrawer() -> HiddenBarShellDrawer {
         HiddenBarShellDrawer(
             isActive: { [weak self] in
