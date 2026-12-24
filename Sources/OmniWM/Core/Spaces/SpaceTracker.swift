@@ -207,6 +207,7 @@ final class SpaceTracker {
         guard let controller else { return }
         var topology = sample.topology
         let previousWindowSpace = controller.workspaceManager.spaceTopology.windowSpace
+        var singleSpaceWindows: [Int: UInt64] = [:]
         switch windowMembershipUpdate {
         case .carryForwardKnown:
             for entry in controller.workspaceManager.allEntries() {
@@ -224,6 +225,7 @@ final class SpaceTracker {
                 let candidates = spaceIdsForWindow(UInt32(windowId))
                 if let spaceId = topology.selectWindowSpace(from: candidates) {
                     topology.windowSpace[windowId] = spaceId
+                    if candidates.count == 1 { singleSpaceWindows[windowId] = spaceId }
                 } else if preservesKnownOnMissing,
                           let previousSpaceId = previousWindowSpace[windowId],
                           topology.isKnownSpace(previousSpaceId)
@@ -236,6 +238,8 @@ final class SpaceTracker {
         if reconcilesNativeFullscreen {
             controller.workspaceManager.reconcileNativeFullscreenWithTopology()
         }
+        // OmniSpaces: a window macOS moved to another Desktop joins that Desktop's workspace.
+        NativeSpaceWorkspaceLink.adoptWindowSpaces(controller, singleSpaceWindows)
         NativeSpaceWorkspaceLink.followActiveSpaces(controller)
     }
 
@@ -249,6 +253,11 @@ final class SpaceTracker {
         topology.windowSpace[windowId] = spaceId
         controller.workspaceManager.commitSpaceTopology(topology)
         controller.workspaceManager.reconcileNativeFullscreenWithTopology(for: entry.token)
+        // OmniSpaces: the window server says the window arrived on this Space, which a Mission
+        // Control drag may do. Adopt it only if it is on no other Space.
+        if NativeSpaceWorkspaceLink.isEnabled, SkyLight.shared.spacesForWindow(UInt32(windowId)) == [spaceId] {
+            NativeSpaceWorkspaceLink.adoptWindowSpaces(controller, [windowId: spaceId])
+        }
     }
 
     private func refreshedTopology(preserving topology: SpaceTopology) -> SpaceTopology? {
