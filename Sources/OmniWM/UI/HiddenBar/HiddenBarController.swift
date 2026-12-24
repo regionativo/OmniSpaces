@@ -153,13 +153,23 @@ final class HiddenBarController {
     var shellDrawer: HiddenBarShellDrawer?
 
     func toggleDrawer(on monitorId: Monitor.ID?, placement: HiddenBarPanelPlacement?) {
-        guard let shellDrawer, shellDrawer.isActive() else { return }
+        guard let shellDrawer, shellDrawer.isActive() else {
+            Log.hiddenBar.notice("drawer: no active shell drawer (shellDrawer=\(self.shellDrawer != nil))")
+            return
+        }
         if shellDrawer.isOpen() {
             shellDrawer.close(true)
             return
         }
-        guard settings.effectiveHiddenBarEnabled, hider.available, let placement else { return }
+        guard settings.effectiveHiddenBarEnabled, hider.available, let placement else {
+            Log.hiddenBar.notice(
+                "drawer: not shown (enabled=\(self.settings.effectiveHiddenBarEnabled), "
+                    + "hiderAvailable=\(self.hider.available), placement=\(placement != nil))"
+            )
+            return
+        }
         refreshItems()
+        Log.hiddenBar.notice("drawer: showing \(self.currentGlyphs().count) items")
         shellDrawer.show(currentGlyphs(), monitorId, placement)
     }
 
