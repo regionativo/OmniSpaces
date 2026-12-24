@@ -88,6 +88,53 @@ enum NativeSpaceWorkspaceLink {
         return true
     }
 
+    /// Whether macOS should handle a switch to this workspace: it is linked to a Desktop that is not
+    /// showing now. A workspace already showing on its display is left to OmniWM, which then only
+    /// moves focus there.
+    static func handlesSwitch(to workspaceId: WorkspaceDescriptor.ID, _ controller: WMController) -> Bool {
+        guard isEnabled else { return false }
+        guard let monitorId = controller.workspaceManager.monitorId(for: workspaceId) else { return false }
+        return controller.workspaceManager.activeWorkspace(on: monitorId)?.id != workspaceId
+    }
+
+    /// Switches to the workspace's Desktop by pressing macOS's "Switch to Desktop N" shortcut, as
+    /// set in System Settings > Keyboard > Keyboard Shortcuts > Mission Control.
+    @discardableResult
+    static func switchToDesktop(of workspaceId: WorkspaceDescriptor.ID, _ controller: WMController) -> Bool {
+        guard let target = linkedDesktops(controller).bySpace.values.first(where: { $0.workspaceId == workspaceId })
+        else {
+            log.notice("workspace has no Desktop: add Desktops in Mission Control")
+            return false
+        }
+        guard let shortcut = desktopShortcut(target.desktopNumber) else {
+            log.notice("Desktop \(target.desktopNumber) has no shortcut: turn on Switch to Desktop \(target.desktopNumber)")
+            return false
+        }
+        let source = CGEventSource(stateID: .hidSystemState)
+        guard let down = CGEvent(keyboardEventSource: source, virtualKey: shortcut.key, keyDown: true),
+              let up = CGEvent(keyboardEventSource: source, virtualKey: shortcut.key, keyDown: false)
+        else { return false }
+        down.flags = shortcut.flags
+        up.flags = shortcut.flags
+        down.post(tap: .cghidEventTap)
+        up.post(tap: .cghidEventTap)
+        log.notice("sent Switch to Desktop \(target.desktopNumber)")
+        return true
+    }
+
+    /// macOS's shortcut for "Switch to Desktop N" (symbolic hot keys 118 onward), if it is on.
+    static func desktopShortcut(_ desktopNumber: Int) -> (key: CGKeyCode, flags: CGEventFlags)? {
+        guard (1 ... 16).contains(desktopNumber),
+              let all = CFPreferencesCopyAppValue("AppleSymbolicHotKeys" as CFString, "com.apple.symbolichotkeys" as CFString)
+              as? [String: Any],
+              let entry = all[String(117 + desktopNumber)] as? [String: Any],
+              (entry["enabled"] as? Bool) == true,
+              let parameters = (entry["value"] as? [String: Any])?["parameters"] as? [Int],
+              parameters.count == 3, parameters[1] != 65535
+        else { return nil }
+        return (CGKeyCode(parameters[1]), CGEventFlags(rawValue: UInt64(parameters[2])))
+    }
+
     // MARK: windows moved between Spaces (Mission Control drag)
 
     /// Puts each window into the workspace of the Desktop it sits on, without moving it: macOS

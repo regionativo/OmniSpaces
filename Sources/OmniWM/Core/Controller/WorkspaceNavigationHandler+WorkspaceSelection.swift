@@ -43,6 +43,10 @@ extension WorkspaceNavigationHandler {
             return .executed
         }
         guard let targetMonitor = controller.workspaceManager.monitorForWorkspace(targetId) else { return .notFound }
+        // OmniSpaces: macOS changes Space; OmniWM follows it.
+        if !anywhere, affectedWorkspaces.isEmpty, NativeSpaceWorkspaceLink.handlesSwitch(to: targetId, controller) {
+            return NativeSpaceWorkspaceLink.switchToDesktop(of: targetId, controller) ? .executed : .noChange
+        }
         if anywhere {
             return focusWorkspaceAnywhere(targetId, on: targetMonitor, from: current, controller: controller)
         }

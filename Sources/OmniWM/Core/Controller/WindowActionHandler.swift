@@ -270,6 +270,11 @@ final class WindowActionHandler {
     @discardableResult
     func focusWorkspaceFromBar(named name: String) -> Bool {
         guard let controller else { return false }
+        if let workspaceId = controller.workspaceManager.workspaceId(named: name),
+           NativeSpaceWorkspaceLink.handlesSwitch(to: workspaceId, controller)
+        {
+            return NativeSpaceWorkspaceLink.switchToDesktop(of: workspaceId, controller)
+        }
         if let currentWorkspace = controller.activeWorkspace() {
             controller.workspaceNavigationHandler.saveNiriViewportState(for: currentWorkspace.id)
         }
@@ -284,6 +289,9 @@ final class WindowActionHandler {
         focusOrigin: ManagedFocusOrigin = .keyboardOrProgrammatic
     ) -> Bool {
         guard let controller else { return false }
+        if NativeSpaceWorkspaceLink.handlesSwitch(to: workspaceId, controller) {
+            return NativeSpaceWorkspaceLink.switchToDesktop(of: workspaceId, controller)
+        }
         if let currentWorkspace = controller.activeWorkspace() {
             controller.workspaceNavigationHandler.saveNiriViewportState(for: currentWorkspace.id)
         }
