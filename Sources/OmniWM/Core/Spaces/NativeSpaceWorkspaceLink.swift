@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // OmniSpaces: each native Space is a workspace.
 
+import CoreGraphics
 import Foundation
 
 /// Links each display's native Desktops to that display's workspaces by position: Desktop N shows
@@ -12,8 +13,12 @@ enum NativeSpaceWorkspaceLink {
     static let log = LogChannel(category: "native-spaces")
 
     static var isEnabled: Bool {
-        UserDefaults.standard.object(forKey: "OmniSpacesNativeSpaces") as? Bool ?? true
+        if let isEnabledForTests { return isEnabledForTests }
+        return UserDefaults.standard.object(forKey: "OmniSpacesNativeSpaces") as? Bool ?? true
     }
+
+    /// Off under XCTest, so upstream tests keep OmniWM's own behaviour and never press real keys.
+    static var isEnabledForTests: Bool? = NSClassFromString("XCTestCase") != nil ? false : nil
 
     /// The window server's Spaces per display; tests replace it.
     static var managedSpaces: () -> [ManagedDisplaySpaces] = { SkyLight.shared.managedSpaces() }
@@ -60,6 +65,27 @@ enum NativeSpaceWorkspaceLink {
             }
         }
         return (bySpace, current)
+    }
+
+    // MARK: switching through macOS
+
+    /// Presses ctrl-right or ctrl-left for the user, macOS's own "Move to the next/previous Space",
+    /// so the switch is native and smooth. The flags are set outright, so the modifiers of the
+    /// hotkey that got us here (still held) do not leak in.
+    @discardableResult
+    static func sendSpaceKey(next: Bool) -> Bool {
+        let key: CGKeyCode = next ? 124 : 123
+        let source = CGEventSource(stateID: .hidSystemState)
+        guard let down = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: true),
+              let up = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: false)
+        else { return false }
+        let flags: CGEventFlags = [.maskControl, .maskSecondaryFn, .maskNumericPad]
+        down.flags = flags
+        up.flags = flags
+        down.post(tap: .cghidEventTap)
+        up.post(tap: .cghidEventTap)
+        log.notice("sent ctrl-\(next ? "right" : "left")")
+        return true
     }
 
     // MARK: windows moved between Spaces (Mission Control drag)

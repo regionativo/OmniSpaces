@@ -118,7 +118,11 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         )
         let original = NativeSpaceWorkspaceLink.managedSpaces
         NativeSpaceWorkspaceLink.managedSpaces = { [display] }
-        addTeardownBlock { @MainActor in NativeSpaceWorkspaceLink.managedSpaces = original }
+        NativeSpaceWorkspaceLink.isEnabledForTests = true
+        addTeardownBlock { @MainActor in
+            NativeSpaceWorkspaceLink.managedSpaces = original
+            NativeSpaceWorkspaceLink.isEnabledForTests = false
+        }
         return (controller, ws1, ws2)
     }
 
