@@ -26,7 +26,6 @@ function render(ctx: Context)
     return button
 end
 
--- Icons come at their menu bar size; a taller bar draws them larger, to match it.
 local function glyph(item: HiddenBarItem, scale: number)
     if item.image then
         return ui.image{ image = item.image, w = item.w * scale, h = item.h * scale }
@@ -57,7 +56,8 @@ end
 
 function popout(ctx: Context)
     local hidden = ctx.data.hiddenBar
-    local scale = math.max(1, look.scale(ctx))
+    -- Icons come at the menu bar's size; a style can draw them larger with look.hiddenBarIconScale.
+    local scale = math.max(1, look.hiddenBarIconScale or 1)
     local cell = (hidden and hidden.cell or 20) * scale
     if not hidden or #hidden.items == 0 then
         return ui.stack{ w = 140, h = cell + 4,

@@ -114,8 +114,9 @@ extension WorkspaceBarManager {
         publishShellHiddenBar(glyphs, placement: placement)
         // Open under the widget when it draws a button; otherwise under the middle of the bar.
         let panel = barsByMonitor[monitor].map(\.primary.panel)
-        let anchor = host.barAnchor(of: widget, on: monitor)
-            ?? panel.flatMap { $0.isVisible ? ShellAnchor(frame: $0.frame, level: $0.level) : nil }
+        let anchor = host.barAnchor(of: widget, on: monitor).flatMap { anchor in
+            panel.map { $0.frame.contains(anchor.frame) } == true ? anchor : nil
+        } ?? panel.flatMap { $0.isVisible ? ShellAnchor(frame: $0.frame, level: $0.level) : nil }
         _ = host.togglePopout(of: widget, on: monitor, anchor: anchor, drawer: ShellPopoutDrawer(
             placement: placement,
             isExemptWindow: { [weak hiddenBar] in hiddenBar?.isExemptWindow($0) == true },

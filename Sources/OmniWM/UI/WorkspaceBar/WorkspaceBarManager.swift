@@ -386,7 +386,9 @@ extension WorkspaceBarManager {
             return nil
         }
         // Hang the panel from the hidden-bar widget's button when it draws one, not the whole bar.
-        if let widget = shellHost?.hiddenBarWidget, let anchor = shellHost?.barAnchor(of: widget, on: monitorId) {
+        if let widget = shellHost?.hiddenBarWidget, let anchor = shellHost?.barAnchor(of: widget, on: monitorId),
+           instance.primary.panel.frame.contains(anchor.frame)
+        {
             attachment = PopupAttachment(sourceFrame: anchor.frame, edge: attachment.edge)
         }
         let snapshot = instance.model.snapshot
