@@ -18,6 +18,8 @@ struct ShellBarItem: Equatable, Sendable {
     var badge = ""
     var floating = false
     let windows: [ShellBarWindow]
+    /// OmniSpaces: some window of this item is in native full screen.
+    var fullscreen = false
     var column: WorkspaceBarColumnMembership?
 }
 
@@ -232,7 +234,7 @@ struct ShellBarData: Equatable, Sendable {
     private static func write(_ items: [ShellBarItem], to writer: inout ShellValueWriter) {
         writer.array(items.count)
         for item in items {
-            writer.map(item.column == nil ? 9 : 11)
+            writer.map(item.column == nil ? 10 : 12)
             writer.key("id")
             writer.string(item.id)
             writer.key("bundle")
@@ -249,6 +251,8 @@ struct ShellBarData: Equatable, Sendable {
             writer.string(item.badge)
             writer.key("floating")
             writer.bool(item.floating)
+            writer.key("fullscreen")
+            writer.bool(item.fullscreen)
             if let column = item.column {
                 writer.key("column")
                 writer.number(Double(column.index))

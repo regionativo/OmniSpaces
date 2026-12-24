@@ -150,7 +150,8 @@ struct WorkspaceBarWindowProjector {
             windowCount: windowInfos.count,
             hiddenWindowCount: windowInfos.count { $0.isAppHidden },
             allWindows: windowInfos,
-            column: column
+            column: column,
+            fullscreenWindowCount: indices.count { entries[$0].layoutReason == .nativeFullscreen }
         )
     }
 
@@ -189,7 +190,8 @@ struct WorkspaceBarWindowProjector {
                         isAppHidden: hidden
                     )
                 ],
-                column: source.columns[index]
+                column: source.columns[index],
+                fullscreenWindowCount: entry.layoutReason == .nativeFullscreen ? 1 : 0
             )
         }
     }

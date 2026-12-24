@@ -83,6 +83,7 @@ export type BarItem = {
     hidden: number,
     badge: string,
     floating: boolean,
+    fullscreen: boolean?,
     column: number?,
     activeTab: boolean?,
     windows: { BarWindow },
