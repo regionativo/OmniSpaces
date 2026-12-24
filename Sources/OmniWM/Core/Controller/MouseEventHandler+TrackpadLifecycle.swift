@@ -112,6 +112,10 @@ extension MouseEventHandler {
             let horizontal = lockedContext.columnScrollAxis == .horizontal
             let orientation: Monitor.Orientation = horizontal ? .horizontal : .vertical
             let primaryDelta = horizontal ? metrics.rawDeltaX : metrics.rawDeltaY
+            if usesFocusSwipe {
+                handleFocusSwipeFrame(primaryDelta: primaryDelta, horizontal: horizontal)
+                return
+            }
             var deltaUnits = primaryDelta * CGFloat(controller.settings.gestures.scrollSensitivity)
             if controller.settings.gestures.invertDirection {
                 deltaUnits = -deltaUnits
@@ -254,6 +258,9 @@ extension MouseEventHandler {
             } else {
                 cancelGestureWindowInteraction()
             }
+        case .columnScroll where usesFocusSwipe:
+            finishFocusSwipe(horizontal: lockedContext.columnScrollAxis == .horizontal, allowFlick: allowFlick)
+            tapInputs.suppressTrackpadMomentumScroll = true
         default:
             if let engine = controller?.niriEngine {
                 finalizeOrCancelCommittedGesture(
@@ -466,5 +473,7 @@ extension MouseEventHandler {
         state.viewportGestureSessionID = nil
         state.workspaceSwipeFired = false
         state.workspaceSwipeSensitivity = 1
+        state.focusSwipeTravel = 0
+        state.focusSwipeSteps = 0
     }
 }

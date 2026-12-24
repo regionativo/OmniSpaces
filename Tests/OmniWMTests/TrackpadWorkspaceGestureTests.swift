@@ -1815,12 +1815,44 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
         }
     }
 
+    func testFocusStyleSwipeMovesFocusWithoutDraggingViewport() throws {
+        var requestedWindowIds: [UInt32] = []
+        let fixture = try makeFixture(
+            scrollGestureEnabled: true,
+            windowFocusOperations: WindowFocusOperations(
+                activateApp: { _ in },
+                focusSpecificWindow: { _, windowId, _ in requestedWindowIds.append(windowId) },
+                submitFocusSpecificWindow: { _, windowId, _ in requestedWindowIds.append(windowId) },
+                raiseWindow: { _ in }
+            )
+        )
+        fixture.controller.settings.gestures.trackpadScrollStyle = .focus
+        let windows = try addColumnGestureWindows(to: fixture)
+        let manager = fixture.controller.workspaceManager
+        let driver = manager.animationDriver
+        // Focus the first column, as the focus.right hotkey does when nothing is focused yet.
+        fixture.controller.commandHandler.performCommand(.focus(.right))
+        let startColumn = manager.niriViewportState(for: fixture.ws1).activeColumnIndex
+
+        var time = beginCommittedColumnGesture(fixture)
+        XCTAssertFalse(driver.trackpadGestureActive(in: fixture.ws1))
+        time += Self.columnGestureSampleInterval
+        sendFrame(fixture, phase: .ended, fingers: 0, x: 0, y: 0, at: time)
+
+        XCTAssertFalse(driver.hasGesture(in: fixture.ws1))
+        XCTAssertEqual(fixture.controller.mouseEventHandler.tapInputs.gesturePhase, .idle)
+        XCTAssertEqual(activeWorkspace(fixture), fixture.ws1)
+        let endColumn = manager.niriViewportState(for: fixture.ws1).activeColumnIndex
+        XCTAssertEqual(abs(endColumn - startColumn), 1, "one swipe moves focus exactly one column")
+        XCTAssertEqual(requestedWindowIds.last, UInt32(windows[endColumn].windowId))
+    }
+
     func testSharedCountHorizontalSwipeAppliesAndFinalizesNiriViewport() throws {
         var finalOffsets: [TrackpadScrollStyle: CGFloat] = [:]
         var finalIndexes: [TrackpadScrollStyle: Int] = [:]
         var momentumViewportScale: CGFloat?
 
-        for style in TrackpadScrollStyle.allCases {
+        for style in [TrackpadScrollStyle.snap, .momentum] {
             var focusedWindowIds: [UInt32] = []
             var submittedWindowIds: [UInt32] = []
             var raiseCount = 0

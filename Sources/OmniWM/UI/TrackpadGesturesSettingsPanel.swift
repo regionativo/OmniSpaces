@@ -226,9 +226,7 @@ struct TrackpadGesturesSettingsPanel: View {
             }
             .settingsField(.gesturesTrackpadScrollStyle)
             SettingsCaption(
-                settings.gestures.trackpadScrollStyle == .momentum
-                    ? "Free inertial scrolling with rubber-band edges."
-                    : "Scroll snaps to the nearest column."
+                settings.gestures.trackpadScrollStyle.localizedCaption
             )
             Picker("Mouse scroll modifier", selection: Bindable(settings.gestures).scrollModifierKey) {
                 ForEach(ScrollModifierKey.allCases, id: \.self) { key in

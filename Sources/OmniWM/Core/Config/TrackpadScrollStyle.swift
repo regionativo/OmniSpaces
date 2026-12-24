@@ -4,6 +4,8 @@
 enum TrackpadScrollStyle: String, CaseIterable, Codable, Identifiable {
     case snap
     case momentum
+    /// OmniSpaces: each swipe step focuses the next column, like the focus.left/right commands.
+    case focus
 
     var id: String {
         rawValue
@@ -13,6 +15,7 @@ enum TrackpadScrollStyle: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .snap: "Snap to Columns"
         case .momentum: "Momentum"
+        case .focus: "Focus Columns"
         }
     }
 }
