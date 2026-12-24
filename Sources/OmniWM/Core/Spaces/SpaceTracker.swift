@@ -236,6 +236,7 @@ final class SpaceTracker {
         if reconcilesNativeFullscreen {
             controller.workspaceManager.reconcileNativeFullscreenWithTopology()
         }
+        NativeSpaceWorkspaceLink.followActiveSpaces(controller)
     }
 
     func noteWindowSpace(windowId: Int, spaceId: UInt64) {
