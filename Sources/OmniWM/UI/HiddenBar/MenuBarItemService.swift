@@ -101,6 +101,15 @@ final class MenuBarItemService {
     ) async -> Bool {
         let timeout = ContinuousClock.now.duration(to: deadline)
         guard !stopped, timeout > .zero else { return false }
+        // Over one of OmniWM's own windows, the Accessibility hit test below would land in this
+        // process and make AppKit hit-test its views off the main thread, which traps. Such a
+        // window is in the way anyway: report a miss, so the caller makes it click-through first.
+        let point = ScreenCoordinateSpace.toAppKit(point: target.bounds.center)
+        if NSApp.windows.contains(where: {
+            $0.isVisible && !$0.ignoresMouseEvents && $0.alphaValue > 0 && $0.frame.contains(point)
+        }) {
+            return false
+        }
         let epoch = self.epoch
         let worker = hitTestThread ?? makeThread(name: "OmniWM-MenuBarHitTest")
         hitTestThread = worker
