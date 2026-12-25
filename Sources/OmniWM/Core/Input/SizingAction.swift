@@ -23,6 +23,7 @@ enum SizingAction: Equatable, Hashable {
     case setWindowSecondarySpan(NiriSizeChange)
     case balanceSizes
     case setVisibleContainers(Int)
+    case stepVisibleContainers(more: Bool)
     case setCenterFocusedColumn(CenterFocusedColumn)
     case undo
     case redo
@@ -39,6 +40,8 @@ extension SizingAction {
         case .cycleWindowSecondarySpanBackward: "Cycle Window Secondary Span Backward"
         case .balanceSizes: "Balance Sizes"
         case let .setVisibleContainers(count): Self.visibleContainersTitle(count)
+        case .stepVisibleContainers(more: true): "More Visible Containers on This Display"
+        case .stepVisibleContainers(more: false): "Fewer Visible Containers on This Display"
         case let .setCenterFocusedColumn(mode): Self.centerFocusedColumnTitle(mode)
         case .undo: "Undo"
         case .redo: "Redo"
@@ -90,6 +93,7 @@ extension SizingAction {
              .cycleWindowSecondarySpanBackward,
              .balanceSizes,
              .setVisibleContainers,
+             .stepVisibleContainers,
              .setCenterFocusedColumn,
              .undo,
              .redo:
@@ -119,6 +123,7 @@ extension SizingAction {
              .setWindowSecondarySpan,
              .balanceSizes,
              .setVisibleContainers,
+             .stepVisibleContainers,
              .setCenterFocusedColumn,
              .undo,
              .redo:
@@ -131,6 +136,7 @@ extension SizingAction {
         case .resizeContainerPrimarySpan,
              .resizeWindowPrimarySpan,
              .resizeWindowSecondarySpan,
+             .stepVisibleContainers,
              .undo,
              .redo:
             nil
@@ -177,6 +183,7 @@ extension SizingAction {
              .cycleSizeBackward,
              .balanceSizes,
              .setVisibleContainers,
+             .stepVisibleContainers,
              .setCenterFocusedColumn,
              .undo,
              .redo:

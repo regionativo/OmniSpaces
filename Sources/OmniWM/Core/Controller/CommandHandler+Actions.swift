@@ -280,6 +280,8 @@ extension CommandHandler {
             layoutHandler(as: LayoutSizable.self)?.balanceSizes()
         case let .setVisibleContainers(count):
             return controller.setVisibleContainerCount(count) ? .executed : .noChange
+        case let .stepVisibleContainers(more):
+            return controller.stepVisibleContainerCount(more: more) ? .executed : .noChange
         case let .setCenterFocusedColumn(mode):
             return controller.setCenterFocusedColumn(mode)
         case .undo:

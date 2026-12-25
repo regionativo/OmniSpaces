@@ -3,6 +3,7 @@
 
 import AppKit
 import Foundation
+import OmniWMAutomation
 import OmniWMIPC
 
 extension WMController {
@@ -123,6 +124,33 @@ extension WMController {
         }
         applyNiriVisibleContainerSettings()
         return true
+    }
+
+    /// OmniSpaces: steps the Visible Containers count of the display in use, one at a time
+    /// within 1 to the highest count, by writing that display's override as the Monitors
+    /// settings tab does. A display with the count off steps from 1.
+    func stepVisibleContainerCount(more: Bool) -> Bool {
+        guard let monitorId = workspaceManager.interactionMonitorId ?? monitorForInteraction()?.id,
+              let monitor = workspaceManager.monitor(byId: monitorId)
+        else { return false }
+        let niri = settings.niri
+        let existing = niri.settings(for: monitor)
+        let resolved = niri.resolved(override: existing)
+        let current = resolved.fitsVisibleContainerCount ? resolved.visibleContainerCount : 1
+        let next = Self.steppedVisibleContainerCount(from: current, more: more)
+        guard next != current || !resolved.fitsVisibleContainerCount else { return false }
+        var row = existing ?? MonitorNiriSettings(monitorName: monitor.name)
+        row.visibleContainerCount = next
+        row.fitToVisibleContainerCount = true
+        niri.update(row, for: monitor)
+        updateMonitorNiriSettings()
+        rebalanceNiriSizesForVisibleContainerCountChange(on: monitor.id)
+        return true
+    }
+
+    nonisolated static func steppedVisibleContainerCount(from current: Int, more: Bool) -> Int {
+        let range = 1 ... IPCVisibleContainerCounts.range.upperBound
+        return min(max(current + (more ? 1 : -1), range.lowerBound), range.upperBound)
     }
 
     func setCenterFocusedColumn(_ mode: CenterFocusedColumn) -> ExternalCommandResult {

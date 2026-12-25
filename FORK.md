@@ -20,6 +20,10 @@ that keeps what it uses and drops what it does not (see "Trimming features" belo
 - **Per-display bar widgets.** A `shell.luau` profile can give a display its own lanes
   (`displays = { { monitorName = "...", trailing = { ... } } }`), and Settings → Styles edits them
   through its Display picker.
+- **Visible containers per display, by hotkey.** `visibleContainers.more` and
+  `visibleContainers.fewer` step the focused display's Visible Containers count between 1 and 5.
+  They write that display's override, as Settings → Monitors does, so the count is saved. Upstream's
+  `setVisibleContainers.N` only changes the global count, which a display override hides.
 - **Hidden bar fixes** (kept as evidence for an upstream report, not as a feature in use): it needs
   Full Disk Access and says so, has a button under a bar that covers the menu bar, clicks apps whose
   item opens a popover, and no longer crashes when right-clicking under the bar.
