@@ -152,9 +152,9 @@ struct ShellDesktopEditorPage: View {
             if let identifier = editor.selectedDisplay?.savedIdentifier {
                 Text(verbatim: identifier).font(.caption).textSelection(.enabled)
             } else {
-                if let snapshot = editor.snapshot, let style = editor.previewStyle {
+                if let config = editor.previewConfig, let style = editor.previewStyle {
                     ShellDesktopPreview(
-                        config: snapshot.config, style: style, display: editor.previewDisplay,
+                        config: config, style: style, display: editor.previewDisplay,
                         sourceGeneration: editor.configuration.sourceGeneration,
                         fullWidth: editor.barOverride?.settings.fullWidth ?? editor.barSettings.fullWidth
                     )

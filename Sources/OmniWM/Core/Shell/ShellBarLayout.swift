@@ -39,6 +39,11 @@ struct ShellBarLayout: Equatable, Sendable {
     let widgets: [Widget]
     let profile: String
     let customized: Bool
+    /// The display whose lanes these are, when editing one display's bar; nil for the profile's.
+    private(set) var display: String?
+    /// The profile's lanes and every display's, kept to save one display's entry among them.
+    private var profileLanes: [[String]] = []
+    private var displays: [ShellDisplayLanes] = []
 
     static func load(shellDirectory: URL, profile: String? = nil) -> Result<ShellBarLayout, Unreadable> {
         var problems: [String] = []
@@ -58,6 +63,35 @@ struct ShellBarLayout: Equatable, Sendable {
         widgets = Self.available(config: config, shellDirectory: shellDirectory)
         profile = config.profile
         customized = config.barLayoutCustomized
+        profileLanes = [config.leading, config.center, config.trailing]
+        displays = config.displays
+    }
+
+    /// The same layout showing, and saving to, one display's lanes.
+    func onDisplay(_ name: String) -> ShellBarLayout {
+        var layout = self
+        let profile = profileLanes.count == 3 ? profileLanes : [leading, center, trailing]
+        let entry = displays.first { $0.matches(name) }
+        layout.display = entry?.monitorName ?? name
+        layout.leading = entry?.leading ?? profile[0]
+        layout.center = entry?.center ?? profile[1]
+        layout.trailing = entry?.trailing ?? profile[2]
+        layout.profileLanes = profile
+        return layout
+    }
+
+    /// Whether this display has lanes of its own.
+    var displayHasOwnLanes: Bool {
+        guard let display else { return false }
+        return displays.contains { $0.matches(display) }
+    }
+
+    /// Back to the profile's lanes on this display.
+    mutating func followProfile() {
+        guard display != nil, profileLanes.count == 3 else { return }
+        leading = profileLanes[0]
+        center = profileLanes[1]
+        trailing = profileLanes[2]
     }
 
     init(
@@ -263,6 +297,26 @@ struct ShellBarLayout: Equatable, Sendable {
     }
 
     func save(shellDirectory: URL) throws {
+        if let display {
+            // Only the lanes that differ from the profile's are kept; none left drops the entry.
+            var entry = ShellDisplayLanes(monitorName: display)
+            if leading != profileLanes[0] { entry.leading = leading }
+            if center != profileLanes[1] { entry.center = center }
+            if trailing != profileLanes[2] { entry.trailing = trailing }
+            var next = displays.filter { !$0.matches(display) }
+            if !entry.widgets.isEmpty || entry.leading != nil || entry.center != nil || entry.trailing != nil {
+                if let index = displays.firstIndex(where: { $0.matches(display) }) {
+                    next.insert(entry, at: min(index, next.count))
+                } else {
+                    next.append(entry)
+                }
+            }
+            _ = try ShellProfiles.setNodes(
+                [(ShellProfiles.key("displays", of: profile), next.isEmpty ? nil : .list(next.map(\.node)))],
+                in: shellDirectory
+            )
+            return
+        }
         _ = try ShellProfiles.setNodes(
             ShellLane.allCases.map { (ShellProfiles.key($0.rawValue, of: profile), Self.list(names(in: $0))) },
             in: shellDirectory

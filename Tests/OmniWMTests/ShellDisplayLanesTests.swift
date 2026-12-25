@@ -73,6 +73,45 @@ final class ShellDisplayLanesTests: XCTestCase {
         XCTAssertTrue(problems.contains { $0.contains("not theme") })
     }
 
+    func testEditingADisplaySavesOnlyTheSidesThatDifferAndFollowingTheProfileDropsTheEntry() throws {
+        try write("""
+        return { profiles = { default = {
+            leading = { "apple-menu" },
+            trailing = { "volume", "clock" },
+            displays = { { monitorName = "Odyssey G95C", leading = { "hq" } } },
+        } } }
+        """, to: "shell.luau")
+        func load() throws -> ShellConfig {
+            var problems: [String] = []
+            let config = try XCTUnwrap(ShellConfig.load(shellDirectory: root, problems: &problems))
+            XCTAssertEqual(problems, [])
+            return config
+        }
+
+        var layout = ShellBarLayout(config: try load(), shellDirectory: root).onDisplay("sidecar display (airplay)")
+        XCTAssertFalse(layout.displayHasOwnLanes)
+        XCTAssertEqual(layout.trailing, ["volume", "clock"])
+        layout.remove("volume")
+        try layout.save(shellDirectory: root)
+
+        var config = try load()
+        XCTAssertEqual(config.displays.map(\.monitorName), ["Odyssey G95C", "sidecar display (airplay)"])
+        XCTAssertEqual(config.displays[1], ShellDisplayLanes(monitorName: "sidecar display (airplay)", trailing: ["clock"]))
+        XCTAssertEqual(config.trailing, ["volume", "clock"])
+
+        layout = ShellBarLayout(config: config, shellDirectory: root).onDisplay("Sidecar Display (AirPlay)")
+        XCTAssertTrue(layout.displayHasOwnLanes)
+        layout.followProfile()
+        try layout.save(shellDirectory: root)
+        config = try load()
+        XCTAssertEqual(config.displays.map(\.monitorName), ["Odyssey G95C"])
+
+        layout = ShellBarLayout(config: config, shellDirectory: root).onDisplay("Odyssey G95C")
+        layout.followProfile()
+        try layout.save(shellDirectory: root)
+        XCTAssertEqual(try load().displays, [])
+    }
+
     private func write(_ text: String, to path: String) throws {
         let url = root.appendingPathComponent(path)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

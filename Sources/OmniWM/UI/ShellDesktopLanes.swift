@@ -48,14 +48,23 @@ struct ShellDesktopLanes: View {
             HStack {
                 Button("Add Widget…") { adding = true }
                     .disabled(editor.layout?.addable.isEmpty != false)
-                Button("Use Style Layout…") { confirmingReset = true }
-                    .disabled(editor.layout?.customized != true)
+                if editor.monitor == nil {
+                    Button("Use Style Layout…") { confirmingReset = true }
+                        .disabled(editor.layout?.customized != true)
+                } else {
+                    Button("Use All Displays’ Widgets") { editor.followProfileLayout() }
+                        .disabled(editor.layout?.displayHasOwnLanes != true)
+                }
                 Spacer(minLength: 0)
             }
         } header: {
             Text("Bar Widgets")
         } footer: {
-            Text("Shared by all displays in this style.")
+            if let monitor = editor.monitor {
+                Text("Widgets on \(monitor.name). A side you change here stops following All Displays on this display.")
+            } else {
+                Text("Shared by all displays in this style, except sides a display sets for itself.")
+            }
         }
         .shellWidgetLibrary(editor: editor, target: .bar, isPresented: $adding)
         .confirmationDialog("Use this style’s widget layout?", isPresented: $confirmingReset) {
