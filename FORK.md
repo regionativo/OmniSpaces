@@ -1,8 +1,11 @@
 # OmniSpaces: this fork
 
 OmniSpaces is a fork of [OmniWM](https://github.com/OmniNull/OmniWM) where each native macOS Space
-(Desktop) is an OmniWM workspace, per display, and macOS owns switching. It started as an upstream
-proposal; it is turning into a fork of its own, which keeps what it uses and drops what it does not.
+(Desktop) is an OmniWM workspace, per display, and macOS owns switching.
+
+For now it stays a branch (`native-spaces`) on top of upstream, merging upstream's improvements as
+they come. Later it will either be offered upstream as a pull request, or become a fork of its own
+that keeps what it uses and drops what it does not (see "Trimming features" below).
 
 ## What the fork adds
 
