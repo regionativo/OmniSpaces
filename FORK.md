@@ -30,6 +30,7 @@ that keeps what it uses and drops what it does not (see "Trimming features" belo
   then cached). They are admitted into their Desktop's workspace and are not parked off-screen.
 - **Upstream features adjusted for Desktops** (since 0.9.7). Mouse-wheel switching over the menu
   bar icon, the OmniShell logo or the workspace strip goes through macOS like every other switch.
+  The `OmniSpacesReverseWheelSwitch` user default turns that wheel the other way.
   "Move All Windows to Workspace" is left out of the bar's workspace menu and refused over IPC:
   macOS 27 lets no app move windows between Desktops, so it would only change OmniWM's records.
 - **Hidden bar fixes** (kept as evidence for an upstream report, not as a feature in use): it needs
