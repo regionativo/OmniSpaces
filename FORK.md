@@ -54,3 +54,5 @@ community styles). Nothing is removed yet. When it happens:
    next one.
 
 ## Known issues
+
+None open. The startup gap for windows on other Desktops was fixed by `OtherSpaceWindowLookup`.
