@@ -14,6 +14,7 @@ final class FakeMenuBarAutohide {
     var nativeAutohide = false
     var overrides: Set<CGDirectDisplayID> = []
     var changes: [CGDirectDisplayID] = []
+    var reapplied: [Bool?] = []
 
     var system: MenuBarAutohideHold.System {
         MenuBarAutohideHold.System(
@@ -34,7 +35,8 @@ final class FakeMenuBarAutohide {
                 guard self.succeeds else { return false }
                 if visible { self.overrides.insert(display) } else { self.overrides.remove(display) }
                 return true
-            }
+            },
+            reapplyEverywhere: { self.reapplied.append($0) }
         )
     }
 }
@@ -51,6 +53,17 @@ final class MenuBarAutohideHoldTests: XCTestCase {
 
     private func store() -> RuntimeStateStore {
         RuntimeStateStore(directory: directory, deferSaves: false)
+    }
+
+    func testHandingTheMenuBarBackReappliesItOnEverySpace() {
+        let menuBar = FakeMenuBarAutohide()
+        let hold = MenuBarAutohideHold(system: menuBar.system, runtimeState: store())
+        hold.update(hiding: true)
+        XCTAssertEqual(menuBar.preference, true)
+        XCTAssertEqual(menuBar.reapplied, [])
+        hold.update(hiding: false)
+        XCTAssertEqual(menuBar.preference, false)
+        XCTAssertEqual(menuBar.reapplied, [false])
     }
 
     func testStatusItemAccessOnlyReleasesTheOverrideItOwns() async {
