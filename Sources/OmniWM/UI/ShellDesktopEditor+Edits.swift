@@ -8,17 +8,22 @@ extension ShellDesktopEditor {
         snapshot?.config.barOverride
     }
 
+    /// The display whose widgets are edited, by name: connected or not. Nil for All Displays.
+    var editedDisplay: String? {
+        selectedDisplay?.name
+    }
+
     /// The bar lanes being edited: the selected display's, or the profile's for All Displays.
     var layout: ShellBarLayout? {
         guard let layout = snapshot?.layout else { return nil }
-        return monitor.map { layout.onDisplay($0.name) } ?? layout
+        return editedDisplay.map { layout.onDisplay($0) } ?? layout
     }
 
     /// The configuration the preview draws: the selected display's lanes in place of the profile's.
     var previewConfig: ShellConfig? {
         guard var config = snapshot?.config else { return nil }
-        if let monitor {
-            let lanes = config.lanes(onMonitorNamed: monitor.name)
+        if let editedDisplay {
+            let lanes = config.lanes(onMonitorNamed: editedDisplay)
             config.leading = lanes.leading
             config.center = lanes.center
             config.trailing = lanes.trailing
@@ -262,7 +267,7 @@ extension ShellDesktopEditor {
     func add(_ name: String, to lane: ShellLane) async -> Bool {
         let profile = selectedStyle
         var placedName = name
-        let display = monitor?.name
+        let display = editedDisplay
         let added = await run { [configuration] in
             try await configuration.editBar(profile: profile, display: display) { layout in
                 let base = ShellSlotID.base(name)
@@ -347,7 +352,7 @@ extension ShellDesktopEditor {
 
     private func editLanes(_ change: @escaping @MainActor (inout ShellBarLayout) -> Void) {
         let profile = selectedStyle
-        let display = monitor?.name
+        let display = editedDisplay
         perform { [configuration] in try await configuration.editBar(profile: profile, display: display, change) }
     }
 
