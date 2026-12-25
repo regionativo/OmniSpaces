@@ -162,6 +162,22 @@ extension ActionCatalog {
                 )
             )
         }
+        specs.append(contentsOf: [
+            action(
+                id: "visibleContainers.more",
+                command: .sizing(.stepVisibleContainers(more: true)),
+                category: .layout,
+                binding: .unassigned,
+                keywords: ["visible containers", "columns", "count", "more", "increase", "display"]
+            ),
+            action(
+                id: "visibleContainers.fewer",
+                command: .sizing(.stepVisibleContainers(more: false)),
+                category: .layout,
+                binding: .unassigned,
+                keywords: ["visible containers", "columns", "count", "fewer", "decrease", "display"]
+            )
+        ])
     }
 
     static func appendCenterFocusedColumnBindings(_ specs: inout [ActionSpec]) {

@@ -4,6 +4,7 @@
 import CoreGraphics
 import Foundation
 @testable import OmniWM
+import OmniWMAutomation
 import XCTest
 
 @MainActor
@@ -217,6 +218,40 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
         XCTAssertEqual(right, globalCount)
         XCTAssertEqual(widths(fixture).left, [1 / CGFloat(overrideCount), 1 / CGFloat(overrideCount)])
         XCTAssertEqual(widths(fixture).right, [1 / CGFloat(globalCount), 1 / CGFloat(globalCount)])
+    }
+
+    func testSteppingVisibleContainersChangesOnlyTheDisplayInUse() throws {
+        let fixture = try makeFixture { niri in
+            niri.defaultContainerPrimarySpan = nil
+            niri.visibleContainerCount = 1
+            niri.fitToVisibleContainerCount = true
+        }
+        _ = fixture.controller.workspaceManager.setInteractionMonitor(fixture.leftMonitor.id)
+        XCTAssertEqual(fixture.controller.workspaceManager.interactionMonitorId, fixture.leftMonitor.id)
+        let more = HotkeyCommand.sizing(.stepVisibleContainers(more: true))
+        let fewer = HotkeyCommand.sizing(.stepVisibleContainers(more: false))
+        let before = widths(fixture)
+
+        XCTAssertEqual(fixture.controller.commandHandler.performCommand(more), .executed)
+        XCTAssertEqual(fixture.engine.effectiveSettings(for: fixture.leftMonitor.id).visibleContainerCount, 2)
+        XCTAssertEqual(fixture.engine.effectiveSettings(for: fixture.rightMonitor.id).visibleContainerCount, 1)
+        XCTAssertEqual(fixture.controller.settings.niri.visibleContainerCount, 1)
+        XCTAssertEqual(widths(fixture).left, [0.5, 0.5])
+        XCTAssertEqual(widths(fixture).right, before.right)
+
+        XCTAssertEqual(fixture.controller.commandHandler.performCommand(fewer), .executed)
+        XCTAssertEqual(fixture.engine.effectiveSettings(for: fixture.leftMonitor.id).visibleContainerCount, 1)
+        XCTAssertEqual(widths(fixture).left, [1, 1])
+        XCTAssertEqual(fixture.controller.commandHandler.performCommand(fewer), .noChange)
+    }
+
+    func testSteppedVisibleContainerCountStaysInRange() {
+        let top = IPCVisibleContainerCounts.range.upperBound
+        XCTAssertEqual(WMController.steppedVisibleContainerCount(from: 1, more: false), 1)
+        XCTAssertEqual(WMController.steppedVisibleContainerCount(from: 1, more: true), 2)
+        XCTAssertEqual(WMController.steppedVisibleContainerCount(from: top, more: true), top)
+        XCTAssertEqual(ActionCatalog.allSpecs().filter { $0.id.hasPrefix("visibleContainers.") }.map(\.id),
+                       ["visibleContainers.more", "visibleContainers.fewer"])
     }
 
     func testSetVisibleContainersZeroMatchesChoosingOffInSettings() throws {
