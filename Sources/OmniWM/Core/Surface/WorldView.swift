@@ -132,9 +132,10 @@ struct WorldView {
             bars.append(
                 DesiredBarSurface(
                     monitor: monitor,
-                    // OmniSpaces: the bar would cover the Desktops at the top of Mission Control.
+                    // OmniSpaces: the bar would cover the Desktops at the top of Mission Control,
+                    // and it steps aside while the menu bar is peeked at.
                     visible: controller.isWorkspaceBarVisible(on: monitor, resolved: resolved)
-                        && !MissionControlWatch.isOpen,
+                        && !MissionControlWatch.isOpen && !MenuBarPeek.hides(monitor.id),
                     snapshot: WorkspaceBarSnapshot(
                         projection: projection,
                         showLabels: resolved.showLabels,
@@ -149,7 +150,7 @@ struct WorldView {
                         barBorder: resolved.barBorder
                     ),
                     retainWhileHidden: controller.canAutoHideWorkspaceBar(on: monitor, resolved: resolved)
-                        || MissionControlWatch.isOpen
+                        || MissionControlWatch.isOpen || MenuBarPeek.hides(monitor.id)
                 )
             )
         }

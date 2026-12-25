@@ -151,6 +151,7 @@ final class ServiceLifecycleManager {
         controller.mouseEventHandler.setup()
         controller.syncMouseWarpPolicy()
         controller.syncWorkspaceBarRevealMonitor()
+        MenuBarPeek.start(controller)
         monitorConfiguration.startObserving()
         workspaceObservation.setupAppActivationObserver()
         workspaceObservation.setupAppDeactivationObserver()
@@ -311,6 +312,7 @@ final class ServiceLifecycleManager {
         controller.workspaceManager.onGapsChanged = nil
 
         controller.mouseEventHandler.cleanup()
+        MenuBarPeek.stop()
         controller.layoutRefreshController.resetState()
         controller.shellAppWindowManager.restoreForManagementStop(hostedRestorations)
         controller.resetMouseWarpPolicy()
