@@ -43,6 +43,8 @@ struct ShellConfig: Equatable {
     var leading: [String] = []
     var center: [String] = []
     var trailing: [String] = []
+    /// Lanes for particular displays; a lane a display leaves out comes from the profile.
+    var displays: [ShellDisplayLanes] = []
     var priority: [String] = []
     var widgetSettings: [String: [UInt8]] = [:]
     var widgetIntervals: [String: Double] = [:]
@@ -87,7 +89,8 @@ extension ShellConfig {
     private static let topKeys: Set = ["profile", "weather", profilesKey]
     private static let profileKeys: Set = [
         "theme", "scheme", "leading", "center", "trailing", "priority", "widgets", "weather", "hiddenBarWidget",
-        "systemStatsWidget", "drawer", "workspaceBar", "hiddenBar", "monitorBarOverrides", "island", "barShader"
+        "systemStatsWidget", "drawer", "workspaceBar", "hiddenBar", "monitorBarOverrides", "island", "barShader",
+        "displays"
     ]
     private static let themeKeys: Set = ["light", "dark", "workspaceBar"]
 
@@ -173,6 +176,7 @@ extension ShellConfig {
         config.center = names(table["center"], key: "center", &problems)
         config.trailing = names(table["trailing"], key: "trailing", &problems)
         config.priority = names(table["priority"], key: "priority", &problems)
+        config.displays = ShellDisplayLanes.parse(table["displays"], &problems)
         if case let .record(widgets)? = table["widgets"] {
             applyWidgetSettings(widgets, to: &config, &problems)
         }
