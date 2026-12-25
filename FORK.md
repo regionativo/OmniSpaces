@@ -42,5 +42,3 @@ community styles). Nothing is removed yet. When it happens:
 
 - At launch, windows on other Desktops are missing from the bar until you visit each Desktop once:
   macOS only lists windows on the current Space through Accessibility.
-- When OmniWM quits, the menu bar could stay auto-hidden on some Spaces. OmniWM now re-applies the
-  setting on every Space when it hands the menu bar back; confirm after a few demo-mode cycles.
