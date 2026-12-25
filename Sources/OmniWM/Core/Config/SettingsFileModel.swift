@@ -49,6 +49,7 @@ struct SettingsFileModel: Codable, Equatable {
         var updateChecksEnabled: Bool
         var tileSettingsWindow: Bool?
         var ipcEnabled: Bool
+        var externalClaimsEnabled: Bool?
         var animationsEnabled: Bool
         var animationSpeed: Double?
         var slideWorkspaceSwitches: Bool?
@@ -69,6 +70,7 @@ struct SettingsFileModel: Codable, Equatable {
     struct Appearance: Codable, Equatable {
         var tabRailAppIcons: Bool
         var tabRailMode: TabRailMode
+        var tabRailPosition: TabRailPosition
     }
 }
 
@@ -83,6 +85,7 @@ extension SettingsFileModel.General {
             updateChecksEnabled: export.updateChecksEnabled,
             tileSettingsWindow: export.tileSettingsWindow,
             ipcEnabled: export.ipcEnabled,
+            externalClaimsEnabled: export.externalClaimsEnabled,
             animationsEnabled: export.animationsEnabled,
             animationSpeed: AnimationSpeed.normalized(export.animationSpeed),
             slideWorkspaceSwitches: export.slideWorkspaceSwitches,
@@ -99,6 +102,7 @@ extension SettingsFileModel.General {
 
     func applyWorkspaceBehavior(to export: inout SettingsExport) {
         export.tileSettingsWindow = tileSettingsWindow ?? false
+        export.externalClaimsEnabled = externalClaimsEnabled ?? SettingsStore.defaultExport.externalClaimsEnabled
         export.workspaceSlideDirection = workspaceSlideDirection ?? .swipe
         export.workspaceAutoBackAndForth = workspaceAutoBackAndForth ?? false
         export.workspaceSwitchWrapAround = workspaceSwitchWrapAround ?? true
@@ -115,11 +119,13 @@ extension SettingsFileModel.Appearance {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         tabRailAppIcons = try container.decodeIfPresent(Bool.self, forKey: .tabRailAppIcons) ?? false
         tabRailMode = try container.decodeIfPresent(TabRailMode.self, forKey: .tabRailMode) ?? .reserved
+        tabRailPosition = try container.decodeIfPresent(TabRailPosition.self, forKey: .tabRailPosition) ?? .left
     }
 
     func apply(to export: inout SettingsExport) {
         export.tabRailAppIcons = tabRailAppIcons
         export.tabRailMode = tabRailMode
+        export.tabRailPosition = tabRailPosition
     }
 }
 
@@ -207,7 +213,8 @@ extension SettingsFileModel {
         scratchpads = export.scratchpads
         appearance = Appearance(
             tabRailAppIcons: export.tabRailAppIcons,
-            tabRailMode: export.tabRailMode
+            tabRailMode: export.tabRailMode,
+            tabRailPosition: export.tabRailPosition
         )
         hotkeys = export.hotkeyBindings
         workspaces = export.workspaceConfigurations

@@ -77,6 +77,10 @@ final class AppAXFrameDelivery {
         frameWriteSuppression.setHardSuppressed(suppressed, for: windowId)
     }
 
+    func invalidateClosingFrame(for windowId: Int) {
+        closingFrameWriteGenerations.invalidate(for: windowId)
+    }
+
     func invalidateClosingFrames() {
         closingFrameWriteGenerations.invalidateAll()
     }
@@ -227,6 +231,7 @@ final class AppAXFrameDelivery {
                 components: $0.components,
                 generation: generations.nextGeneration(for: $0.windowId),
                 verify: forceVerification || $0.verify,
+                verifyBeforeWrite: $0.verifyBeforeWrite,
                 traceRequestId: $0.traceRequestId
             )
         }

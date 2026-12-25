@@ -125,6 +125,15 @@ final class SettingsStore {
         didSet { scheduleSave() }
     }
 
+    @ObservationIgnored var onExternalClaimsChanged: (@MainActor () -> Void)?
+    var externalClaimsEnabled = SettingsStore.defaultExport.externalClaimsEnabled {
+        didSet {
+            saveChange(\.externalClaimsEnabled, from: oldValue) { _ in
+                if !isApplyingExport { onExternalClaimsChanged?() }
+            }
+        }
+    }
+
     var ipcEnabled = SettingsStore.defaultExport.ipcEnabled {
         didSet { saveChange(\.ipcEnabled, from: oldValue) { onIPCEnabledChanged?($0) } }
     }
@@ -221,6 +230,14 @@ final class SettingsStore {
 
     var tabRailModeUntracked: TabRailMode {
         _tabRailMode
+    }
+
+    var tabRailPosition = SettingsStore.defaultExport.tabRailPosition {
+        didSet { scheduleSave() }
+    }
+
+    var tabRailPositionUntracked: TabRailPosition {
+        _tabRailPosition
     }
 
     var monitorSetupStatus = RuntimeStateStore.defaultMonitorSetupStatus {

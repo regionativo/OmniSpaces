@@ -20,6 +20,8 @@ final class ServiceLifecycleManager {
     weak var controller: WMController?
     let topologyInventory: NativeSpaceInventoryController
     var monitorConfiguration: MonitorConfigurationHandler
+    var externalClaims: ExternalClaims?
+    var claimsTransition: Task<Void, Never>?
 
     private var workspaceObservation = WorkspaceEventObservation()
     private var displaySleepObservation: DisplaySleepObservation?
@@ -130,9 +132,7 @@ final class ServiceLifecycleManager {
         controller.eventIntake.open(sink: controller.eventInterpreter)
         controller.layoutRefreshController.setup()
         controller.axManager.onAppLaunched = { [weak controller] app, intake in
-            controller?.refreshUnavailableWorkspaceBarIconOverride(
-                bundleId: app.bundleIdentifier
-            )
+            controller?.refreshUnavailableWorkspaceBarIconOverride(bundleId: app.bundleIdentifier)
             EventIntake.post(intake)
         }
         controller.axManager.installWorkspaceObservers()
@@ -169,6 +169,7 @@ final class ServiceLifecycleManager {
         controller.surfaceReconciler.retryInactiveDimmingRestores()
         performStartupRefresh()
         startSecureInputMonitor()
+        updateExternalClaims()
     }
 
     private func disconnectAXCallbacks(_ controller: WMController) {
@@ -295,6 +296,7 @@ final class ServiceLifecycleManager {
             controller.cancelManagedFocusRequestAndRestoreSource(request)
         }
         controller.hasStartedServices = false
+        updateExternalClaims()
         let hostedRestorations = controller.shellAppWindowManager.prepareManagementStop()
         controller.updateWorkspaceBarNotificationBadgeSettings()
         controller.invalidateOverviewDeferredActionsForServiceStop()

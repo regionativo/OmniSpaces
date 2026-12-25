@@ -144,6 +144,7 @@ struct ShellBarDrag: Equatable, Sendable {
 struct ShellBarData: Equatable, Sendable {
     var monitor = ""
     var monitorId = ""
+    var scale: Double = 1
     var island = WorkspaceBarIslandSlice.all
     var badges = "off"
     var layout: ActiveLayoutKind?
@@ -168,7 +169,7 @@ struct ShellBarData: Equatable, Sendable {
     }
 
     func write(to writer: inout ShellValueWriter) {
-        writer.map(8 + (layout == nil ? 0 : 1) + (workspacesRoom == nil ? 0 : 1))
+        writer.map(9 + (layout == nil ? 0 : 1) + (workspacesRoom == nil ? 0 : 1))
         writer.key("drag")
         if let drag {
             drag.write(to: &writer)
@@ -179,6 +180,8 @@ struct ShellBarData: Equatable, Sendable {
         writer.string(monitor)
         writer.key("monitorId")
         writer.string(monitorId)
+        writer.key("scale")
+        writer.number(scale)
         writer.key("island")
         writer.string(island.rawValue)
         writer.key("badges")
@@ -279,8 +282,9 @@ struct ShellBarData: Equatable, Sendable {
 extension ShellBarData {
     func displayChanged(from previous: ShellBarData?) -> Bool {
         guard let previous else { return true }
-        if monitor != previous.monitor || monitorId != previous.monitorId || style.height != previous.style.height
-            || style.vertical != previous.style.vertical || style.notchWidth != previous.style.notchWidth
+        if monitor != previous.monitor || monitorId != previous.monitorId || scale != previous.scale
+            || style.height != previous.style.height || style.vertical != previous.style.vertical
+            || style.notchWidth != previous.style.notchWidth
         {
             return true
         }
