@@ -284,6 +284,10 @@ extension ScratchpadStackingController {
 
     func rehomeRevealedScratchpad(activeWorkspaceIds: Set<WorkspaceDescriptor.ID>) {
         guard let controller else { return }
+        // OmniSpaces: a shown scratchpad stays on its Desktop. OmniWM can't move a window to another
+        // Desktop, so following the switch only brought it to the front there, and macOS answered
+        // by switching back to the Desktop it is on.
+        guard !NativeSpaceWorkspaceLink.isEnabled else { return }
         guard let index = controller.workspaceManager.revealedScratchpadIndex() else { return }
         let members = controller.workspaceManager.scratchpadMembers(in: index)
         let focusedMember = controller.workspaceManager.selectedManagedToken.flatMap { members.contains($0) ? $0 : nil }
