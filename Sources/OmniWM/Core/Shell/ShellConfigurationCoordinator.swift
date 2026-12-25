@@ -243,6 +243,7 @@ final class ShellConfigurationCoordinator {
 
     func editBar(
         profile: String? = nil,
+        display: String? = nil,
         confirm: ShellIslandConfigWriter.Confirmation? = nil,
         _ change: @escaping @MainActor (inout ShellBarLayout) -> Void
     ) async throws {
@@ -252,6 +253,7 @@ final class ShellConfigurationCoordinator {
             var layout = try await persistence().perform {
                 ShellBarLayout(config: snapshot, shellDirectory: $0)
             }
+            if let display { layout = layout.onDisplay(display) }
             change(&layout)
             let next = layout
             _ = try await persistence().perform(confirm: confirm) { directory in

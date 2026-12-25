@@ -8,8 +8,27 @@ extension ShellDesktopEditor {
         snapshot?.config.barOverride
     }
 
+    /// The bar lanes being edited: the selected display's, or the profile's for All Displays.
     var layout: ShellBarLayout? {
-        snapshot?.layout
+        guard let layout = snapshot?.layout else { return nil }
+        return monitor.map { layout.onDisplay($0.name) } ?? layout
+    }
+
+    /// The configuration the preview draws: the selected display's lanes in place of the profile's.
+    var previewConfig: ShellConfig? {
+        guard var config = snapshot?.config else { return nil }
+        if let monitor {
+            let lanes = config.lanes(onMonitorNamed: monitor.name)
+            config.leading = lanes.leading
+            config.center = lanes.center
+            config.trailing = lanes.trailing
+        }
+        return config
+    }
+
+    /// Drops the selected display's own lanes, so it shows the profile's again.
+    func followProfileLayout() {
+        editLanes { $0.followProfile() }
     }
 
     var previewStyle: ShellBarStyle? {
@@ -243,8 +262,9 @@ extension ShellDesktopEditor {
     func add(_ name: String, to lane: ShellLane) async -> Bool {
         let profile = selectedStyle
         var placedName = name
+        let display = monitor?.name
         let added = await run { [configuration] in
-            try await configuration.editBar(profile: profile) { layout in
+            try await configuration.editBar(profile: profile, display: display) { layout in
                 let base = ShellSlotID.base(name)
                 if layout.lane(of: name) != nil, ShellBarLayout.repeatableWidgets.contains(base) {
                     let existing = Set(layout.leading + layout.center + layout.trailing)
@@ -327,7 +347,8 @@ extension ShellDesktopEditor {
 
     private func editLanes(_ change: @escaping @MainActor (inout ShellBarLayout) -> Void) {
         let profile = selectedStyle
-        perform { [configuration] in try await configuration.editBar(profile: profile, change) }
+        let display = monitor?.name
+        perform { [configuration] in try await configuration.editBar(profile: profile, display: display, change) }
     }
 
     func perform(_ operation: @escaping @MainActor () async throws -> Void) {

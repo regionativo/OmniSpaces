@@ -16,6 +16,22 @@ struct ShellDisplayLanes: Equatable, Sendable {
     var center: [String]?
     var trailing: [String]?
 
+    init(monitorName: String, leading: [String]? = nil, center: [String]? = nil, trailing: [String]? = nil) {
+        self.monitorName = monitorName
+        self.leading = leading
+        self.center = center
+        self.trailing = trailing
+    }
+
+    var node: SettingsLuauValue {
+        var table: [String: SettingsLuauValue] = ["monitorName": .string(monitorName)]
+        func list(_ names: [String]) -> SettingsLuauValue { .list(names.map(SettingsLuauValue.string)) }
+        if let leading { table["leading"] = list(leading) }
+        if let center { table["center"] = list(center) }
+        if let trailing { table["trailing"] = list(trailing) }
+        return .record(table)
+    }
+
     var widgets: [String] {
         (leading ?? []) + (center ?? []) + (trailing ?? [])
     }

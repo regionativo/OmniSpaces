@@ -126,7 +126,7 @@ extension WorkspaceBarManager {
         case let .renameWorkspace(workspaceId):
             beginRename(workspaceId: workspaceId, monitorId: monitorId, anchor: renameAnchor)
         case let .editShellWidget(name, edit):
-            editShellWidget(name, edit)
+            editShellWidget(name, edit, on: barsByMonitor[monitorId]?.monitor.name)
         case .openBarWidgetSettings:
             controller?.statusBarController?.openSettings(section: .styles)
         case let .openNetworkPermissions(name):
@@ -149,7 +149,8 @@ extension WorkspaceBarManager {
         let network = folder.flatMap { try? ShellRootSettings.load(base, folder: $0) }?.network ?? []
         let items = Self.widgetMenuItems(
             for: request.widget,
-            layout: try? ShellBarLayout.load(shellDirectory: shellDirectory).get(),
+            layout: (try? ShellBarLayout.load(shellDirectory: shellDirectory).get())
+                .map { Self.layout($0, on: monitor.name) },
             vertical: controller.settings.workspaceBar.resolved(for: monitor).position.isVertical,
             permissions: !network.isEmpty
         )
@@ -196,10 +197,21 @@ extension WorkspaceBarManager {
         ] + links
     }
 
-    private func editShellWidget(_ name: String, _ edit: ShellWidgetEdit) {
+    /// A display's own lanes when it has them, so a bar's menu edits the lanes that bar shows.
+    static func layout(_ layout: ShellBarLayout, on display: String) -> ShellBarLayout {
+        let own = layout.onDisplay(display)
+        return own.displayHasOwnLanes ? own : layout
+    }
+
+    private func editShellWidget(_ name: String, _ edit: ShellWidgetEdit, on display: String?) {
+        let shellDirectory = shellHost?.shellDirectory
+        let ownLanes = display.flatMap { display in
+            shellDirectory.flatMap { try? ShellBarLayout.load(shellDirectory: $0).get() }
+                .map { $0.onDisplay(display).displayHasOwnLanes }
+        } == true
         Task { [self] in
             do {
-                try await shellConfiguration.editBar(confirm: confirmMenuEdit) { layout in
+                try await shellConfiguration.editBar(display: ownLanes ? display : nil, confirm: confirmMenuEdit) { layout in
                     switch edit {
                     case .earlier: layout.shift(name, by: -1)
                     case .later: layout.shift(name, by: 1)
