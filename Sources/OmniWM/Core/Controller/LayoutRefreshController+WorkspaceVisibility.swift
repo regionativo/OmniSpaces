@@ -55,7 +55,13 @@ extension LayoutRefreshController {
     }
 
     private func isWindowOnKnownInactiveNativeSpace(_ windowId: Int) -> Bool {
-        controller?.workspaceManager.spaceTopology.isWindowOnKnownInactiveSpace(windowId) ?? false
+        guard let topology = controller?.workspaceManager.spaceTopology else { return false }
+        if topology.spaceForWindow(windowId) == nil,
+           let spaceId = OtherSpaceWindowLookup.hiddenSpaceByWindowId[windowId]
+        {
+            return topology.isKnownSpace(spaceId) && !topology.isCurrentSpace(spaceId)
+        }
+        return topology.isWindowOnKnownInactiveSpace(windowId)
     }
 
     @discardableResult

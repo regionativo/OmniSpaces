@@ -238,7 +238,9 @@ enum AXWindowEnumerationInspector {
         guard let elements = value as? [AXUIElement] else {
             throw AXWindowEnumerationError.invalidApplicationWindows
         }
-        return elements
+        var pid: pid_t = 0
+        guard AXUIElementGetPid(appElement, &pid) == .success else { return elements }
+        return elements + OtherSpaceWindowLookup.missingElements(pid: pid, listed: elements)
     }
 
     static func windowId(
