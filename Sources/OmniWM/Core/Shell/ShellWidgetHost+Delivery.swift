@@ -371,8 +371,18 @@ extension ShellWidgetHost {
         var placed: [Monitor.ID: [(rank: (lane: Int, rank: Int), widget: WorkspaceBarShellWidget)]] = [:]
         let priorities = ShellConfig.priorityRanks(config.priority, config.leading, config.center, config.trailing)
         for state in widgets.values {
-            let placement = config.lane(of: state.name)
-            for (key, instance) in state.instances where bars.index(forKey: key) != nil {
+            let profilePlacement = config.lane(of: state.name)
+            for (key, instance) in state.instances {
+                guard let bar = bars[key] else { continue }
+                // A widget placed in some lane, but not on this display's bar, is left off it.
+                let placement: (lane: ShellLane, rank: Int)
+                if config.displays.isEmpty || config.barLane(of: state.name) == nil {
+                    placement = profilePlacement
+                } else if let onDisplay = config.lane(of: state.name, onMonitorNamed: bar.monitor) {
+                    placement = onDisplay
+                } else {
+                    continue
+                }
                 let failure = failure(of: state, at: instance)
                 guard failure != nil || (instance.size.width > 0 && instance.size.height > 0) else { continue }
                 placed[key.monitor, default: []].append((
