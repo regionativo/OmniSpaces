@@ -139,8 +139,13 @@ extension WorkspaceNavigationHandler {
                   on: monitorId, from: current.id, offset: offset,
                   wrapAround: controller.settings.workspaces.switchWrapAroundUntracked,
                   skipEmpty: skipsEmptyWorkspaces(on: monitorId)
-              ),
-              activateWorkspaceInOrder(target, from: current.id, on: monitorId, focusOrigin: .pointerSelection)
+              )
+        else { return false }
+        // OmniSpaces: macOS changes Space; OmniWM follows it.
+        if NativeSpaceWorkspaceLink.handlesSwitch(to: target.id, controller) {
+            return NativeSpaceWorkspaceLink.switchToDesktop(of: target.id, controller)
+        }
+        guard activateWorkspaceInOrder(target, from: current.id, on: monitorId, focusOrigin: .pointerSelection)
         else { return false }
         controller.noteStatusItemScroll(from: current.id, to: target.id)
         return true

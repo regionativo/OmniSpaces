@@ -101,7 +101,10 @@ extension WorkspaceBarManager {
         switch target {
         case let .workspace(workspaceId):
             guard let menuTarget = controller.workspaceBarWorkspaceMenuTarget(for: workspaceId) else { return [] }
-            return WorkspaceBarMenuBuilder.workspaceMenu(for: menuTarget, facts: facts)
+            // OmniSpaces: workspaces are Desktops, and windows can't be moved between them in bulk.
+            return WorkspaceBarMenuBuilder.workspaceMenu(
+                for: menuTarget, facts: facts, canMoveAllWindows: !NativeSpaceWorkspaceLink.isEnabled
+            )
         case let .window(workspaceId, token):
             guard let window = snapshot.windowItem(workspaceId: workspaceId, token: token) else { return [] }
             let targets = window.allWindows.compactMap { info in

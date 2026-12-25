@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// OmniSpaces: upstream features that don't fit native Spaces.
+
+@testable import OmniWM
+import XCTest
+
+extension CrossDisplayDragTests {
+    func testMoveAllWindowsIsRefusedWhenWorkspacesAreDesktops() throws {
+        let fixture = try makeFixture([.niri, .niri])
+        let first = addWindow(1, to: fixture.source, fixture)
+        let second = addWindow(2, to: fixture.source, fixture)
+        NativeSpaceWorkspaceLink.isEnabledForTests = true
+        defer { NativeSpaceWorkspaceLink.isEnabledForTests = false }
+
+        let result = fixture.controller.workspaceNavigationHandler.moveAllWindows(
+            from: fixture.source, to: fixture.target
+        )
+
+        XCTAssertEqual(result, .workspaceStateConflict)
+        XCTAssertEqual(Set(fixture.manager.entries(in: fixture.source).map(\.token)), [first, second])
+        XCTAssertTrue(fixture.manager.entries(in: fixture.target).isEmpty)
+    }
+}
+
+final class OmniSpacesWorkspaceMenuTests: XCTestCase {
+    func testWorkspaceMenuCanLeaveOutMoveAllWindows() {
+        let target = WorkspaceBarWorkspaceMenuTarget(
+            id: WorkspaceDescriptor.ID(), monitorId: Monitor.ID(displayId: 1),
+            isConfigured: true, hasWindows: true, layout: .niri
+        )
+        let facts = WorkspaceBarMenuFacts(displays: [], focusedWindowWorkspaceId: nil, scratchpadSlots: [])
+        func titles(_ items: [WorkspaceBarMenuItem]) -> [String] {
+            items.compactMap {
+                switch $0 {
+                case let .action(title, _, _, _), let .submenu(title, _, _): title
+                default: nil
+                }
+            }
+        }
+
+        let upstream = titles(WorkspaceBarMenuBuilder.workspaceMenu(for: target, facts: facts))
+        let spaces = titles(WorkspaceBarMenuBuilder.workspaceMenu(for: target, facts: facts, canMoveAllWindows: false))
+
+        XCTAssertTrue(upstream.contains("Move All Windows to Workspace"))
+        XCTAssertEqual(spaces, upstream.filter { $0 != "Move All Windows to Workspace" })
+    }
+}

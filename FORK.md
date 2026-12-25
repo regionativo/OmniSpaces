@@ -28,6 +28,10 @@ that keeps what it uses and drops what it does not (see "Trimming features" belo
   so `OtherSpaceWindowLookup` asks the window server which windows sit on hidden Desktops and finds
   their elements through a remote token (element ids 0–999, as AltTab does; about 30ms per app,
   then cached). They are admitted into their Desktop's workspace and are not parked off-screen.
+- **Upstream features adjusted for Desktops** (since 0.9.7). Mouse-wheel switching over the menu
+  bar icon, the OmniShell logo or the workspace strip goes through macOS like every other switch.
+  "Move All Windows to Workspace" is left out of the bar's workspace menu and refused over IPC:
+  macOS 27 lets no app move windows between Desktops, so it would only change OmniWM's records.
 - **Hidden bar fixes** (kept as evidence for an upstream report, not as a feature in use): it needs
   Full Disk Access and says so, has a button under a bar that covers the menu bar, clicks apps whose
   item opens a popover, and no longer crashes when right-clicking under the bar.

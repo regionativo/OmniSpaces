@@ -133,24 +133,28 @@ enum WorkspaceBarMenuBuilder {
 
     static func workspaceMenu(
         for target: WorkspaceBarWorkspaceMenuTarget,
-        facts: WorkspaceBarMenuFacts
+        facts: WorkspaceBarMenuFacts,
+        canMoveAllWindows: Bool = true
     ) -> [WorkspaceBarMenuItem] {
         let canMoveFocusedWindow = facts.focusedWindowWorkspaceId.map { $0 != target.id } ?? false
         let otherDisplays = facts.displays.filter { $0.id != target.monitorId }
         let destinations = target.hasWindows ? workspaceTargetItems(excluding: target.id, facts: facts) {
             .moveAllWindows(from: target.id, to: $0)
         } : []
+        let moveAll: [WorkspaceBarMenuItem] = canMoveAllWindows ? [
+            .submenu(
+                "Move All Windows to Workspace", destinations,
+                isEnabled: !destinations.isEmpty
+            )
+        ] : []
         return [
             .action("Focus Workspace", .focusWorkspace(target.id)),
             .action(
                 "Move Focused Window Here",
                 .moveFocusedWindow(toWorkspace: target.id),
                 isEnabled: canMoveFocusedWindow
-            ),
-            .submenu(
-                "Move All Windows to Workspace", destinations,
-                isEnabled: !destinations.isEmpty
-            ),
+            )
+        ] + moveAll + [
             .separator,
             .action(
                 target.isConfigured

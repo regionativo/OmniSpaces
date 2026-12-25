@@ -15,6 +15,9 @@ extension WorkspaceNavigationHandler {
               let monitor = manager.monitor(for: target)
         else { return .notFound }
         guard source != target else { return .noChange }
+        // OmniSpaces: each workspace is a Desktop, and macOS 27 lets no app move windows between
+        // Desktops, so this would only change OmniWM's records.
+        guard !NativeSpaceWorkspaceLink.isEnabled else { return .workspaceStateConflict }
         let tokens = manager.windowQueries.tokens(in: source).filter { !manager.isScratchpadToken($0) }
         guard let first = tokens.first else { return .noChange }
         guard !manager.hasNativeFullscreenRecord(in: source), !manager.hasNativeFullscreenRecord(in: target),
