@@ -45,6 +45,42 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         XCTAssertEqual(manager.workspace(for: onUnknown), ws1)
     }
 
+    func testShownScratchpadWindowMovedByHandStaysAScratchpadOnItsNewDesktop() throws {
+        let (controller, ws1, ws2) = try makeController()
+        defer { controller.layoutRefreshController.resetState() }
+        let manager = controller.workspaceManager
+        let shown = addTiledWindow(controller, pid: 95_005, windowId: 95_205, to: ws1)
+        let hidden = addTiledWindow(controller, pid: 95_006, windowId: 95_206, to: ws1)
+        XCTAssertTrue(manager.setScratchpadMembership(shown, to: 1))
+        XCTAssertTrue(manager.setScratchpadMembership(hidden, to: 1))
+        manager.setHiddenState(
+            HiddenState(proportionalPosition: .zero, referenceMonitorId: nil, reason: .scratchpad),
+            for: hidden
+        )
+
+        NativeSpaceWorkspaceLink.adoptWindowSpaces(
+            controller,
+            [shown.windowId: desktop2, hidden.windowId: desktop2]
+        )
+
+        XCTAssertEqual(manager.workspace(for: shown), ws2)
+        XCTAssertEqual(manager.scratchpadIndex(for: shown), 1)
+        XCTAssertEqual(manager.workspace(for: hidden), ws1)
+    }
+
+    func testShownScratchpadStaysOnItsDesktopWhenTheWorkspaceChanges() throws {
+        let (controller, ws1, ws2) = try makeController()
+        defer { controller.layoutRefreshController.resetState() }
+        let manager = controller.workspaceManager
+        let shown = addTiledWindow(controller, pid: 95_007, windowId: 95_207, to: ws1)
+        XCTAssertTrue(manager.setScratchpadMembership(shown, to: 1))
+        _ = manager.setRevealedScratchpad(1)
+
+        controller.scratchpadStacking.rehomeRevealedScratchpad(activeWorkspaceIds: [ws2])
+
+        XCTAssertEqual(manager.workspace(for: shown), ws1)
+    }
+
     func testDesktopsMapToWorkspacesByPositionSkippingFullscreenSpaces() throws {
         let (controller, ws1, ws2) = try makeController()
         let desktops = NativeSpaceWorkspaceLink.linkedDesktops(controller)

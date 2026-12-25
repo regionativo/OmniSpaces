@@ -197,13 +197,25 @@ enum NativeSpaceWorkspaceLink {
         let navigation = controller.workspaceNavigationHandler
         let desktops = linkedDesktops(controller).bySpace
         var mutations: [StructuralMutation] = []
+        var regrouped: Set<WorkspaceDescriptor.ID> = []
         for (windowId, spaceId) in windowSpaces {
             guard let target = desktops[spaceId],
                   let entry = manager.entry(forWindowId: windowId),
-                  entry.workspaceId != target.workspaceId,
-                  !manager.isScratchpadToken(entry.token)
+                  entry.workspaceId != target.workspaceId
             else { continue }
             let from = manager.descriptor(for: entry.workspaceId)?.name ?? "?"
+            // A shown scratchpad window moved by hand stays a scratchpad, on its new Desktop. A
+            // hidden one is parked off-screen by OmniWM and is left alone.
+            if manager.isScratchpadToken(entry.token) {
+                guard manager.hiddenState(for: entry.token) == nil else { continue }
+                controller.reassignManagedWindow(entry.token, to: target.workspaceId)
+                regrouped.formUnion([entry.workspaceId, target.workspaceId])
+                log.notice(
+                    "scratchpad window \(windowId) moved to Desktop \(target.desktopNumber): workspace \(from) -> "
+                        + (manager.descriptor(for: target.workspaceId)?.name ?? "?")
+                )
+                continue
+            }
             guard case let .changed(mutation) = navigation.moveWindow(
                 handle: WindowHandle(id: entry.token),
                 toWorkspaceId: target.workspaceId
@@ -219,6 +231,9 @@ enum NativeSpaceWorkspaceLink {
         }
         for mutation in mutations {
             navigation.finishWorkspaceMove(mutation, focusPolicy: .retainCurrent)
+        }
+        if !regrouped.isEmpty {
+            controller.layoutRefreshController.requestRelayout(reason: .axWindowChanged, affectedWorkspaceIds: regrouped)
         }
     }
 

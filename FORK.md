@@ -13,6 +13,10 @@ that keeps what it uses and drops what it does not (see "Trimming features" belo
   number hotkeys and next/previous switch through macOS. Windows dragged between Desktops in Mission
   Control join that Desktop's workspace. The bar hides while Mission Control is open. Full-screen
   apps show as a badge on the workspace they left.
+- **Scratchpads stay on their Desktop.** OmniWM can't move a window to another Desktop, so a shown
+  scratchpad no longer follows a workspace switch (bringing it to the front only made macOS switch
+  back to its Desktop). A shown scratchpad window moved to another Desktop by hand stays a
+  scratchpad there.
 - **Menu bar peek.** On a display whose bar covers the menu bar, hold Option and push the pointer
   to the top edge: the bar steps aside and the macOS menu bar shows there. The edge alone does
   nothing. Option can be let go once it is open; it closes when the pointer leaves the menu bar
