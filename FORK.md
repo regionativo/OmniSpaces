@@ -24,6 +24,10 @@ that keeps what it uses and drops what it does not (see "Trimming features" belo
   `visibleContainers.fewer` step the focused display's Visible Containers count between 1 and 5.
   They write that display's override, as Settings → Monitors does, so the count is saved. Upstream's
   `setVisibleContainers.N` only changes the global count, which a display override hides.
+- **Windows on other Desktops at launch.** Accessibility lists only windows on the current Spaces,
+  so `OtherSpaceWindowLookup` asks the window server which windows sit on hidden Desktops and finds
+  their elements through a remote token (element ids 0–999, as AltTab does; about 30ms per app,
+  then cached). They are admitted into their Desktop's workspace and are not parked off-screen.
 - **Hidden bar fixes** (kept as evidence for an upstream report, not as a feature in use): it needs
   Full Disk Access and says so, has a button under a bar that covers the menu bar, clicks apps whose
   item opens a popover, and no longer crashes when right-clicking under the bar.
@@ -50,6 +54,3 @@ community styles). Nothing is removed yet. When it happens:
    next one.
 
 ## Known issues
-
-- At launch, windows on other Desktops are missing from the bar until you visit each Desktop once:
-  macOS only lists windows on the current Space through Accessibility.

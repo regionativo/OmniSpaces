@@ -257,6 +257,7 @@ enum NativeSpaceWorkspaceLink {
     /// current, which layout already leaves alone.
     static func followActiveSpaces(_ controller: WMController) {
         guard isEnabled else { return }
+        OtherSpaceWindowLookup.refresh()
         let manager = controller.workspaceManager
         var switched: Set<WorkspaceDescriptor.ID> = []
         for target in currentTargets(controller) {
