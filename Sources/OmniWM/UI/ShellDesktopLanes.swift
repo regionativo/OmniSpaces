@@ -48,7 +48,7 @@ struct ShellDesktopLanes: View {
             HStack {
                 Button("Add Widget…") { adding = true }
                     .disabled(editor.layout?.addable.isEmpty != false)
-                if editor.monitor == nil {
+                if editor.editedDisplay == nil {
                     Button("Use Style Layout…") { confirmingReset = true }
                         .disabled(editor.layout?.customized != true)
                 } else {
@@ -60,8 +60,8 @@ struct ShellDesktopLanes: View {
         } header: {
             Text("Bar Widgets")
         } footer: {
-            if let monitor = editor.monitor {
-                Text("Widgets on \(monitor.name). A side you change here stops following All Displays on this display.")
+            if let display = editor.editedDisplay {
+                Text("Widgets on \(display). A side you change here stops following All Displays on this display.")
             } else {
                 Text("Shared by all displays in this style, except sides a display sets for itself.")
             }
