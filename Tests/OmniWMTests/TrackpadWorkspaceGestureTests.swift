@@ -995,9 +995,10 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
         if enableNiri {
             controller.enableNiriLayout()
         }
+        let fixtureDisplayId = CGDirectDisplayID.max
         let monitor = Monitor(
-            id: .init(displayId: 1),
-            displayId: 1,
+            id: .init(displayId: fixtureDisplayId),
+            displayId: fixtureDisplayId,
             frame: CGRect(x: 0, y: 0, width: 1600, height: 900),
             visibleFrame: CGRect(x: 0, y: 0, width: 1600, height: 900),
             hasNotch: false,
@@ -2190,6 +2191,135 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
 
         XCTAssertTrue(focusedWindowIds.isEmpty)
         XCTAssertNil(fixture.controller.intentLedger.activeManagedRequest)
+    }
+
+    func testCoalescedRecognitionUsesOnlyMotionFromTheCrossingStep() async throws {
+        let fixture = try makeFixture(workspaceSwipeEnabled: false, scrollGestureEnabled: true)
+        try addColumnGestureWindows(to: fixture, sameApp: true)
+        let harness = try await installRecoveringMultitouchSource(fixture)
+        let controller = fixture.controller
+        let driver = controller.workspaceManager.animationDriver
+        let center = CGPoint(x: fixture.monitor.frame.midX, y: fixture.monitor.frame.midY)
+        let units = MouseEventHandler.GestureEventSnapshot.normalizedPositionToGestureUnits
+        let threshold = TrackpadGestureIntent.recognitionThreshold / units
+        let start = Float(0.5)
+        let step = Float(threshold) * 3 / 4
+        let fingerCount = controller.settings.gestures.fingerCount.rawValue
+        controller.settings.gestures.invertDirection = true
+        let gain = units * CGFloat(controller.settings.gestures.scrollSensitivity)
+        let scale = controller.niriWorkingFrame(for: fixture.monitor).width / AnimationDriver.gestureWorkingAreaMovement
+        let initial = controller.workspaceManager.niriViewportState(for: fixture.ws1).viewOffset
+        let beforeCrossing = start - step
+
+        func offer(_ x: Float, at tick: Int) {
+            harness.backend.emitFrame(
+                registryId: 303, touches: Array(repeating: (x: x, y: start), count: fingerCount),
+                timestamp: Double(tick) * Self.columnGestureSampleInterval
+            )
+        }
+
+        func checkOffset(at x: Float) throws {
+            harness.source.drainRawFrameMailbox(location: center)
+            let live = try XCTUnwrap(driver.liveViewOffset(in: fixture.ws1, semanticOffset: initial))
+            let expected = initial + (CGFloat(beforeCrossing) - CGFloat(x)) * gain * scale
+            XCTAssertEqual(live, expected, accuracy: expected.ulp)
+        }
+
+        harness.source.beginPerformanceCapture()
+        offer(start, at: 0)
+        harness.source.drainRawFrameMailbox(location: center)
+        offer(beforeCrossing, at: 1)
+        let crossing = beforeCrossing - step
+        offer(crossing, at: 2)
+        try checkOffset(at: crossing)
+        let peak = crossing - step
+        offer(peak, at: 3)
+        offer(crossing, at: 4)
+        try checkOffset(at: crossing)
+        XCTAssertEqual(harness.source.endPerformanceCapture()?.overwrittenChanges, 2)
+    }
+
+    func testOnlyChangedTrackpadOffsetsBuildLayoutsUntilExpiry() throws {
+        let fixture = try makeFixture(workspaceSwipeEnabled: false, scrollGestureEnabled: true)
+        try addColumnGestureWindows(to: fixture, sameApp: true)
+        let controller = fixture.controller
+        let refresh = controller.layoutRefreshController
+        let driver = controller.workspaceManager.animationDriver
+        let clock = GestureLivenessClock(time: 0)
+        driver.gestureLivenessNow = { clock.time }
+        let start = CGFloat(0.5)
+        let threshold = TrackpadGestureIntent.recognitionThreshold
+            / MouseEventHandler.GestureEventSnapshot.normalizedPositionToGestureUnits
+        let step = threshold * 2
+        let positions = [start - step, start - step, start, start + step]
+        sendFrame(fixture, phase: .began, fingers: 3, x: start, y: start, at: clock.time)
+        var expected = refresh.layoutBuildMetricsCounts().totalBuilds
+        var previous = start
+        for x in positions {
+            clock.time += Self.columnGestureSampleInterval
+            sendFrame(fixture, phase: .changed, fingers: 3, x: x, y: start, at: clock.time)
+            if x != previous { expected += 1 }
+            XCTAssertTrue(driver.trackpadGestureActive(in: fixture.ws1))
+            XCTAssertEqual(refresh.layoutBuildMetricsCounts().totalBuilds, expected)
+            let effect = controller.niriLayoutHandler.tickScrollAnimation(
+                targetTime: clock.time,
+                displayId: fixture.monitor.displayId
+            )
+            XCTAssertEqual(effect, .trackpadAlreadyApplied)
+            XCTAssertEqual(refresh.layoutBuildMetricsCounts().totalBuilds, expected)
+            previous = x
+        }
+
+        clock.time += AnimationDriver.gestureLivenessInterval
+        let effect = controller.niriLayoutHandler.tickScrollAnimation(
+            targetTime: clock.time, displayId: fixture.monitor.displayId
+        )
+        XCTAssertEqual(effect, .reconcileSurfaces)
+        XCTAssertFalse(driver.hasMotion(in: fixture.ws1))
+        XCTAssertEqual(refresh.layoutBuildMetricsCounts().totalBuilds, expected + 1)
+    }
+
+    func testColumnSpringOwnsTrackpadLayoutThroughItsFinalTick() throws {
+        let fixture = try makeFixture(workspaceSwipeEnabled: false, scrollGestureEnabled: true)
+        try addColumnGestureWindows(to: fixture, sameApp: true)
+        let controller = fixture.controller
+        let refresh = controller.layoutRefreshController
+        let engine = try XCTUnwrap(controller.niriEngine)
+        let driver = controller.workspaceManager.animationDriver
+        let clock = GestureLivenessClock(time: 0)
+        driver.gestureLivenessNow = { clock.time }
+        let lastSample = beginCommittedColumnGesture(fixture)
+        let column = try XCTUnwrap(engine.columns(in: fixture.ws1).first { !$0.isParked })
+        let target = column.cachedWidth / 2
+        let spring = SpringAnimation(from: column.cachedWidth, to: target, startTime: clock.time, config: .default)
+        let end = spring.duration
+        column.widthAnimation = spring
+        column.targetWidth = target
+        let before = refresh.layoutBuildMetricsCounts().totalBuilds
+        let handler = controller.niriLayoutHandler
+        sendFrame(
+            fixture, phase: .changed, fingers: 3, x: 0.5, y: 0.5,
+            at: lastSample + Self.columnGestureSampleInterval
+        )
+        XCTAssertEqual(refresh.layoutBuildMetricsCounts().totalBuilds, before)
+        XCTAssertFalse(column.isParked)
+        XCTAssertFalse(spring.isComplete(at: end / 2))
+        XCTAssertTrue(column.hasWidthAnimationRunning)
+        clock.time = end / 2
+        handler.tickScrollAnimation(targetTime: clock.time, displayId: fixture.monitor.displayId)
+        XCTAssertTrue(column.hasWidthAnimationRunning)
+        XCTAssertEqual(refresh.layoutBuildMetricsCounts().totalBuilds, before + 1)
+        clock.time = end
+        let effect = handler.tickScrollAnimation(targetTime: clock.time, displayId: fixture.monitor.displayId)
+        XCTAssertEqual(effect, .reconcileSurfaces)
+        XCTAssertFalse(column.hasWidthAnimationRunning)
+        XCTAssertTrue(driver.trackpadGestureActive(in: fixture.ws1))
+        XCTAssertEqual(refresh.layoutBuildMetricsCounts().totalBuilds, before + 2)
+        handler.tickScrollAnimation(
+            targetTime: end + Self.columnGestureSampleInterval,
+            displayId: fixture.monitor.displayId
+        )
+        XCTAssertEqual(refresh.layoutBuildMetricsCounts().totalBuilds, before + 2)
     }
 
     func testLostColumnGestureCommitsOffsetAndReleasesInputSession() throws {

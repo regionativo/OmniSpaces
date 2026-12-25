@@ -58,7 +58,7 @@ final class WMController {
     @ObservationIgnored var scriptModeObserver: ConfigScriptEventObservers?
     @ObservationIgnored var scriptLayoutObserver: ConfigScriptEventObservers?
     @ObservationIgnored
-    var userActionCount: UInt64 = 0
+    var userActions = UserActionCounter()
     let secureInputMonitor = SecureInputMonitor()
     let secureInputIndicator = SecureInputIndicatorController()
     let lockScreenObserver = LockScreenObserver()
@@ -66,6 +66,7 @@ final class WMController {
     var isLockScreenActive: Bool = false {
         didSet {
             guard oldValue != isLockScreenActive else { return }
+            if !isLockScreenActive { serviceLifecycleManager.externalClaims?.requestApplication() }
             workspaceBarManager.setShellLocked(isLockScreenActive)
             publishPointerEdgeTopology()
             if isLockScreenActive {
@@ -235,6 +236,7 @@ final class WMController {
         layoutRefreshController.dwindleHandler
     }
 
+    var externalClaimsStatus: String?
     @ObservationIgnored
     private(set) lazy var serviceLifecycleManager = ServiceLifecycleManager(controller: self)
     @ObservationIgnored
@@ -264,10 +266,8 @@ final class WMController {
     @ObservationIgnored var warpMouseCursorPosition: (CGPoint) -> Void = { CGWarpMouseCursorPosition($0) }
     @ObservationIgnored var currentMouseLocation: () -> CGPoint = { NSEvent.mouseLocation }
     @ObservationIgnored var deferredNiriFocusWarp: (token: WindowToken, workspaceId: WorkspaceDescriptor.ID)?
-    @ObservationIgnored
-    var windowDispositionEvaluationForTests: ((WindowToken) -> WindowDecisionEvaluation?)?
-    @ObservationIgnored
-    weak var ipcApplicationBridge: IPCApplicationBridge?
+    @ObservationIgnored var windowDispositionEvaluationForTests: ((WindowToken) -> WindowDecisionEvaluation?)?
+    @ObservationIgnored weak var ipcApplicationBridge: IPCApplicationBridge?
 
     let animationClock = AnimationClock()
     let motionPolicy: MotionPolicy
@@ -275,10 +275,12 @@ final class WMController {
     private let clipboardHistoryDirectory: URL
     let windowFocusOperations: WindowFocusOperations
     weak var statusBarController: StatusBarController?
-    @ObservationIgnored
-    var effectiveAppearanceObserver: NSKeyValueObservation?
-    @ObservationIgnored
-    var borderUsesDarkAppearance = false
+    var statusBarControllerUntracked: StatusBarController? {
+        _statusBarController
+    }
+
+    @ObservationIgnored var effectiveAppearanceObserver: NSKeyValueObservation?
+    @ObservationIgnored var borderUsesDarkAppearance = false
     @ObservationIgnored var cachedMonitorLayout: MonitorLayoutCacheEntry?
     @ObservationIgnored var cachedInnerGap: InnerGapCacheEntry?
     @ObservationIgnored var cachedBorderConfig: BorderConfigCacheEntry?
@@ -315,9 +317,7 @@ final class WMController {
         keyboardModeIndicator = KeyboardModeIndicatorController(ownedWindowRegistry: ownedWindowRegistry)
         workspaceManager = WorkspaceManager(settings: settings)
         focusPolicyEngine = FocusPolicyEngine()
-        if self.workspaceBarIconResolver.synchronize(
-            overrides: settings.workspaceBar.iconOverrides
-        ) {
+        if self.workspaceBarIconResolver.synchronize(overrides: settings.workspaceBar.iconOverrides) {
             workspaceBarIconResolutionRevision = 1
         }
         configureInputRouting()
