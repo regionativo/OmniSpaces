@@ -45,3 +45,12 @@ final class OmniSpacesWorkspaceMenuTests: XCTestCase {
         XCTAssertEqual(spaces, upstream.filter { $0 != "Move All Windows to Workspace" })
     }
 }
+
+final class OmniSpacesWheelDirectionTests: XCTestCase {
+    func testReversedWheelSwitchesTheOtherWay() {
+        XCTAssertEqual(StatusBarController.wheelOffset(1, reversed: false), 1)
+        XCTAssertEqual(StatusBarController.wheelOffset(-1, reversed: false), -1)
+        XCTAssertEqual(StatusBarController.wheelOffset(1, reversed: true), -1)
+        XCTAssertEqual(StatusBarController.wheelOffset(-1, reversed: true), 1)
+    }
+}

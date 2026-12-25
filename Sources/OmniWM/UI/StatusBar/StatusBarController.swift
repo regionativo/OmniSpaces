@@ -371,7 +371,20 @@ extension StatusBarController {
         guard menuHost?.isVisible == false,
               let offset = wheel.offset(for: delta, precise: precise, on: monitor)
         else { return false }
-        return controller.workspaceNavigationHandler.scrollStatusItem(by: offset, on: monitor)
+        return controller.workspaceNavigationHandler.scrollStatusItem(
+            by: Self.wheelOffset(offset, reversed: Self.reversesWheelSwitch), on: monitor
+        )
+    }
+
+    /// OmniSpaces: `defaults write com.barut.OmniWM.dev OmniSpacesReverseWheelSwitch -bool true` turns
+    /// the wheel the other way for switching from the menu bar icon, the OmniShell logo and the
+    /// workspace strip. Off by default: upstream's direction.
+    static var reversesWheelSwitch: Bool {
+        UserDefaults.standard.bool(forKey: "OmniSpacesReverseWheelSwitch")
+    }
+
+    nonisolated static func wheelOffset(_ offset: Int, reversed: Bool) -> Int {
+        reversed ? -offset : offset
     }
 
     private func removeStatusItem() {
