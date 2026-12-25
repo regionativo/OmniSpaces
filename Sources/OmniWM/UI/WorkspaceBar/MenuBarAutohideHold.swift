@@ -29,6 +29,9 @@ final class MenuBarAutohideHold {
 
         let visibilityOverride: @MainActor (CGDirectDisplayID) -> Bool?
         let overrideVisibility: @MainActor (CGDirectDisplayID, Bool) -> Bool
+        /// Makes every Space take up the menu bar setting again. Handing it back only once can
+        /// leave Spaces other than the current one auto-hiding after OmniWM quits.
+        var reapplyEverywhere: @MainActor (Bool?) -> Void = { _ in }
 
         static var live: System {
             System(
@@ -62,6 +65,29 @@ final class MenuBarAutohideHold {
                     if !visible, CGDisplayIsOnline(display) == 0 { return true }
                     let sky = SkyLight.shared
                     return sky.spaces.setMenuBarOverride?(sky.getMainConnectionID(), display, visible) == .success
+                },
+                reapplyEverywhere: { value in
+                    // A real change, on and back, with the notification each time: what System
+                    // Settings does, and what reaches every Space.
+                    guard value != true else { return }
+                    func write(_ value: Bool?) {
+                        CFPreferencesSetValue(
+                            MenuBarInsetSample.preferenceKey as CFString,
+                            value.map { $0 as CFBoolean },
+                            kCFPreferencesAnyApplication,
+                            kCFPreferencesCurrentUser,
+                            kCFPreferencesAnyHost
+                        )
+                        CFPreferencesSynchronize(
+                            kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost
+                        )
+                        DistributedNotificationCenter.default().postNotificationName(
+                            .menuBarHidingDidChange, object: nil, userInfo: nil, deliverImmediately: true
+                        )
+                    }
+                    write(true)
+                    Thread.sleep(forTimeInterval: 0.3)
+                    write(value)
                 }
             )
         }
@@ -247,6 +273,7 @@ final class MenuBarAutohideHold {
                 Log.shell.error("Failed to restore the macOS menu bar")
                 return false
             }
+            system.reapplyEverywhere(hold.previous)
             saveHold(nil)
             return true
         }
