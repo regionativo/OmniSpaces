@@ -92,7 +92,117 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         XCTAssertEqual(desktops.current.map(\.workspaceId), [ws1])
     }
 
+    func testDesktopNumbersCountOnAcrossDisplays() throws {
+        let (controller, ws1, ws2) = try makeController()
+        let own = NativeSpaceWorkspaceLink.managedSpaces()
+        // A display ahead of this one, with two Desktops and a full-screen app, takes numbers 1 and 2.
+        let other = ManagedDisplaySpaces(
+            displayIdentifier: "another-display",
+            spaceIds: [95_301, 95_302, 95_303],
+            currentSpaceId: 95_301,
+            fullscreenSpaceIds: [95_302]
+        )
+        NativeSpaceWorkspaceLink.managedSpaces = { [other] + own }
+
+        let desktops = NativeSpaceWorkspaceLink.linkedDesktops(controller).bySpace
+
+        XCTAssertEqual(desktops[desktop1]?.desktopNumber, 3)
+        XCTAssertEqual(desktops[desktop1]?.workspaceId, ws1)
+        XCTAssertEqual(desktops[desktop2]?.desktopNumber, 4)
+        XCTAssertEqual(desktops[desktop2]?.workspaceId, ws2)
+    }
+
+    func testSwitchingPressesTheShortcutOfTheWorkspacesDesktop() throws {
+        let (controller, ws1, ws2) = try makeController()
+        let keys = recordKeys(shortcuts: [1: 18, 2: 19])
+
+        XCTAssertFalse(NativeSpaceWorkspaceLink.handlesSwitch(to: ws1, controller))
+        XCTAssertTrue(NativeSpaceWorkspaceLink.handlesSwitch(to: ws2, controller))
+        XCTAssertTrue(controller.windowActionHandler.focusWorkspaceFromBar(id: ws2))
+
+        XCTAssertEqual(keys.pressed, [.init(key: 19, flags: .maskControl)])
+        XCTAssertEqual(keys.notices, [])
+        // OmniWM waits for macOS: the workspace changes when the Space does.
+        XCTAssertNotEqual(controller.activeWorkspace()?.id, ws2)
+    }
+
+    func testAMissingShortcutIsExplainedOnScreen() throws {
+        let (controller, _, ws2) = try makeController()
+        let keys = recordKeys(shortcuts: [1: 18])
+
+        XCTAssertFalse(NativeSpaceWorkspaceLink.switchToDesktop(of: ws2, controller))
+
+        XCTAssertEqual(keys.pressed, [])
+        XCTAssertEqual(keys.notices.count, 1)
+        XCTAssertTrue(keys.notices[0].contains("Switch to Desktop 2"))
+    }
+
+    func testAWorkspaceWithoutADesktopIsExplainedOnScreen() throws {
+        let (controller, _, ws2) = try makeController()
+        let keys = recordKeys(shortcuts: [1: 18, 2: 19])
+        NativeSpaceWorkspaceLink.managedSpaces = { [] }
+
+        XCTAssertFalse(NativeSpaceWorkspaceLink.switchToDesktop(of: ws2, controller))
+
+        XCTAssertEqual(keys.pressed, [])
+        XCTAssertEqual(keys.notices, ["Workspace 2 has no Desktop. Add one in Mission Control."])
+    }
+
+    func testNextAndPreviousPressControlArrows() {
+        let keys = recordKeys(shortcuts: [:])
+
+        NativeSpaceWorkspaceLink.sendSpaceKey(next: true)
+        NativeSpaceWorkspaceLink.sendSpaceKey(next: false)
+
+        XCTAssertEqual(keys.pressed.map(\.key), [124, 123])
+        XCTAssertTrue(keys.pressed.allSatisfy { $0.flags.contains(.maskControl) && !$0.flags.contains(.maskAlternate) })
+    }
+
+    func testMissionControlIsSeenOpeningAndClosing() async throws {
+        let (controller, _, _) = try makeController()
+        let original = MissionControlWatch.dockOverlayIsOnScreen
+        defer { MissionControlWatch.dockOverlayIsOnScreen = original }
+
+        MissionControlWatch.dockOverlayIsOnScreen = { true }
+        MissionControlWatch.windowServerSignalled(controller)
+        try await waitUntil { MissionControlWatch.isOpen }
+
+        // No second event: the watch notices by itself that the overlay is gone.
+        MissionControlWatch.dockOverlayIsOnScreen = { false }
+        try await waitUntil { !MissionControlWatch.isOpen }
+    }
+
     // MARK: fixture
+
+    private final class KeyRecorder {
+        var pressed: [NativeSpaceWorkspaceLink.KeyPress] = []
+        var notices: [String] = []
+    }
+
+    private func recordKeys(shortcuts: [Int: CGKeyCode]) -> KeyRecorder {
+        let recorder = KeyRecorder()
+        let press = NativeSpaceWorkspaceLink.press
+        let shortcut = NativeSpaceWorkspaceLink.desktopShortcut
+        let notice = NativeSpaceWorkspaceLink.showNotice
+        NativeSpaceWorkspaceLink.press = { recorder.pressed.append($0); return true }
+        NativeSpaceWorkspaceLink.desktopShortcut = { number in
+            shortcuts[number].map { .init(key: $0, flags: .maskControl) }
+        }
+        NativeSpaceWorkspaceLink.showNotice = { message, _ in recorder.notices.append(message) }
+        addTeardownBlock { @MainActor in
+            NativeSpaceWorkspaceLink.press = press
+            NativeSpaceWorkspaceLink.desktopShortcut = shortcut
+            NativeSpaceWorkspaceLink.showNotice = notice
+        }
+        return recorder
+    }
+
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        for _ in 0 ..< 200 where !condition() {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertTrue(condition())
+    }
 
     private func makeController() throws -> (WMController, WorkspaceDescriptor.ID, WorkspaceDescriptor.ID) {
         let frame = CGRect(x: 0, y: 0, width: 1000, height: 800)
