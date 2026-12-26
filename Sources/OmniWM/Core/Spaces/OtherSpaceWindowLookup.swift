@@ -14,10 +14,35 @@ private func _AXUIElementCreateWithRemoteToken(_ token: CFData) -> Unmanaged<AXU
 /// server knows them, so the main thread publishes their ids here, and window enumeration (on
 /// each app's own thread) adds their elements, found through a remote token as AltTab does.
 enum OtherSpaceWindowLookup {
-    private struct State {
+    struct State {
         var windowIdsByPID: [pid_t: Set<Int>] = [:]
         var elementsByPID: [pid_t: [Int: AXUIElement]] = [:]
+        /// When to look again for a window whose element was not found.
+        var retryByWindowId: [Int: Date] = [:]
+
+        mutating func publish(_ published: [pid_t: Set<Int>]) {
+            windowIdsByPID = published
+            elementsByPID = elementsByPID.filter { published[$0.key] != nil }
+            let hidden = published.values.reduce(into: Set<Int>()) { $0.formUnion($1) }
+            retryByWindowId = retryByWindowId.filter { hidden.contains($0.key) }
+        }
+
+        /// The windows worth a search now: not found yet, and not searched for in vain lately.
+        func idsToSearch(pid: pid_t, missing: Set<Int>, now: Date) -> Set<Int> {
+            let known = elementsByPID[pid] ?? [:]
+            return missing.filter { known[$0] == nil && (retryByWindowId[$0].map { $0 <= now } ?? true) }
+        }
+
+        mutating func record(pid: pid_t, searched: Set<Int>, found: [Int: AXUIElement], now: Date) {
+            elementsByPID[pid, default: [:]].merge(found) { _, new in new }
+            for id in searched {
+                retryByWindowId[id] = found[id] == nil ? now + OtherSpaceWindowLookup.retryInterval : nil
+            }
+        }
     }
+
+    /// A search that finds nothing tries every element id, so don't repeat it on every scan.
+    static let retryInterval: TimeInterval = 30
 
     private static let lock = NSLock()
     private nonisolated(unsafe) static var state = State()
@@ -27,22 +52,17 @@ enum OtherSpaceWindowLookup {
         defer { lock.unlock() }
         return body(&state)
     }
+
     private static let log = LogChannel(category: "native-spaces")
 
     /// Element ids tried per app. AltTab uses the same bound; a lookup takes about 30ms.
     static let maxElementId: UInt64 = 1000
 
-    /// Off under XCTest, as the rest of native Spaces is, and with the native Spaces setting.
-    nonisolated static var isEnabled: Bool {
-        NSClassFromString("XCTestCase") == nil
-            && UserDefaults.standard.object(forKey: "OmniSpacesNativeSpaces") as? Bool ?? true
-    }
-
     /// Records which windows sit on a Desktop that is not showing. Call on the main thread
     /// before enumerating windows.
     @MainActor
     static func refresh() {
-        guard isEnabled else { return }
+        guard NativeSpaceWorkspaceLink.isOnInSettings else { return }
         let spaces = SkyLight.shared.managedSpaces()
         let hidden = Set(spaces.flatMap { display in
             display.spaceIds.filter { $0 != display.currentSpaceId && !display.fullscreenSpaceIds.contains($0) }
@@ -58,7 +78,7 @@ enum OtherSpaceWindowLookup {
             }
         }
         hiddenSpaceByWindowId = spaceByWindow
-        publish(byPID)
+        withState { $0.publish(byPID) }
     }
 
     /// The hidden Space each window was on at the last refresh. OmniWM's Space topology learns a
@@ -66,32 +86,22 @@ enum OtherSpaceWindowLookup {
     /// Desktop would otherwise be parked off-screen on its own Desktop.
     @MainActor static var hiddenSpaceByWindowId: [Int: UInt64] = [:]
 
-    static func publish(_ windowIdsByPID: [pid_t: Set<Int>]) {
-        withState { state in
-            state.windowIdsByPID = windowIdsByPID
-            state.elementsByPID = state.elementsByPID.filter { windowIdsByPID[$0.key] != nil }
-        }
-    }
-
     /// The elements of `pid`'s windows on other Desktops that `listed` (AXWindows) lacks.
     static func missingElements(pid: pid_t, listed: [AXUIElement]) -> [AXUIElement] {
-        guard isEnabled else { return [] }
+        guard NativeSpaceWorkspaceLink.isOnInSettings else { return [] }
         let wanted = withState { $0.windowIdsByPID[pid] } ?? []
         guard !wanted.isEmpty else { return [] }
         let listedIds = Set(listed.compactMap { getWindowId(from: $0).map(Int.init) })
         let missing = wanted.subtracting(listedIds)
         guard !missing.isEmpty else { return [] }
 
-        var known = withState { $0.elementsByPID[pid] } ?? [:]
-        let unknown = missing.subtracting(known.keys)
-        if !unknown.isEmpty {
-            let found = remoteWindowElements(pid: pid, wanted: unknown)
-            known.merge(found) { _, new in new }
-            withState { $0.elementsByPID[pid, default: [:]].merge(found) { _, new in new } }
-            if !found.isEmpty {
-                log.notice("pid \(pid): found \(found.count) of \(unknown.count) windows on other Desktops")
-            }
+        let search = withState { $0.idsToSearch(pid: pid, missing: missing, now: Date()) }
+        if !search.isEmpty {
+            let found = remoteWindowElements(pid: pid, wanted: search)
+            withState { $0.record(pid: pid, searched: search, found: found, now: Date()) }
+            log.notice("pid \(pid): found \(found.count) of \(search.count) windows on other Desktops")
         }
+        let known = withState { $0.elementsByPID[pid] } ?? [:]
         return missing.sorted().compactMap { known[$0] }
     }
 
