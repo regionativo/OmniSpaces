@@ -1,3 +1,6 @@
+> [!NOTE]
+> This is **OmniSpaces**, an unofficial fork of OmniWM in which each native macOS Space is a workspace. [FORK.md](FORK.md) says what it changes. Everything below is OmniWM's own README.
+
 > [!WARNING]
 > **Fake accounts are impersonating OmniWM and its author on other platforms.** OmniWM communicates only through its official GitHub repository, [github.com/OmniNull/OmniWM](https://github.com/OmniNull/OmniWM). Fake accounts found so far:
 >
