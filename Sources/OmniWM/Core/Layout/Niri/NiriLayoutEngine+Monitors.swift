@@ -182,7 +182,7 @@ extension NiriLayoutEngine {
             return
         }
         if let previousMonitorId = state.attachedMonitorId, previousMonitorId != targetMonitor.id {
-            rederiveAutomaticContainerSpans(in: root, for: targetMonitor)
+            rederiveAutomaticContainerSpans(of: root.columns, for: targetMonitor)
         }
         state.attachedMonitorId = targetMonitor.id
         for column in root.columns {
@@ -192,14 +192,31 @@ extension NiriLayoutEngine {
         targetMonitor.workspaceRoots[workspaceId] = root
     }
 
-    private func rederiveAutomaticContainerSpans(in root: NiriRoot, for monitor: NiriMonitor) {
+    // OmniSpaces: a window dragged to another display's Desktop, or left behind by one, gets that
+    // display's column width, as a whole workspace does. Otherwise a window that filled an iPad
+    // fills an ultrawide.
+    func rederiveAutomaticSpan(
+        of window: NiriWindow,
+        movedFrom source: WorkspaceDescriptor.ID,
+        to target: WorkspaceDescriptor.ID
+    ) {
+        assertSanctionedMutation()
+        guard let monitorId = states[target]?.attachedMonitorId,
+              states[source]?.attachedMonitorId != monitorId,
+              let monitor = monitors[monitorId],
+              let column = findColumn(containing: window, in: target)
+        else { return }
+        rederiveAutomaticContainerSpans(of: [column], for: monitor)
+    }
+
+    private func rederiveAutomaticContainerSpans(of columns: [NiriContainer], for monitor: NiriMonitor) {
         guard !policies.keepsSizesOnDisplayMove,
               effectiveSettings(for: monitor.id).defaultContainerPrimarySpan == nil
         else { return }
         let reset = resolvedContainerResetPrimarySpan(for: monitor.id)
         switch monitor.orientation {
         case .horizontal:
-            for column in root.columns
+            for column in columns
                 where !column.isFullWidth && !column.hasManualSingleWindowWidthOverride
             {
                 column.width = .proportion(reset.proportion)
@@ -209,7 +226,7 @@ extension NiriLayoutEngine {
                 column.targetWidth = nil
             }
         case .vertical:
-            for column in root.columns
+            for column in columns
                 where !column.isFullHeight && !column.hasManualSingleWindowHeightOverride
             {
                 column.height = .proportion(reset.proportion)
