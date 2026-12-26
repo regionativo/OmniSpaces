@@ -32,10 +32,6 @@ final class HiddenBarController {
     private var activationTask: Task<Void, Never>?
     private var activationGeneration = 0
     private var activeActivation: ActiveActivation?
-    /// Apps whose item opened no readable menu (a popover or panel instead). Their items are
-    /// clicked directly from then on, like `nativeMenuBundleIDs`, without first trying the menu.
-    var bundleIDsWithoutMenu: Set<String> = []
-
     var temporarilyRevealed: Set<String> = [] {
         didSet {
             if !oldValue.isEmpty, temporarilyRevealed.isEmpty, holdsMenuAccess {
@@ -157,23 +153,13 @@ final class HiddenBarController {
     var shellDrawer: HiddenBarShellDrawer?
 
     func toggleDrawer(on monitorId: Monitor.ID?, placement: HiddenBarPanelPlacement?) {
-        guard let shellDrawer, shellDrawer.isActive() else {
-            Log.hiddenBar.notice("drawer: no active shell drawer (shellDrawer=\(self.shellDrawer != nil))")
-            return
-        }
+        guard let shellDrawer, shellDrawer.isActive() else { return }
         if shellDrawer.isOpen() {
             shellDrawer.close(true)
             return
         }
-        guard settings.effectiveHiddenBarEnabled, hider.available, let placement else {
-            Log.hiddenBar.notice(
-                "drawer: not shown (enabled=\(self.settings.effectiveHiddenBarEnabled), "
-                    + "hiderAvailable=\(self.hider.available), placement=\(placement != nil))"
-            )
-            return
-        }
+        guard settings.effectiveHiddenBarEnabled, hider.available, let placement else { return }
         refreshItems()
-        Log.hiddenBar.notice("drawer: showing \(self.currentGlyphs().count) items")
         shellDrawer.show(currentGlyphs(), monitorId, placement)
     }
 

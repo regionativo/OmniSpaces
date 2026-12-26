@@ -190,15 +190,6 @@ extension ShellWidgetHost {
         config.systemStatsWidget
     }
 
-    /// Where a bar widget is drawn on a monitor, if it has a size there.
-    func barAnchor(of name: String, on monitor: Monitor.ID) -> ShellAnchor? {
-        widgets[name]?.instances.lazy.compactMap { key, instance -> ShellAnchor? in
-            guard key.monitor == monitor, key.placement == .bar,
-                  let surface = instance.surface, surface.size.width > 0 else { return nil }
-            return surface.screenAnchor
-        }.first
-    }
-
     func shows(_ name: String, on monitor: Monitor.ID) -> Bool {
         widgets[name]?.instances.contains { key, instance in
             key.monitor == monitor && key.placement == .bar && instance.surface

@@ -66,25 +66,10 @@ extension WorkspaceBarManager {
             case .menu:
                 if let page = hiddenBar.menuSession.page { host.hiddenBarMenu?.update(page: page) }
             case .missingChildren,
-                 .noMenu:
-                // The item opens a popover or panel, not a menu: there is nothing to read, so
-                // click the real item instead.
-                Log.hiddenBar.notice("\(key.bundleID) has no readable menu: clicking the item itself")
-                hiddenBar.bundleIDsWithoutMenu.insert(key.bundleID)
-                host.closeHiddenBarMenu()
-                hiddenBar.dismissPanel()
-                hiddenBar.activate(key)
-            case .unavailable:
+                 .noMenu,
+                 .unavailable:
                 host.hiddenBarMenu?.update(page: .unavailable)
             }
-        }
-    }
-
-    /// Whether a visible bar reaches the top edge of its display, over the menu bar.
-    var barCoversMenuBar: Bool {
-        barsByMonitor.values.contains { instance in
-            let panel = instance.primary.panel
-            return panel.isVisible && panel.frame.maxY >= instance.monitor.frame.maxY - 1
         }
     }
 
@@ -120,11 +105,8 @@ extension WorkspaceBarManager {
             return
         }
         publishShellHiddenBar(glyphs, placement: placement)
-        // Open under the widget when it draws a button; otherwise under the middle of the bar.
         let panel = barsByMonitor[monitor].map(\.primary.panel)
-        let anchor = host.barAnchor(of: widget, on: monitor).flatMap { anchor in
-            panel.map { $0.frame.contains(anchor.frame) } == true ? anchor : nil
-        } ?? panel.flatMap { $0.isVisible ? ShellAnchor(frame: $0.frame, level: $0.level) : nil }
+        let anchor = panel.flatMap { $0.isVisible ? ShellAnchor(frame: $0.frame, level: $0.level) : nil }
         _ = host.togglePopout(of: widget, on: monitor, anchor: anchor, drawer: ShellPopoutDrawer(
             placement: placement,
             isExemptWindow: { [weak hiddenBar] in hiddenBar?.isExemptWindow($0) == true },

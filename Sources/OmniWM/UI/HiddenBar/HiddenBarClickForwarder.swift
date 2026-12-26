@@ -104,7 +104,6 @@ final class HiddenBarClickForwarder {
             dispatched: dispatched
         )
         guard !Task.isCancelled else { return false }
-        Log.hiddenBar.notice("\(key.bundleID): \(String(describing: activation)) at \(String(describing: target.bounds))")
 
         switch activation {
         case .axPressed:

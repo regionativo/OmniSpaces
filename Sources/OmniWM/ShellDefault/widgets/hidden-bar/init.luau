@@ -3,34 +3,15 @@
 
 local look = require("../lib/look")
 
--- A button that opens the hidden menu bar items. Without it, a bar that covers the menu bar had no
--- way to reach them: OmniWM's own status item, which opens them on right-click, sits underneath.
--- It shows only while some items are hidden. Styles can draw their own with
--- look.hiddenBarButton(ctx, state).
 function render(ctx: Context)
-    local hidden = ctx.data.hiddenBar
-    if not hidden or #hidden.items == 0 then
-        return ui.row{}
-    end
-    local state = { symbol = "chevron.left.2", count = #hidden.items }
-    local behaviour = { onClick = "hidden-bar panel", help = "Hidden menu bar items" }
-    local button = look.hiddenBarButton and look.hiddenBarButton(ctx, state)
-    if not button then
-        local props = table.clone(behaviour)
-        props[1] = look.barGlyph(ctx, { name = state.symbol, size = 12 * look.scale(ctx) })
-        button = look.bar(ctx, props)
-    end
-    for key, value in behaviour do
-        button[key] = value
-    end
-    return button
+    return ui.row{}
 end
 
-local function glyph(item: HiddenBarItem, scale: number)
+local function glyph(item: HiddenBarItem)
     if item.image then
-        return ui.image{ image = item.image, w = item.w * scale, h = item.h * scale }
+        return ui.image{ image = item.image, w = item.w, h = item.h }
     end
-    return look.glyph{ name = "app.dashed", w = 16 * scale, h = 16 * scale, color = "secondaryForeground" }
+    return look.glyph{ name = "app.dashed", w = 16, h = 16, color = "secondaryForeground" }
 end
 
 local function lineRanges(widths: { number }, hidden: HiddenBar): { { number } }
@@ -56,9 +37,7 @@ end
 
 function popout(ctx: Context)
     local hidden = ctx.data.hiddenBar
-    -- Icons come at the menu bar's size; a style can draw them larger with look.hiddenBarIconScale.
-    local scale = math.max(1, look.hiddenBarIconScale or 1)
-    local cell = (hidden and hidden.cell or 20) * scale
+    local cell = hidden and hidden.cell or 20
     if not hidden or #hidden.items == 0 then
         return ui.stack{ w = 140, h = cell + 4,
             look.text{ text = "No hidden items", style = "small", color = "secondaryForeground" } }
@@ -66,7 +45,7 @@ function popout(ctx: Context)
     local vertical = hidden.vertical
     local widths = {}
     for index, item in ipairs(hidden.items) do
-        widths[index] = math.max(20, math.ceil(item.w)) * scale
+        widths[index] = math.max(20, math.ceil(item.w))
     end
     local lines = { gap = 2, center = not vertical }
     for _, range in ipairs(lineRanges(widths, hidden)) do
@@ -83,7 +62,7 @@ function popout(ctx: Context)
                 onRightClick = "hidden-bar activate " .. item.id,
                 ui.box{ w = width - 4, h = cell - 4, radius = look.radius(6),
                     hover = look.hiddenBarHover or look.hover },
-                glyph(item, scale) }
+                glyph(item) }
         end
         line[#line + 1] = vertical and ui.box{ w = 1, h = 2 } or ui.box{ w = 2, h = 1 }
         lines[#lines + 1] = vertical and ui.column(line) or ui.row(line)
