@@ -3,15 +3,18 @@
 OmniSpaces is a fork of [OmniWM](https://github.com/OmniNull/OmniWM) where each native macOS Space
 (Desktop) is an OmniWM workspace, per display, and macOS owns switching.
 
-For now it stays a branch (`native-spaces`) on top of upstream, merging upstream's improvements as
-they come. Later it will either be offered upstream as a pull request, or become a fork of its own
-that keeps what it uses and drops what it does not (see "Trimming features" below).
+It is a fork of its own and will not be offered upstream: OmniWM's author has said native Spaces are
+not a direction for that project. It lives on the `native-spaces` branch, still merges upstream's
+improvements as they come, and may drop what it does not use (see "Trimming features" below).
 
 ## What the fork adds
 
 - **Native Spaces as workspaces.** OmniWM follows the active Desktop on each display; bar clicks,
   number hotkeys and next/previous switch through macOS. Windows dragged between Desktops in Mission
-  Control join that Desktop's workspace. The bar hides while Mission Control is open. Full-screen
+  Control join that Desktop's workspace. Switching presses macOS's own "Switch to Desktop N"
+  shortcuts, so each Desktop in use needs its shortcut turned on in System Settings → Keyboard →
+  Keyboard Shortcuts → Mission Control. Desktops are numbered across all displays, and a notice says
+  which shortcut is missing. The bar hides while Mission Control is open. Full-screen
   apps show as a badge on the workspace they left.
 - **Scratchpads stay on their Desktop.** OmniWM can't move a window to another Desktop, so a shown
   scratchpad no longer follows a workspace switch (bringing it to the front only made macOS switch
@@ -37,15 +40,11 @@ that keeps what it uses and drops what it does not (see "Trimming features" belo
   The `OmniSpacesReverseWheelSwitch` user default turns that wheel the other way.
   "Move All Windows to Workspace" is left out of the bar's workspace menu and refused over IPC:
   macOS 27 lets no app move windows between Desktops, so it would only change OmniWM's records.
-- **Hidden bar fixes** (kept as evidence for an upstream report, not as a feature in use): it needs
-  Full Disk Access and says so, has a button under a bar that covers the menu bar, clicks apps whose
-  item opens a popover, and no longer crashes when right-clicking under the bar.
 
 ## On hold
 
-- **A native Spaces on/off setting.** It mattered only for upstreaming, as an option beside OmniWM's own
-  workspaces. In this fork native Spaces is how it works. The `OmniSpacesNativeSpaces` user default
-  still turns it off.
+- **A native Spaces on/off setting.** In this fork native Spaces is how it works. The
+  `OmniSpacesNativeSpaces` user default still turns it off.
 
 ## Trimming features: the approach
 
@@ -62,6 +61,10 @@ community styles). Nothing is removed yet. When it happens:
 4. **Build and run the whole test suite after each cut**, then use the result for a day before the
    next one.
 
+The fork's own fixes to the hidden bar (a button, items that open a popover, a right-click crash) are
+not in use; the `hidden-bar-fixes` branch keeps them.
+
 ## Known issues
 
-None open. The startup gap for windows on other Desktops was fixed by `OtherSpaceWindowLookup`.
+None confirmed. Still to try on two displays: switching to a workspace on the second one, now that
+Desktops are numbered across displays.
