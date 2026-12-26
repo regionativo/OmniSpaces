@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
+
+// SPDX-License-Identifier: GPL-2.0-only
 // OmniSpaces: each native Space is a workspace.
 
 import AppKit
@@ -8,8 +11,8 @@ import Foundation
 extension NativeSpaceWorkspaceLink {
     // MARK: windows on other Spaces
 
-    /// Windows last seen on a Desktop that is not showing, which the window server still has on a
-    /// Space. Accessibility does not list them, but they are not gone.
+    // Windows last seen on a Desktop that is not showing, which the window server still has on a
+    // Space. Accessibility does not list them, but they are not gone.
     static func windowsOnInactiveSpaces(_ entries: [WindowState], controller: WMController) -> [WindowState] {
         guard isEnabled else { return [] }
         let topology = controller.workspaceManager.spaceTopology
@@ -22,7 +25,7 @@ extension NativeSpaceWorkspaceLink {
         }
     }
 
-    /// Logs each window OmniWM stops managing, to find windows dropped while on another Space.
+    // Logs each window OmniWM stops managing, to find windows dropped while on another Space.
     static func noteWindowRemoved(_ entry: WindowState, manager: WorkspaceManager) {
         guard isEnabled, entry.windowId > 0 else { return }
         let topology = manager.spaceTopology
@@ -38,9 +41,9 @@ extension NativeSpaceWorkspaceLink {
 
     // MARK: windows moved between Spaces (Mission Control drag)
 
-    /// Puts each window into the workspace of the Desktop it sits on, without moving it: macOS
-    /// already did. `windowSpaces` holds only windows on exactly one Space; a window on every
-    /// Space, a full-screen one, or one on a Desktop with no workspace stays where it is.
+    // Puts each window into the workspace of the Desktop it sits on, without moving it: macOS
+    // already did. `windowSpaces` holds only windows on exactly one Space; a window on every
+    // Space, a full-screen one, or one on a Desktop with no workspace stays where it is.
     static func adoptWindowSpaces(_ controller: WMController, _ windowSpaces: [Int: UInt64]) {
         guard isEnabled, !windowSpaces.isEmpty else { return }
         let manager = controller.workspaceManager
@@ -83,11 +86,14 @@ extension NativeSpaceWorkspaceLink {
             navigation.finishWorkspaceMove(mutation, focusPolicy: .retainCurrent)
         }
         if !regrouped.isEmpty {
-            controller.layoutRefreshController.requestRelayout(reason: .axWindowChanged, affectedWorkspaceIds: regrouped)
+            controller.layoutRefreshController.requestRelayout(
+                reason: .axWindowChanged,
+                affectedWorkspaceIds: regrouped
+            )
         }
     }
 
-    /// Asks the window server which Space each managed window is on, records it, and adopts moves.
+    // Asks the window server which Space each managed window is on, records it, and adopts moves.
     static func checkWindowSpaces(_ controller: WMController) {
         guard isEnabled else { return }
         let manager = controller.workspaceManager
@@ -105,8 +111,8 @@ extension NativeSpaceWorkspaceLink {
 
     private static var pendingCheck: Task<Void, Never>?
 
-    /// Mission Control sends the window server's front-app event (1508) as it opens and closes,
-    /// with no event of its own for a drag. Check a moment later, once, after a burst of them.
+    // Mission Control sends the window server's front-app event (1508) as it opens and closes,
+    // with no event of its own for a drag. Check a moment later, once, after a burst of them.
     static func checkWindowSpacesSoon(_ controller: WMController) {
         guard isEnabled else { return }
         pendingCheck?.cancel()

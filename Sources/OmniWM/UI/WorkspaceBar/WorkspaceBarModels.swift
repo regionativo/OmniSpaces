@@ -40,7 +40,7 @@ struct WorkspaceBarWindowItem: Identifiable, Equatable, @unchecked Sendable {
     let hiddenWindowCount: Int
     let allWindows: [WorkspaceBarWindowInfo]
     var column: WorkspaceBarColumnMembership?
-    /// OmniSpaces: windows of this item in native full screen, each on its own Space.
+    // OmniSpaces: windows of this item in native full screen, each on its own Space.
     var fullscreenWindowCount = 0
 
     var isAppHidden: Bool {

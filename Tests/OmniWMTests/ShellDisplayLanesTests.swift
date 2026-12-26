@@ -96,7 +96,10 @@ final class ShellDisplayLanesTests: XCTestCase {
 
         var config = try load()
         XCTAssertEqual(config.displays.map(\.monitorName), ["Odyssey G95C", "sidecar display (airplay)"])
-        XCTAssertEqual(config.displays[1], ShellDisplayLanes(monitorName: "sidecar display (airplay)", trailing: ["clock"]))
+        XCTAssertEqual(
+            config.displays[1],
+            ShellDisplayLanes(monitorName: "sidecar display (airplay)", trailing: ["clock"])
+        )
         XCTAssertEqual(config.trailing, ["volume", "clock"])
 
         layout = ShellBarLayout(config: config, shellDirectory: root).onDisplay("Sidecar Display (AirPlay)")

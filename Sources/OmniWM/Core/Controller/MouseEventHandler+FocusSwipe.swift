@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
+
+// SPDX-License-Identifier: GPL-2.0-only
 // OmniSpaces: the "focus" trackpad scroll style.
 
 import Foundation
 
-/// With `trackpadScrollStyle = "focus"`, a column-scroll swipe never drags the strip. Each step of
-/// travel runs the same command as the focus.left/right hotkeys, so focus moves one column and the
-/// strip moves only as far as that command would move it to reveal the column.
+// With `trackpadScrollStyle = "focus"`, a column-scroll swipe never drags the strip. Each step of
+// travel runs the same command as the focus.left/right hotkeys, so focus moves one column and the
+// strip moves only as far as that command would move it to reveal the column.
 extension MouseEventHandler {
-    /// Travel, in gesture units (the trackpad's width is 500), that moves focus one column.
+    // Travel, in gesture units (the trackpad's width is 500), that moves focus one column.
     static let focusSwipeStepUnits: CGFloat = 60
-    /// A swipe released before its first step still moves one column if it travelled this far.
+    // A swipe released before its first step still moves one column if it travelled this far.
     static let focusSwipeReleaseUnits: CGFloat = 25
 
     var usesFocusSwipe: Bool {

@@ -39,9 +39,9 @@ struct ShellBarLayout: Equatable, Sendable {
     let widgets: [Widget]
     let profile: String
     let customized: Bool
-    /// The display whose lanes these are, when editing one display's bar; nil for the profile's.
+    // The display whose lanes these are, when editing one display's bar; nil for the profile's.
     private(set) var display: String?
-    /// The profile's lanes and every display's, kept to save one display's entry among them.
+    // The profile's lanes and every display's, kept to save one display's entry among them.
     private var profileLanes: [[String]] = []
     private var displays: [ShellDisplayLanes] = []
 
@@ -67,7 +67,7 @@ struct ShellBarLayout: Equatable, Sendable {
         displays = config.displays
     }
 
-    /// The same layout showing, and saving to, one display's lanes.
+    // The same layout showing, and saving to, one display's lanes.
     func onDisplay(_ name: String) -> ShellBarLayout {
         var layout = self
         let profile = profileLanes.count == 3 ? profileLanes : [leading, center, trailing]
@@ -80,13 +80,13 @@ struct ShellBarLayout: Equatable, Sendable {
         return layout
     }
 
-    /// Whether this display has lanes of its own.
+    // Whether this display has lanes of its own.
     var displayHasOwnLanes: Bool {
         guard let display else { return false }
         return displays.contains { $0.matches(display) }
     }
 
-    /// Back to the profile's lanes on this display.
+    // Back to the profile's lanes on this display.
     mutating func followProfile() {
         guard display != nil, profileLanes.count == 3 else { return }
         leading = profileLanes[0]

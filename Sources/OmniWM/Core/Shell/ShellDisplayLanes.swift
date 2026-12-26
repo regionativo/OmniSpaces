@@ -3,13 +3,13 @@
 
 import Foundation
 
-/// A display's own bar lanes, from a profile's `displays` list in shell.luau:
-///
-///     displays = {
-///         { monitorName = "Sidecar Display (AirPlay)", trailing = { "battery", "clock" } },
-///     }
-///
-/// A lane left out comes from the profile; the display name is matched without regard to case.
+// A display's own bar lanes, from a profile's `displays` list in shell.luau:
+//
+//     displays = {
+//         { monitorName = "Sidecar Display (AirPlay)", trailing = { "battery", "clock" } },
+//     }
+//
+// A lane left out comes from the profile; the display name is matched without regard to case.
 struct ShellDisplayLanes: Equatable, Sendable {
     var monitorName: String
     var leading: [String]?
@@ -25,7 +25,9 @@ struct ShellDisplayLanes: Equatable, Sendable {
 
     var node: SettingsLuauValue {
         var table: [String: SettingsLuauValue] = ["monitorName": .string(monitorName)]
-        func list(_ names: [String]) -> SettingsLuauValue { .list(names.map(SettingsLuauValue.string)) }
+        func list(_ names: [String]) -> SettingsLuauValue {
+            .list(names.map(SettingsLuauValue.string))
+        }
         if let leading { table["leading"] = list(leading) }
         if let center { table["center"] = list(center) }
         if let trailing { table["trailing"] = list(trailing) }
@@ -61,7 +63,10 @@ struct ShellDisplayLanes: Equatable, Sendable {
             }
             let known: Set = ["monitorName", "leading", "center", "trailing"]
             for key in table.keys where !known.contains(key) {
-                ShellConfig.report("shell.luau: displays entries take monitorName, leading, center and trailing, not \(key)", &problems)
+                ShellConfig.report(
+                    "shell.luau: displays entries take monitorName, leading, center and trailing, not \(key)",
+                    &problems
+                )
             }
             func lane(_ key: String) -> [String]? {
                 table[key].map { ShellConfig.names($0, key: "displays.\(key)", &problems) }

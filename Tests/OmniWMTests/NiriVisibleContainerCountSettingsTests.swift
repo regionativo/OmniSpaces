@@ -250,8 +250,10 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
         XCTAssertEqual(WMController.steppedVisibleContainerCount(from: 1, more: false), 1)
         XCTAssertEqual(WMController.steppedVisibleContainerCount(from: 1, more: true), 2)
         XCTAssertEqual(WMController.steppedVisibleContainerCount(from: top, more: true), top)
-        XCTAssertEqual(ActionCatalog.allSpecs().filter { $0.id.hasPrefix("visibleContainers.") }.map(\.id),
-                       ["visibleContainers.more", "visibleContainers.fewer"])
+        XCTAssertEqual(
+            ActionCatalog.allSpecs().filter { $0.id.hasPrefix("visibleContainers.") }.map(\.id),
+            ["visibleContainers.more", "visibleContainers.fewer"]
+        )
     }
 
     func testSetVisibleContainersZeroMatchesChoosingOffInSettings() throws {

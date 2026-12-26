@@ -29,8 +29,8 @@ final class MenuBarAutohideHold {
 
         let visibilityOverride: @MainActor (CGDirectDisplayID) -> Bool?
         let overrideVisibility: @MainActor (CGDirectDisplayID, Bool) -> Bool
-        /// Makes every Space take up the menu bar setting again. Handing it back only once can
-        /// leave Spaces other than the current one auto-hiding after OmniWM quits.
+        // Makes every Space take up the menu bar setting again. Handing it back only once can
+        // leave Spaces other than the current one auto-hiding after OmniWM quits.
         var reapplyEverywhere: @MainActor (Bool?) -> Void = { _ in }
 
         static var live: System {

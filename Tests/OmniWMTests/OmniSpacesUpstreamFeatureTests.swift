@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
+
+// SPDX-License-Identifier: GPL-2.0-only
 // OmniSpaces: upstream features that don't fit native Spaces.
 
 @testable import OmniWM
@@ -32,7 +35,8 @@ final class OmniSpacesWorkspaceMenuTests: XCTestCase {
         func titles(_ items: [WorkspaceBarMenuItem]) -> [String] {
             items.compactMap {
                 switch $0 {
-                case let .action(title, _, _, _), let .submenu(title, _, _): title
+                case let .action(title, _, _, _),
+                     let .submenu(title, _, _): title
                 default: nil
                 }
             }

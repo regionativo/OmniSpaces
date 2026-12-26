@@ -1,25 +1,28 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
+
+// SPDX-License-Identifier: GPL-2.0-only
 // OmniSpaces: each native Space is a workspace.
 
 import CoreGraphics
 import Foundation
 
-/// Knows whether Mission Control is open, so the bar can step aside: it covers the Desktops at
-/// the top of Mission Control.
-///
-/// macOS 27.3 no longer sends the Dock's Accessibility events for this. The window server sends
-/// its front-app event (1508) as Mission Control starts to open and to close. Mission Control is
-/// drawn in the Dock's full-screen window (layer 20), which is on screen only then, or while a
-/// hidden Dock is showing. It comes and goes a moment after the event, so look for up to a second.
-/// While it counts as open, keep checking until it is gone: the window also shows while the Dock
-/// restarts (demo mode's `killall Dock` right before OmniWM starts), with no event after it.
+// Knows whether Mission Control is open, so the bar can step aside: it covers the Desktops at
+// the top of Mission Control.
+//
+// macOS 27.3 no longer sends the Dock's Accessibility events for this. The window server sends
+// its front-app event (1508) as Mission Control starts to open and to close. Mission Control is
+// drawn in the Dock's full-screen window (layer 20), which is on screen only then, or while a
+// hidden Dock is showing. It comes and goes a moment after the event, so look for up to a second.
+// While it counts as open, keep checking until it is gone: the window also shows while the Dock
+// restarts (demo mode's `killall Dock` right before OmniWM starts), with no event after it.
 @MainActor
 enum MissionControlWatch {
     private(set) static var isOpen = false
     private static var look: Task<Void, Never>?
     private static var whileOpen: Task<Void, Never>?
 
-    /// Tests replace it.
+    // Tests replace it.
     static var dockOverlayIsOnScreen: () -> Bool = {
         let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
         return windows.contains {

@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
+
+// SPDX-License-Identifier: GPL-2.0-only
 // OmniSpaces: each native Space is a workspace.
 
 import AppKit
 import Foundation
 
-/// Links each display's native Desktops to that display's workspaces by position: Desktop N shows
-/// the display's Nth workspace. macOS owns switching and hiding; OmniWM only follows the Space.
-///
-/// Prototype switch, on by default: `defaults write com.barut.OmniWM.dev OmniSpacesNativeSpaces -bool false`.
+// Links each display's native Desktops to that display's workspaces by position: Desktop N shows
+// the display's Nth workspace. macOS owns switching and hiding; OmniWM only follows the Space.
+//
+// Prototype switch, on by default: `defaults write com.barut.OmniWM.dev OmniSpacesNativeSpaces -bool false`.
 @MainActor
 enum NativeSpaceWorkspaceLink {
     static let log = LogChannel(category: "native-spaces")
@@ -17,7 +20,7 @@ enum NativeSpaceWorkspaceLink {
         return isOnInSettings
     }
 
-    /// Off under XCTest, so upstream tests keep OmniWM's own behaviour and never press real keys.
+    // Off under XCTest, so upstream tests keep OmniWM's own behaviour and never press real keys.
     nonisolated static var isOnInSettings: Bool {
         NSClassFromString("XCTestCase") == nil
             && UserDefaults.standard.object(forKey: "OmniSpacesNativeSpaces") as? Bool ?? true
@@ -25,23 +28,23 @@ enum NativeSpaceWorkspaceLink {
 
     static var isEnabledForTests: Bool?
 
-    /// The window server's Spaces per display; tests replace it.
+    // The window server's Spaces per display; tests replace it.
     static var managedSpaces: () -> [ManagedDisplaySpaces] = { SkyLight.shared.managedSpaces() }
 
     struct Target: Equatable {
         let monitorId: Monitor.ID
         let workspaceId: WorkspaceDescriptor.ID
-        /// macOS's number for the Desktop, counted across all displays.
+        // macOS's number for the Desktop, counted across all displays.
         let desktopNumber: Int
     }
 
-    /// The workspace linked to the Desktop each display shows now. A display showing a full-screen
-    /// app, or a Desktop past its last workspace, has none.
+    // The workspace linked to the Desktop each display shows now. A display showing a full-screen
+    // app, or a Desktop past its last workspace, has none.
     static func currentTargets(_ controller: WMController) -> [Target] {
         linkedDesktops(controller).current
     }
 
-    /// Every Desktop's linked workspace, by Space id, and the ones shown now.
+    // Every Desktop's linked workspace, by Space id, and the ones shown now.
     static func linkedDesktops(_ controller: WMController) -> (bySpace: [UInt64: Target], current: [Target]) {
         let manager = controller.workspaceManager
         let monitors = manager.monitors
@@ -80,9 +83,9 @@ enum NativeSpaceWorkspaceLink {
         return (bySpace, current)
     }
 
-    /// Makes each display's active workspace the one linked to its current Desktop. Windows stay
-    /// where macOS put them: the outgoing workspace's windows are on a Space that is no longer
-    /// current, which layout already leaves alone.
+    // Makes each display's active workspace the one linked to its current Desktop. Windows stay
+    // where macOS put them: the outgoing workspace's windows are on a Space that is no longer
+    // current, which layout already leaves alone.
     static func followActiveSpaces(_ controller: WMController) {
         guard isEnabled else { return }
         OtherSpaceWindowLookup.refresh()

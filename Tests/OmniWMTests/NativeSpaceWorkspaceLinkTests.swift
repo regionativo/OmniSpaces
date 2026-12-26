@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
+
+// SPDX-License-Identifier: GPL-2.0-only
 // OmniSpaces: each native Space is a workspace.
 
 import Foundation
@@ -184,7 +187,9 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         let press = NativeSpaceWorkspaceLink.press
         let shortcut = NativeSpaceWorkspaceLink.desktopShortcut
         let notice = NativeSpaceWorkspaceLink.showNotice
-        NativeSpaceWorkspaceLink.press = { recorder.pressed.append($0); return true }
+        NativeSpaceWorkspaceLink.press = { recorder.pressed.append($0)
+            return true
+        }
         NativeSpaceWorkspaceLink.desktopShortcut = { number in
             shortcuts[number].map { .init(key: $0, flags: .maskControl) }
         }

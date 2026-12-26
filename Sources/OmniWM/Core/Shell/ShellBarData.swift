@@ -18,7 +18,7 @@ struct ShellBarItem: Equatable, Sendable {
     var badge = ""
     var floating = false
     let windows: [ShellBarWindow]
-    /// OmniSpaces: some window of this item is in native full screen.
+    // OmniSpaces: some window of this item is in native full screen.
     var fullscreen = false
     var column: WorkspaceBarColumnMembership?
 }

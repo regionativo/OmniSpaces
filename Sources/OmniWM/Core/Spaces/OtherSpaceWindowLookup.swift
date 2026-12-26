@@ -7,17 +7,17 @@ import Foundation
 @_silgen_name("_AXUIElementCreateWithRemoteToken")
 private func _AXUIElementCreateWithRemoteToken(_ token: CFData) -> Unmanaged<AXUIElement>?
 
-/// OmniSpaces: finds the Accessibility elements of windows on Desktops that are not showing.
-///
-/// An app's AXWindows lists only windows on the current Spaces, so after a (re)launch OmniWM
-/// would not know the windows on other Desktops until each Desktop was visited. The window
-/// server knows them, so the main thread publishes their ids here, and window enumeration (on
-/// each app's own thread) adds their elements, found through a remote token as AltTab does.
+// OmniSpaces: finds the Accessibility elements of windows on Desktops that are not showing.
+//
+// An app's AXWindows lists only windows on the current Spaces, so after a (re)launch OmniWM
+// would not know the windows on other Desktops until each Desktop was visited. The window
+// server knows them, so the main thread publishes their ids here, and window enumeration (on
+// each app's own thread) adds their elements, found through a remote token as AltTab does.
 enum OtherSpaceWindowLookup {
     struct State {
         var windowIdsByPID: [pid_t: Set<Int>] = [:]
         var elementsByPID: [pid_t: [Int: AXUIElement]] = [:]
-        /// When to look again for a window whose element was not found.
+        // When to look again for a window whose element was not found.
         var retryByWindowId: [Int: Date] = [:]
 
         mutating func publish(_ published: [pid_t: Set<Int>]) {
@@ -27,7 +27,7 @@ enum OtherSpaceWindowLookup {
             retryByWindowId = retryByWindowId.filter { hidden.contains($0.key) }
         }
 
-        /// The windows worth a search now: not found yet, and not searched for in vain lately.
+        // The windows worth a search now: not found yet, and not searched for in vain lately.
         func idsToSearch(pid: pid_t, missing: Set<Int>, now: Date) -> Set<Int> {
             let known = elementsByPID[pid] ?? [:]
             return missing.filter { known[$0] == nil && (retryByWindowId[$0].map { $0 <= now } ?? true) }
@@ -41,7 +41,7 @@ enum OtherSpaceWindowLookup {
         }
     }
 
-    /// A search that finds nothing tries every element id, so don't repeat it on every scan.
+    // A search that finds nothing tries every element id, so don't repeat it on every scan.
     static let retryInterval: TimeInterval = 30
 
     private static let lock = NSLock()
@@ -55,11 +55,11 @@ enum OtherSpaceWindowLookup {
 
     private static let log = LogChannel(category: "native-spaces")
 
-    /// Element ids tried per app. AltTab uses the same bound; a lookup takes about 30ms.
+    // Element ids tried per app. AltTab uses the same bound; a lookup takes about 30ms.
     static let maxElementId: UInt64 = 1000
 
-    /// Records which windows sit on a Desktop that is not showing. Call on the main thread
-    /// before enumerating windows.
+    // Records which windows sit on a Desktop that is not showing. Call on the main thread
+    // before enumerating windows.
     @MainActor
     static func refresh() {
         guard NativeSpaceWorkspaceLink.isOnInSettings else { return }
@@ -81,12 +81,12 @@ enum OtherSpaceWindowLookup {
         withState { $0.publish(byPID) }
     }
 
-    /// The hidden Space each window was on at the last refresh. OmniWM's Space topology learns a
-    /// window's Space only once it sees the window there, so a window admitted from another
-    /// Desktop would otherwise be parked off-screen on its own Desktop.
+    // The hidden Space each window was on at the last refresh. OmniWM's Space topology learns a
+    // window's Space only once it sees the window there, so a window admitted from another
+    // Desktop would otherwise be parked off-screen on its own Desktop.
     @MainActor static var hiddenSpaceByWindowId: [Int: UInt64] = [:]
 
-    /// The elements of `pid`'s windows on other Desktops that `listed` (AXWindows) lacks.
+    // The elements of `pid`'s windows on other Desktops that `listed` (AXWindows) lacks.
     static func missingElements(pid: pid_t, listed: [AXUIElement]) -> [AXUIElement] {
         guard NativeSpaceWorkspaceLink.isOnInSettings else { return [] }
         let wanted = withState { $0.windowIdsByPID[pid] } ?? []
@@ -105,7 +105,7 @@ enum OtherSpaceWindowLookup {
         return missing.sorted().compactMap { known[$0] }
     }
 
-    /// Tries element ids 0..<maxElementId for `pid` and keeps windows whose id is wanted.
+    // Tries element ids 0..<maxElementId for `pid` and keeps windows whose id is wanted.
     private static func remoteWindowElements(pid: pid_t, wanted: Set<Int>) -> [Int: AXUIElement] {
         var token = Data(count: 20)
         withUnsafeBytes(of: pid) { token.replaceSubrange(0 ..< 4, with: $0) }
@@ -123,7 +123,7 @@ enum OtherSpaceWindowLookup {
         return found
     }
 
-    /// Views inside a window carry its window id too; only the window itself has the window role.
+    // Views inside a window carry its window id too; only the window itself has the window role.
     private static func isWindow(_ element: AXUIElement) -> Bool {
         AXUIElementSetMessagingTimeout(element, 0.1)
         defer { AXUIElementSetMessagingTimeout(element, 0) }
