@@ -14,7 +14,8 @@ improvements as they come, and may drop what it does not use (see "Trimming feat
   Control join that Desktop's workspace. Switching presses macOS's own "Switch to Desktop N"
   shortcuts, so each Desktop in use needs its shortcut turned on in System Settings → Keyboard →
   Keyboard Shortcuts → Mission Control. Desktops are numbered across all displays, and a notice says
-  which shortcut is missing. The bar hides while Mission Control is open. Full-screen
+  which shortcut is missing. Name workspaces in Desktop order, so that hotkey N goes to Desktop N.
+  The bar hides while Mission Control is open. Full-screen
   apps show as a badge on the workspace they left.
 - **Scratchpads stay on their Desktop.** OmniWM can't move a window to another Desktop, so a shown
   scratchpad no longer follows a workspace switch (bringing it to the front only made macOS switch
@@ -66,5 +67,5 @@ not in use; the `hidden-bar-fixes` branch keeps them.
 
 ## Known issues
 
-None confirmed. Still to try on two displays: switching to a workspace on the second one, now that
-Desktops are numbered across displays.
+- Renumbering workspaces in the settings while OmniWM runs can list windows under the wrong workspace
+  until the next app switch, when it checks each window's Desktop again.
