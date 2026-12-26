@@ -63,7 +63,7 @@ community styles). Nothing is removed yet. When it happens:
    next one.
 
 The fork's own fixes to the hidden bar (a button, items that open a popover, a right-click crash) are
-not in use; the `hidden-bar-fixes` branch keeps them.
+not in use. They were reverted in 15c2cc750, which names the original commits.
 
 ## Known issues
 
