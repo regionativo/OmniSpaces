@@ -43,7 +43,7 @@ struct ShellConfig: Equatable {
     var leading: [String] = []
     var center: [String] = []
     var trailing: [String] = []
-    /// Lanes for particular displays; a lane a display leaves out comes from the profile.
+    // Lanes for particular displays; a lane a display leaves out comes from the profile.
     var displays: [ShellDisplayLanes] = []
     var priority: [String] = []
     var widgetSettings: [String: [UInt8]] = [:]

@@ -200,7 +200,7 @@ extension WorkspaceBarManager {
         ] + links
     }
 
-    /// A display's own lanes when it has them, so a bar's menu edits the lanes that bar shows.
+    // A display's own lanes when it has them, so a bar's menu edits the lanes that bar shows.
     static func layout(_ layout: ShellBarLayout, on display: String) -> ShellBarLayout {
         let own = layout.onDisplay(display)
         return own.displayHasOwnLanes ? own : layout
@@ -214,14 +214,15 @@ extension WorkspaceBarManager {
         } == true
         Task { [self] in
             do {
-                try await shellConfiguration.editBar(display: ownLanes ? display : nil, confirm: confirmMenuEdit) { layout in
-                    switch edit {
-                    case .earlier: layout.shift(name, by: -1)
-                    case .later: layout.shift(name, by: 1)
-                    case let .lane(target): layout.move(name, to: target)
-                    case .remove: layout.remove(name)
+                try await shellConfiguration
+                    .editBar(display: ownLanes ? display : nil, confirm: confirmMenuEdit) { layout in
+                        switch edit {
+                        case .earlier: layout.shift(name, by: -1)
+                        case .later: layout.shift(name, by: 1)
+                        case let .lane(target): layout.move(name, to: target)
+                        case .remove: layout.remove(name)
+                        }
                     }
-                }
             } catch is CancellationError {
                 return
             } catch {

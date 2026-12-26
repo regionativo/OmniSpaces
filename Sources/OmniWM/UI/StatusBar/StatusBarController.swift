@@ -376,9 +376,9 @@ extension StatusBarController {
         )
     }
 
-    /// OmniSpaces: `defaults write com.barut.OmniWM.dev OmniSpacesReverseWheelSwitch -bool true` turns
-    /// the wheel the other way for switching from the menu bar icon, the OmniShell logo and the
-    /// workspace strip. Off by default: upstream's direction.
+    // OmniSpaces: `defaults write com.barut.OmniWM.dev OmniSpacesReverseWheelSwitch -bool true` turns
+    // the wheel the other way for switching from the menu bar icon, the OmniShell logo and the
+    // workspace strip. Off by default: upstream's direction.
     static var reversesWheelSwitch: Bool {
         UserDefaults.standard.bool(forKey: "OmniSpacesReverseWheelSwitch")
     }

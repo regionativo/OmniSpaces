@@ -28,7 +28,8 @@ extension ShellConfig {
     }
 
     var widgetReferences: [String] {
-        leading + center + trailing + displays.flatMap(\.widgets) + [hiddenBarWidget, systemStatsWidget, island?.root].compactMap(\.self)
+        leading + center + trailing + displays.flatMap(\.widgets) + [hiddenBarWidget, systemStatsWidget, island?.root]
+            .compactMap(\.self)
             + drawers.flatMap(\.widgets)
     }
 
@@ -54,13 +55,13 @@ extension ShellConfig {
         } ?? displays.lazy.compactMap { $0.lane(of: widget) }.first
     }
 
-    /// The lanes of the bar on a display: the profile's, with any the display sets in `displays`.
+    // The lanes of the bar on a display: the profile's, with any the display sets in `displays`.
     func lanes(onMonitorNamed name: String) -> (leading: [String], center: [String], trailing: [String]) {
         guard let display = displays.first(where: { $0.matches(name) }) else { return (leading, center, trailing) }
         return (display.leading ?? leading, display.center ?? center, display.trailing ?? trailing)
     }
 
-    /// Where a widget sits on a display's bar, or nil when that bar does not show it.
+    // Where a widget sits on a display's bar, or nil when that bar does not show it.
     func lane(of widget: String, onMonitorNamed name: String) -> (lane: ShellLane, rank: Int)? {
         let lanes = lanes(onMonitorNamed: name)
         if let index = lanes.leading.firstIndex(of: widget) { return (.leading, index) }

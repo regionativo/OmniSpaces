@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
+
+// SPDX-License-Identifier: GPL-2.0-only
 // OmniSpaces: each native Space is a workspace.
 
 import AppKit
@@ -25,7 +28,7 @@ extension NativeSpaceWorkspaceLink {
 
     private static var pendingFocus: PendingFocus?
 
-    /// Presses ctrl-right or ctrl-left, macOS's "Move to the next/previous Space".
+    // Presses ctrl-right or ctrl-left, macOS's "Move to the next/previous Space".
     @discardableResult
     static func sendSpaceKey(next: Bool) -> Bool {
         let flags: CGEventFlags = [.maskControl, .maskSecondaryFn, .maskNumericPad]
@@ -34,9 +37,9 @@ extension NativeSpaceWorkspaceLink {
         return true
     }
 
-    /// Whether macOS should handle a switch to this workspace: it is linked to a Desktop that is not
-    /// showing now. A workspace already showing on its display is left to OmniWM, which then only
-    /// moves focus there.
+    // Whether macOS should handle a switch to this workspace: it is linked to a Desktop that is not
+    // showing now. A workspace already showing on its display is left to OmniWM, which then only
+    // moves focus there.
     static func handlesSwitch(to workspaceId: WorkspaceDescriptor.ID, _ controller: WMController) -> Bool {
         guard isEnabled else { return false }
         let manager = controller.workspaceManager
@@ -50,9 +53,9 @@ extension NativeSpaceWorkspaceLink {
         return !showing
     }
 
-    /// Switches to the workspace's Desktop by pressing macOS's "Switch to Desktop N" shortcut, as
-    /// set in System Settings > Keyboard > Keyboard Shortcuts > Mission Control. When it can't,
-    /// it says why on screen.
+    // Switches to the workspace's Desktop by pressing macOS's "Switch to Desktop N" shortcut, as
+    // set in System Settings > Keyboard > Keyboard Shortcuts > Mission Control. When it can't,
+    // it says why on screen.
     @discardableResult
     static func switchToDesktop(of workspaceId: WorkspaceDescriptor.ID, _ controller: WMController) -> Bool {
         guard let target = linkedDesktops(controller).bySpace.values.first(where: { $0.workspaceId == workspaceId })
@@ -77,7 +80,7 @@ extension NativeSpaceWorkspaceLink {
         return true
     }
 
-    /// Focuses this window once OmniWM has followed macOS to its workspace (within 2 seconds).
+    // Focuses this window once OmniWM has followed macOS to its workspace (within 2 seconds).
     static func focusAfterSwitch(token: WindowToken, workspaceId: WorkspaceDescriptor.ID, origin: ManagedFocusOrigin) {
         pendingFocus = PendingFocus(token: token, workspaceId: workspaceId, origin: origin, expires: Date() + 2)
     }
@@ -95,8 +98,8 @@ extension NativeSpaceWorkspaceLink {
         )
     }
 
-    /// The flags are set outright, so the modifiers of the hotkey that got us here (still held)
-    /// do not leak in.
+    // The flags are set outright, so the modifiers of the hotkey that got us here (still held)
+    // do not leak in.
     private static func postKeyPress(_ press: KeyPress) -> Bool {
         let source = CGEventSource(stateID: .hidSystemState)
         guard let down = CGEvent(keyboardEventSource: source, virtualKey: press.key, keyDown: true),
@@ -109,10 +112,13 @@ extension NativeSpaceWorkspaceLink {
         return true
     }
 
-    /// macOS's shortcut for "Switch to Desktop N" (symbolic hot keys 118 onward), if it is on.
+    // macOS's shortcut for "Switch to Desktop N" (symbolic hot keys 118 onward), if it is on.
     static func systemDesktopShortcut(_ desktopNumber: Int) -> KeyPress? {
         guard (1 ... 16).contains(desktopNumber),
-              let all = CFPreferencesCopyAppValue("AppleSymbolicHotKeys" as CFString, "com.apple.symbolichotkeys" as CFString)
+              let all = CFPreferencesCopyAppValue(
+                  "AppleSymbolicHotKeys" as CFString,
+                  "com.apple.symbolichotkeys" as CFString
+              )
               as? [String: Any],
               let entry = all[String(117 + desktopNumber)] as? [String: Any],
               (entry["enabled"] as? Bool) == true,

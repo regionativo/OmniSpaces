@@ -126,9 +126,9 @@ extension WMController {
         return true
     }
 
-    /// OmniSpaces: steps the Visible Containers count of the display in use, one at a time
-    /// within 1 to the highest count, by writing that display's override as the Monitors
-    /// settings tab does. A display with the count off steps from 1.
+    // OmniSpaces: steps the Visible Containers count of the display in use, one at a time
+    // within 1 to the highest count, by writing that display's override as the Monitors
+    // settings tab does. A display with the count off steps from 1.
     func stepVisibleContainerCount(more: Bool) -> Bool {
         guard let monitorId = workspaceManager.interactionMonitorId ?? monitorForInteraction()?.id,
               let monitor = workspaceManager.monitor(byId: monitorId)

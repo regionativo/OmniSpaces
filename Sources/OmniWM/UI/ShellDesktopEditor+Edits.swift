@@ -8,18 +8,18 @@ extension ShellDesktopEditor {
         snapshot?.config.barOverride
     }
 
-    /// The display whose widgets are edited, by name: connected or not. Nil for All Displays.
+    // The display whose widgets are edited, by name: connected or not. Nil for All Displays.
     var editedDisplay: String? {
         selectedDisplay?.name
     }
 
-    /// The bar lanes being edited: the selected display's, or the profile's for All Displays.
+    // The bar lanes being edited: the selected display's, or the profile's for All Displays.
     var layout: ShellBarLayout? {
         guard let layout = snapshot?.layout else { return nil }
         return editedDisplay.map { layout.onDisplay($0) } ?? layout
     }
 
-    /// The configuration the preview draws: the selected display's lanes in place of the profile's.
+    // The configuration the preview draws: the selected display's lanes in place of the profile's.
     var previewConfig: ShellConfig? {
         guard var config = snapshot?.config else { return nil }
         if let editedDisplay {
@@ -31,7 +31,7 @@ extension ShellDesktopEditor {
         return config
     }
 
-    /// Drops the selected display's own lanes, so it shows the profile's again.
+    // Drops the selected display's own lanes, so it shows the profile's again.
     func followProfileLayout() {
         editLanes { $0.followProfile() }
     }
