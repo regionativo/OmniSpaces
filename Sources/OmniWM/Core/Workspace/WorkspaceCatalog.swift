@@ -102,6 +102,18 @@ final class WorkspaceCatalog {
         return (previous, workspace)
     }
 
+    // OmniSpaces: renames many at once, so two workspaces can trade names. Returns the renamed ones.
+    func renameWorkspaces(_ names: [WorkspaceDescriptor.ID: String]) -> [WorkspaceDescriptor.ID] {
+        let renamed = names.filter { id, name in workspacesById[id].map { $0.name != name } ?? false }
+        guard !renamed.isEmpty else { return [] }
+        for (id, name) in renamed {
+            workspacesById[id]?.name = name
+        }
+        workspaceIdByName = Dictionary(workspacesById.values.map { ($0.name, $0.id) }) { first, _ in first }
+        cachedSortedWorkspaces = nil
+        return Array(renamed.keys)
+    }
+
     func insertWorkspace(_ workspace: WorkspaceDescriptor) {
         workspacesById[workspace.id] = workspace
         workspaceIdByName[workspace.name] = workspace.id

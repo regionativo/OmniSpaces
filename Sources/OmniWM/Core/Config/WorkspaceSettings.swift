@@ -117,12 +117,16 @@ final class WorkspaceSettings {
     }
 
     func displayName(for workspaceName: String) -> String {
-        Self.displayName(for: workspaceName, in: configurations)
+        // OmniSpaces: a workspace is a Desktop's number, so a name set for a number would jump
+        // between Desktops as they are reordered.
+        if NativeSpaceWorkspaceLink.isEnabled { return workspaceName }
+        return Self.displayName(for: workspaceName, in: configurations)
     }
 
     @inline(__always)
     func configScriptDisplayName(for workspaceName: String) -> String {
-        Self.displayName(for: workspaceName, in: _configurations)
+        if NativeSpaceWorkspaceLink.isEnabled { return workspaceName }
+        return Self.displayName(for: workspaceName, in: _configurations)
     }
 
     private static func displayName(

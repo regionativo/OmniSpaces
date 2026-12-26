@@ -175,7 +175,188 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         try await waitUntil { !MissionControlWatch.isOpen }
     }
 
+    // MARK: Desktops added, reordered and removed
+
+    func testADesktopAddedInBetweenGetsItsOwnWorkspaceAndShiftsTheRest() throws {
+        let (controller, ws1, ws2) = try makeController()
+        defer { controller.layoutRefreshController.resetState() }
+        let manager = controller.workspaceManager
+        let window = addTiledWindow(controller, pid: 95_010, windowId: 95_210, to: ws2)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+
+        show([desktop1, 95_110, desktop2], on: 0)
+        XCTAssertTrue(NativeSpaceWorkspaceLink.linkDesktops(controller))
+
+        let added = try XCTUnwrap(NativeSpaceWorkspaceLink.linkedDesktops(controller).bySpace[95_110])
+        XCTAssertEqual(manager.workspaces.map(\.id), [ws1, added.workspaceId, ws2])
+        XCTAssertEqual(manager.workspaces.map(\.name), ["1", "2", "3"])
+        XCTAssertEqual(manager.workspace(for: window), ws2)
+        XCTAssertFalse(NativeSpaceWorkspaceLink.linkDesktops(controller))
+    }
+
+    func testReorderingDesktopsOnlyTradesNumbers() throws {
+        let (controller, ws1, ws2) = try makeController()
+        defer { controller.layoutRefreshController.resetState() }
+        let manager = controller.workspaceManager
+        let first = addTiledWindow(controller, pid: 95_011, windowId: 95_211, to: ws1)
+        let second = addTiledWindow(controller, pid: 95_012, windowId: 95_212, to: ws2)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+
+        show([desktop2, desktop1], on: 0, current: desktop1)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        NativeSpaceWorkspaceLink.adoptWindowSpaces(controller, [first.windowId: desktop1, second.windowId: desktop2])
+        NativeSpaceWorkspaceLink.followActiveSpaces(controller)
+
+        XCTAssertEqual(manager.workspaceId(named: "1"), ws2)
+        XCTAssertEqual(manager.workspaceId(named: "2"), ws1)
+        XCTAssertEqual(manager.workspace(for: first), ws1)
+        XCTAssertEqual(manager.workspace(for: second), ws2)
+        XCTAssertNotNil(controller.niriEngine?.findNode(for: first, in: ws1))
+        // The Desktop on screen is the same one, so its workspace is still the active one.
+        XCTAssertEqual(manager.activeWorkspace(on: monitors[0].id)?.id, ws1)
+    }
+
+    func testARemovedDesktopsWindowsJoinWhereMacOSPutThemAndItsWorkspaceGoes() throws {
+        let (controller, ws1, ws2) = try makeController()
+        defer { controller.layoutRefreshController.resetState() }
+        let manager = controller.workspaceManager
+        let window = addTiledWindow(controller, pid: 95_013, windowId: 95_213, to: ws1)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+
+        show([desktop2], on: 0)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        XCTAssertEqual(manager.workspaceId(named: "1"), ws2)
+        XCTAssertEqual(manager.workspace(for: window), ws1)
+
+        NativeSpaceWorkspaceLink.followActiveSpaces(controller)
+        NativeSpaceWorkspaceLink.adoptWindowSpaces(controller, [window.windowId: desktop2])
+        manager.garbageCollectUnusedWorkspaces(focusedWorkspaceId: nil)
+
+        XCTAssertEqual(manager.workspace(for: window), ws2)
+        XCTAssertEqual(manager.workspaces.map(\.id), [ws2])
+        XCTAssertEqual(manager.activeWorkspace(on: monitors[0].id)?.id, ws2)
+    }
+
+    func testARemovedEmptyDesktopsWorkspaceGoesAtOnce() throws {
+        let (controller, ws1, _) = try makeController()
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+
+        show([desktop1], on: 0)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+
+        XCTAssertEqual(controller.workspaceManager.workspaces.map(\.id), [ws1])
+    }
+
+    func testAFullScreenSpaceChangesNoNumbers() throws {
+        let (controller, _, _) = try makeController()
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        let before = controller.workspaceManager.workspaces
+
+        // Two full-screen Spaces, one of them holding two apps: a Space is a Space.
+        show([desktop1, fullscreen, 95_120, desktop2], on: 0, fullscreen: [fullscreen, 95_120])
+
+        XCTAssertFalse(NativeSpaceWorkspaceLink.linkDesktops(controller))
+        XCTAssertEqual(controller.workspaceManager.workspaces, before)
+    }
+
+    func testNumbersPastNineStayInDesktopOrder() throws {
+        let (controller, _, _) = try makeController()
+        let spaces = (0 ..< 12).map { UInt64(95_400 + $0) }
+
+        show(spaces, on: 0)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+
+        XCTAssertEqual(controller.workspaceManager.workspaces.map(\.name), (1 ... 12).map(String.init))
+        let desktops = NativeSpaceWorkspaceLink.linkedDesktops(controller).bySpace
+        XCTAssertEqual(spaces.map { desktops[$0]?.desktopNumber }, Array(1 ... 12))
+    }
+
+    func testADesktopDraggedToAnotherDisplayTakesItsWorkspaceAlong() throws {
+        let (controller, ws1, ws2) = try makeController(secondDisplay: true)
+        defer { controller.layoutRefreshController.resetState() }
+        let manager = controller.workspaceManager
+        let window = addTiledWindow(controller, pid: 95_014, windowId: 95_214, to: ws2)
+        show([95_501], on: 1)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        let other = try XCTUnwrap(manager.workspaceId(named: "3"))
+        XCTAssertEqual(manager.monitorId(for: other), monitors[1].id)
+
+        show([desktop1], on: 0)
+        show([desktop2, 95_501], on: 1, current: desktop2)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        NativeSpaceWorkspaceLink.followActiveSpaces(controller)
+
+        XCTAssertEqual(manager.workspaces.map(\.id), [ws1, ws2, other])
+        XCTAssertEqual(manager.monitorId(for: ws2), monitors[1].id)
+        XCTAssertEqual(manager.workspace(for: window), ws2)
+        XCTAssertEqual(manager.activeWorkspace(on: monitors[0].id)?.id, ws1)
+        XCTAssertEqual(manager.activeWorkspace(on: monitors[1].id)?.id, ws2)
+    }
+
+    func testADisplayThatDropsOutForAMomentGetsItsWorkspacesBack() throws {
+        let (controller, _, _) = try makeController(secondDisplay: true)
+        defer { controller.layoutRefreshController.resetState() }
+        let manager = controller.workspaceManager
+        show([95_501], on: 1)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        let other = try XCTUnwrap(manager.workspaceId(named: "3"))
+        let window = addTiledWindow(controller, pid: 95_015, windowId: 95_215, to: other)
+
+        show([], on: 1)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        XCTAssertEqual(manager.workspace(for: window), other)
+
+        show([95_501], on: 1)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        XCTAssertEqual(manager.workspaceId(named: "3"), other)
+        XCTAssertEqual(manager.monitorId(for: other), monitors[1].id)
+        XCTAssertEqual(manager.workspace(for: window), other)
+    }
+
+    func testAWorkspaceStaysOnItsDesktopsDisplayEvenWhenForced() throws {
+        let (controller, _, ws2) = try makeController(secondDisplay: true)
+        let manager = controller.workspaceManager
+        show([95_501], on: 1)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+
+        _ = manager.moveWorkspaceToMonitor(ws2, to: monitors[1].id, force: true)
+
+        XCTAssertEqual(manager.monitorId(for: ws2), monitors[0].id)
+    }
+
+    func testSettingsNeitherNameNorAddWorkspacesOnceDesktopsAreKnown() throws {
+        let (controller, _, _) = try makeController()
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+
+        controller.settings.workspaces.configurations = ["1", "2", "7"].map {
+            WorkspaceConfiguration(name: $0, displayName: "Name \($0)", monitorAssignment: .main, layoutType: .niri)
+        }
+        controller.workspaceManager.applySettings()
+
+        XCTAssertEqual(controller.workspaceManager.workspaces.map(\.name), ["1", "2"])
+        XCTAssertEqual(controller.settings.workspaces.displayName(for: "1"), "1")
+        XCTAssertNil(controller.workspaceNavigationHandler.createOverviewWorkspace(on: monitors[0].id))
+    }
+
     // MARK: fixture
+
+    private var displays: [ManagedDisplaySpaces] = []
+    private var monitors: [Monitor] = []
+
+    private func show(
+        _ spaces: [UInt64], on display: Int, current: UInt64? = nil, fullscreen: Set<UInt64> = []
+    ) {
+        let monitor = monitors[display]
+        let shown = ManagedDisplaySpaces(
+            displayIdentifier: monitor.displayUUID ?? String(monitor.displayId),
+            spaceIds: spaces,
+            currentSpaceId: current ?? spaces.first ?? 0,
+            fullscreenSpaceIds: fullscreen
+        )
+        if display < displays.count { displays[display] = shown } else { displays.append(shown) }
+        let listed = displays.filter { !$0.spaceIds.isEmpty }
+        NativeSpaceWorkspaceLink.managedSpaces = { listed }
+    }
 
     private final class KeyRecorder {
         var pressed: [NativeSpaceWorkspaceLink.KeyPress] = []
@@ -209,7 +390,9 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         XCTAssertTrue(condition())
     }
 
-    private func makeController() throws -> (WMController, WorkspaceDescriptor.ID, WorkspaceDescriptor.ID) {
+    private func makeController(
+        secondDisplay: Bool = false
+    ) throws -> (WMController, WorkspaceDescriptor.ID, WorkspaceDescriptor.ID) {
         let frame = CGRect(x: 0, y: 0, width: 1000, height: 800)
         let monitor = Monitor(
             id: .init(displayId: 95_000),
@@ -219,6 +402,15 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
             hasNotch: false,
             name: "Test"
         )
+        let secondFrame = CGRect(x: 1000, y: 0, width: 800, height: 600)
+        monitors = [monitor] + (secondDisplay ? [Monitor(
+            id: .init(displayId: 95_001),
+            displayId: 95_001,
+            frame: secondFrame,
+            visibleFrame: secondFrame,
+            hasNotch: false,
+            name: "Second"
+        )] : [])
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(
             "OmniWMNativeSpaceWorkspaceLinkTests-\(UUID().uuidString)",
             isDirectory: true
@@ -252,7 +444,7 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
             )
         )
         let manager = controller.workspaceManager
-        manager.applyMonitorConfigurationChange([monitor])
+        manager.applyMonitorConfigurationChange(monitors)
         manager.applySettings()
         controller.niriLayoutHandler.enableNiriLayout()
         let ws1 = try XCTUnwrap(manager.workspaceId(named: "1"))
@@ -261,14 +453,9 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         controller.layoutRefreshController.resetState()
 
         // Mission Control order: Desktop 1, a full-screen app, Desktop 2.
-        let display = ManagedDisplaySpaces(
-            displayIdentifier: monitor.displayUUID ?? String(monitor.displayId),
-            spaceIds: [desktop1, fullscreen, desktop2],
-            currentSpaceId: desktop1,
-            fullscreenSpaceIds: [fullscreen]
-        )
         let original = NativeSpaceWorkspaceLink.managedSpaces
-        NativeSpaceWorkspaceLink.managedSpaces = { [display] }
+        displays = []
+        show([desktop1, fullscreen, desktop2], on: 0, fullscreen: [fullscreen])
         NativeSpaceWorkspaceLink.isEnabledForTests = true
         addTeardownBlock { @MainActor in
             NativeSpaceWorkspaceLink.managedSpaces = original

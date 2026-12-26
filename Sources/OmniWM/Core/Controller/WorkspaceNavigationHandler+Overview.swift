@@ -12,7 +12,8 @@ extension WorkspaceNavigationHandler {
     }
 
     func createOverviewWorkspace(on monitorId: Monitor.ID) -> WorkspaceDescriptor? {
-        guard let controller,
+        guard !NativeSpaceWorkspaceLink.isEnabled,
+              let controller,
               controller.workspaceManager.monitor(byId: monitorId) != nil
         else { return nil }
         let manager = controller.workspaceManager

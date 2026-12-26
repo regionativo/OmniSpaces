@@ -62,7 +62,10 @@ final class WorkspaceProjectionCache {
         if let cached = _cachedConfiguredWorkspaceNames {
             return cached
         }
-        let names = manager.settings.workspaces.configuredNames()
+        // OmniSpaces: Desktops, once known, take the place of the workspaces in the settings.
+        let names = manager.desktopWorkspaces.isLinked
+            ? manager.desktopWorkspaces.workspaceNames
+            : manager.settings.workspaces.configuredNames()
         _cachedConfiguredWorkspaceNames = names
         return names
     }
@@ -79,6 +82,11 @@ final class WorkspaceProjectionCache {
     func monitorDescriptionByWorkspaceName() -> [String: MonitorDescription] {
         if let cached = _cachedMonitorDescriptionByWorkspaceName {
             return cached
+        }
+        if manager.desktopWorkspaces.isLinked {
+            let descriptions = manager.desktopWorkspaces.monitorDescriptions
+            _cachedMonitorDescriptionByWorkspaceName = descriptions
+            return descriptions
         }
         var descriptions: [String: MonitorDescription] = [:]
         for configuration in manager.settings.workspaces.configurations {

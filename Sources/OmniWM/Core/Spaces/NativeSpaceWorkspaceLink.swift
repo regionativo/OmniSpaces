@@ -7,8 +7,8 @@
 import AppKit
 import Foundation
 
-// Links each display's native Desktops to that display's workspaces by position: Desktop N shows
-// the display's Nth workspace. macOS owns switching and hiding; OmniWM only follows the Space.
+// Gives every native Desktop a workspace of its own, named by the Desktop's number. macOS owns
+// Desktops, switching and hiding; OmniWM only follows.
 //
 // Prototype switch, on by default: `defaults write com.barut.OmniWM.dev OmniSpacesNativeSpaces -bool false`.
 @MainActor
@@ -38,28 +38,53 @@ enum NativeSpaceWorkspaceLink {
         let desktopNumber: Int
     }
 
-    // The workspace linked to the Desktop each display shows now. A display showing a full-screen
-    // app, or a Desktop past its last workspace, has none.
+    // The workspace of the Desktop each display shows now. A display showing a full-screen app has
+    // none.
     static func currentTargets(_ controller: WMController) -> [Target] {
         linkedDesktops(controller).current
     }
 
-    // Every Desktop's linked workspace, by Space id, and the ones shown now.
+    // Every Desktop's workspace, by Space id, and the ones shown now. Desktops added, removed or
+    // reordered since the last look are taken in first.
     static func linkedDesktops(_ controller: WMController) -> (bySpace: [UInt64: Target], current: [Target]) {
+        let displays = managedSpaces()
+        linkDesktops(controller, displays)
         let manager = controller.workspaceManager
-        let monitors = manager.monitors
-        guard !monitors.isEmpty else { return ([:], []) }
-
+        let shown = Set(displays.map(\.currentSpaceId))
         var bySpace: [UInt64: Target] = [:]
         var current: [Target] = []
-        // macOS numbers Desktops in one sequence across displays: with four on the first display,
-        // the second display starts at Desktop 5.
-        var desktopsBefore = 0
-        for display in managedSpaces() {
-            // Mission Control order; full-screen apps are not Desktops.
-            let desktops = display.spaceIds.filter { !display.fullscreenSpaceIds.contains($0) }
-            let firstNumber = desktopsBefore + 1
-            desktopsBefore += desktops.count
+        for desktop in manager.desktopWorkspaces.desktops {
+            guard let monitor = desktop.output?.resolveMonitor(in: manager.monitors),
+                  let workspaceId = manager.desktopWorkspaces.workspaceBySpace[desktop.spaceId]
+            else { continue }
+            let target = Target(monitorId: monitor.id, workspaceId: workspaceId, desktopNumber: desktop.number)
+            bySpace[desktop.spaceId] = target
+            if shown.contains(desktop.spaceId) { current.append(target) }
+        }
+        return (bySpace, current)
+    }
+
+    // Returns whether Desktops were added, removed, reordered or moved to another display.
+    @discardableResult
+    static func linkDesktops(_ controller: WMController, _ displays: [ManagedDisplaySpaces]? = nil) -> Bool {
+        guard isEnabled else { return false }
+        let manager = controller.workspaceManager
+        let desktops = nativeDesktops(displays ?? managedSpaces(), monitors: manager.monitors)
+        guard manager.linkDesktops(desktops) else { return false }
+        controller.syncMonitorsToNiriEngine()
+        // Whoever noticed first, look at every window and at the shown Desktops again.
+        needsFullCheck = true
+        checkWindowSpacesSoon(controller)
+        log.notice("Desktops: \(desktops.map { "\($0.number)=\($0.spaceId)" }.joined(separator: " "))")
+        return true
+    }
+
+    // Desktops in Mission Control order. macOS numbers them in one sequence across displays: with
+    // four on the first display, the second display starts at Desktop 5. Full-screen Spaces, with
+    // one app or two side by side, are not Desktops and have no number.
+    static func nativeDesktops(_ displays: [ManagedDisplaySpaces], monitors: [Monitor]) -> [NativeDesktop] {
+        var result: [NativeDesktop] = []
+        for display in displays {
             let identifier = SpaceTopology(
                 displays: [.init(
                     displayIdentifier: display.displayIdentifier,
@@ -67,20 +92,16 @@ enum NativeSpaceWorkspaceLink {
                     currentSpaceId: display.currentSpaceId
                 )]
             ).normalizingDisplayIdentifiers(using: monitors).displays[0].displayIdentifier
-            guard let monitor = monitors.first(where: {
+            let monitor = monitors.first {
                 ($0.displayUUID ?? String($0.displayId)).caseInsensitiveCompare(identifier) == .orderedSame
-            }) else { continue }
-
-            let workspaces = manager.workspaces(on: monitor.id)
-            for (index, spaceId) in desktops.enumerated() where index < workspaces.count {
-                let target = Target(
-                    monitorId: monitor.id, workspaceId: workspaces[index].id, desktopNumber: firstNumber + index
-                )
-                bySpace[spaceId] = target
-                if spaceId == display.currentSpaceId { current.append(target) }
+            }
+            for spaceId in display.spaceIds where !display.fullscreenSpaceIds.contains(spaceId) {
+                result.append(NativeDesktop(
+                    spaceId: spaceId, number: result.count + 1, output: monitor.map(OutputId.init(from:))
+                ))
             }
         }
-        return (bySpace, current)
+        return result
     }
 
     // Makes each display's active workspace the one linked to its current Desktop. Windows stay

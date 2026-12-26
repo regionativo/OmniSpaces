@@ -28,7 +28,8 @@ extension WorkspaceManager {
 
         let isConfigured = context.configuredWorkspaceNames.contains(workspace.name)
         let homeMonitorId = homeMonitorId(for: workspaceId, context: context)
-        if isConfigured, homeMonitorId != targetMonitor.id, !force {
+        // OmniSpaces: a Desktop's workspace is on the Desktop's display, forced or not.
+        if isConfigured, homeMonitorId != targetMonitor.id, !force || desktopWorkspaces.isLinked {
             return WorkspaceMonitorMoveOutcome(unchanged: .conflict)
         }
 
