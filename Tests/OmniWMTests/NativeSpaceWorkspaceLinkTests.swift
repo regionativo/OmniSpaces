@@ -293,6 +293,39 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         XCTAssertEqual(manager.activeWorkspace(on: monitors[1].id)?.id, ws2)
     }
 
+    func testAWindowMovedToAnotherDisplayTakesThatDisplaysColumnWidth() throws {
+        let (controller, ws1, _) = try makeController(secondDisplay: true)
+        defer { controller.layoutRefreshController.resetState() }
+        let engine = try XCTUnwrap(controller.niriEngine)
+        controller.settings.niri.monitorOverrides = zip(monitors, [3, 1]).map { monitor, count in
+            MonitorNiriSettings(
+                monitorName: monitor.name, monitorDisplayId: monitor.displayId, visibleContainerCount: count,
+                fitToVisibleContainerCount: true, defaultContainerPrimarySpan: .auto
+            )
+        }
+        show([95_501], on: 1)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        controller.syncMonitorsToNiriEngine()
+        let other = try XCTUnwrap(controller.workspaceManager.workspaceId(named: "3"))
+        let automatic = addTiledWindow(controller, pid: 95_016, windowId: 95_216, to: other)
+        let resized = addTiledWindow(controller, pid: 95_017, windowId: 95_217, to: other)
+        func column(_ token: WindowToken, in workspace: WorkspaceDescriptor.ID) throws -> NiriContainer {
+            let node = try XCTUnwrap(engine.findNode(for: token, in: workspace))
+            return try XCTUnwrap(engine.findColumn(containing: node, in: workspace))
+        }
+        XCTAssertEqual(try column(automatic, in: other).width, .proportion(1))
+        try column(resized, in: other).width = .proportion(0.7)
+        try column(resized, in: other).hasManualSingleWindowWidthOverride = true
+
+        // One at a time: OmniWM forgets a hand-set width once its window is alone in a workspace.
+        NativeSpaceWorkspaceLink.adoptWindowSpaces(controller, [resized.windowId: desktop1])
+        NativeSpaceWorkspaceLink.adoptWindowSpaces(controller, [automatic.windowId: desktop1])
+
+        XCTAssertEqual(try column(automatic, in: ws1).width, .proportion(1.0 / 3))
+        // A width set by hand is kept, as when a whole workspace changes display.
+        XCTAssertEqual(try column(resized, in: ws1).width, .proportion(0.7))
+    }
+
     func testADisplayThatDropsOutForAMomentGetsItsWorkspacesBack() throws {
         let (controller, _, _) = try makeController(secondDisplay: true)
         defer { controller.layoutRefreshController.resetState() }

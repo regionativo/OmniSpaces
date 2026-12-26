@@ -12,7 +12,8 @@ improvements as they come, and may drop what it does not use (see "Trimming feat
 - **Every Desktop is a workspace.** Each Desktop gets a workspace of its own, named by the Desktop's
   number, counted across displays as macOS does. Add, reorder, remove or drag Desktops between
   displays in Mission Control and the workspaces follow: a workspace belongs to its Desktop for
-  good, so reordering only changes numbers. Full-screen Spaces have no workspace. The workspace list
+  good, so reordering only changes numbers. A window that lands on another display takes that
+  display's column width, unless its width was set by hand. Full-screen Spaces have no workspace. The workspace list
   in the settings (names, displays) is not used, and Overview has no "new workspace": only macOS can
   add a Desktop. App rules that assign a workspace mean the Desktop with that number at the time; to
   tie an app to a Desktop, use the Dock's Options → Assign To.

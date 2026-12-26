@@ -293,6 +293,9 @@ extension WorkspaceNavigationHandler {
                     sourceState: &sourceState,
                     targetState: &targetState
                 ) else { return nil }
+                if NativeSpaceWorkspaceLink.isEnabled {
+                    engine.rederiveAutomaticSpan(of: windowNode, movedFrom: sourceWsId, to: targetWsId)
+                }
                 return (moveResult, [token])
             }
             if let result {
