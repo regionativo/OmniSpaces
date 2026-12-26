@@ -9,14 +9,19 @@ improvements as they come, and may drop what it does not use (see "Trimming feat
 
 ## What the fork adds
 
-- **Native Spaces as workspaces.** OmniWM follows the active Desktop on each display; bar clicks,
-  number hotkeys and next/previous switch through macOS. Windows dragged between Desktops in Mission
-  Control join that Desktop's workspace. Switching presses macOS's own "Switch to Desktop N"
-  shortcuts, so each Desktop in use needs its shortcut turned on in System Settings → Keyboard →
-  Keyboard Shortcuts → Mission Control. Desktops are numbered across all displays, and a notice says
-  which shortcut is missing. Name workspaces in Desktop order, so that hotkey N goes to Desktop N.
-  The bar hides while Mission Control is open. Full-screen
-  apps show as a badge on the workspace they left.
+- **Every Desktop is a workspace.** Each Desktop gets a workspace of its own, named by the Desktop's
+  number, counted across displays as macOS does. Add, reorder, remove or drag Desktops between
+  displays in Mission Control and the workspaces follow: a workspace belongs to its Desktop for
+  good, so reordering only changes numbers. Full-screen Spaces have no workspace. The workspace list
+  in the settings (names, displays) is not used, and Overview has no "new workspace": only macOS can
+  add a Desktop. App rules that assign a workspace mean the Desktop with that number at the time; to
+  tie an app to a Desktop, use the Dock's Options → Assign To.
+- **macOS switches.** OmniWM follows the active Desktop on each display; bar clicks, number hotkeys
+  and next/previous switch through macOS. Windows dragged between Desktops in Mission Control join
+  that Desktop's workspace. Switching presses macOS's own "Switch to Desktop N" shortcuts, so each
+  Desktop in use needs its shortcut turned on in System Settings → Keyboard → Keyboard Shortcuts →
+  Mission Control; a notice says which one is missing. The bar hides while Mission Control is open.
+  Full-screen apps show as a badge on the workspace they left.
 - **Scratchpads stay on their Desktop.** OmniWM can't move a window to another Desktop, so a shown
   scratchpad no longer follows a workspace switch (bringing it to the front only made macOS switch
   back to its Desktop). A shown scratchpad window moved to another Desktop by hand stays a
@@ -67,5 +72,4 @@ not in use. They were reverted in 15c2cc750, which names the original commits.
 
 ## Known issues
 
-- Renumbering workspaces in the settings while OmniWM runs can list windows under the wrong workspace
-  until the next app switch, when it checks each window's Desktop again.
+None open.

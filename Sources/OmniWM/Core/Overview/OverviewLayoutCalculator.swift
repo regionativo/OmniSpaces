@@ -118,7 +118,8 @@ struct OverviewLayoutCalculator {
             }
         }
 
-        if let monitorId {
+        // OmniSpaces: only macOS can add a Desktop, so there is no new workspace to offer.
+        if let monitorId, !NativeSpaceWorkspaceLink.isEnabled {
             let frame = context.ribbonFrame(for: context.visibleFrame(top: currentY, scale: context.stripScale))
             layout.newWorkspaceTarget = OverviewNewWorkspaceTarget(monitorId: monitorId, frame: frame)
             currentY = frame.minY - context.scaledWorkspaceSectionPadding

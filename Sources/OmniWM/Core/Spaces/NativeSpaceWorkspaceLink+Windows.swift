@@ -96,6 +96,11 @@ extension NativeSpaceWorkspaceLink {
     // Asks the window server which Space each managed window is on, records it, and adopts moves.
     static func checkWindowSpaces(_ controller: WMController) {
         guard isEnabled else { return }
+        linkDesktops(controller)
+        if needsFullCheck {
+            needsFullCheck = false
+            if controller.spaceTracker.refresh() != nil { return }
+        }
         let manager = controller.workspaceManager
         var topology = manager.spaceTopology
         var single: [Int: UInt64] = [:]
@@ -108,6 +113,9 @@ extension NativeSpaceWorkspaceLink {
         if topology != manager.spaceTopology { manager.commitSpaceTopology(topology) }
         adoptWindowSpaces(controller, single)
     }
+
+    // Desktops were added, removed or reordered since the last check.
+    static var needsFullCheck = false
 
     private static var pendingCheck: Task<Void, Never>?
 
