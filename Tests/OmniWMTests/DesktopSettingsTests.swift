@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
+
+// SPDX-License-Identifier: GPL-2.0-only
+// OmniSpaces: each native Space is a workspace.
+
+@testable import OmniWM
+import XCTest
+
+@MainActor
+final class DesktopSettingsTests: XCTestCase {
+    override func tearDown() async throws {
+        NativeSpaceWorkspaceLink.isEnabledForTests = false
+    }
+
+    func testSearchLeavesOutWhatMacOSHasTakenOver() {
+        let queries = [
+            "Enable Overview", "Hidden Bar", "Slide Workspace Switches", "Slide Direction", "Home Monitor",
+            "Display Name", "Delete Workspace", "Use Workspace Number"
+        ]
+        for query in queries {
+            XCTAssertFalse(SettingsSearchIndex.results(for: query).isEmpty, query)
+        }
+
+        NativeSpaceWorkspaceLink.isEnabledForTests = true
+        for query in queries {
+            XCTAssertEqual(SettingsSearchIndex.results(for: query).map(\.title), [], query)
+        }
+        XCTAssertFalse(SettingsSearchIndex.results(for: "Wrap Around").isEmpty)
+        XCTAssertFalse(SettingsSearchIndex.results(for: "Layout Algorithm").isEmpty)
+    }
+
+    func testSearchFindsTheDesktopsPageAndItsSwitches() throws {
+        XCTAssertEqual(SettingsSection.workspaces.displayName, "Workspaces")
+        XCTAssertTrue(SettingsSearchIndex.results(for: "Reverse Wheel").isEmpty)
+
+        NativeSpaceWorkspaceLink.isEnabledForTests = true
+        XCTAssertEqual(SettingsSection.workspaces.displayName, "Desktops")
+        XCTAssertTrue(SettingsSearchIndex.results(for: "Desktops").contains {
+            $0.route == SettingsRoute(section: .workspaces)
+        })
+        XCTAssertTrue(SettingsSearchIndex.results(for: "workspaces").contains { $0.route.section == .workspaces })
+        let wheel = try XCTUnwrap(SettingsSearchIndex.results(for: "Reverse Wheel").first)
+        XCTAssertEqual(wheel.route.section, .workspaces)
+        let peek = try XCTUnwrap(SettingsSearchIndex.results(for: "Peek").first)
+        XCTAssertEqual(peek.route.tab, "status")
+        XCTAssertEqual(Set(SettingsSearchIndex.entries.map(\.id)).count, SettingsSearchIndex.entries.count)
+    }
+
+    func testHiddenPagesGesturesControlsAndCommands() throws {
+        let commands = try ["toggleOverview", "moveWorkspaceToMonitor.left", "renameWorkspace", "toggleHiddenBarPanel"]
+            .map { try XCTUnwrap(ActionCatalog.spec(for: $0)?.command) }
+            + [.workspace(.swapWithMonitor(.left))]
+        let kept = try ["switchWorkspace.0", "moveToWorkspace.0", "moveWindowToMonitor.left", "toggleWorkspaceLayout"]
+            .map { try XCTUnwrap(ActionCatalog.spec(for: $0)?.command) }
+        XCTAssertFalse(SettingsSection.allCases.contains { DesktopSettings.hides($0) })
+        XCTAssertFalse(GestureAssignmentAction.allCases.contains { DesktopSettings.hides($0) })
+        XCTAssertFalse(commands.contains { DesktopSettings.hides($0) })
+
+        NativeSpaceWorkspaceLink.isEnabledForTests = true
+        XCTAssertEqual(SettingsSection.allCases.filter { DesktopSettings.hides($0) }, [.overview])
+        XCTAssertEqual(
+            GestureAssignmentAction.allCases.filter { !DesktopSettings.hides($0) },
+            [.columns, .move, .resize]
+        )
+        XCTAssertEqual(StatusMenuControl.allCases.filter { DesktopSettings.hides($0) }, [.hiddenBarEnabled])
+        XCTAssertTrue(commands.allSatisfy { DesktopSettings.hides($0) })
+        XCTAssertFalse(kept.contains { DesktopSettings.hides($0) })
+    }
+}

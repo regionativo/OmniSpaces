@@ -20,7 +20,7 @@ struct MenuBarSettingsPage: View {
                 ("macOS Status Item", "status"),
                 ("Status Menu", "statusMenu"),
                 ("Hidden Bar", "hidden")
-            ]
+            ].filter { !DesktopSettings.hides(SettingsRoute(section: .menuBar, tab: $0.1)) }
         ) { tab in
             if tab == "hidden" {
                 HiddenBarSettingsTab(settings: settings, controller: controller)
@@ -72,13 +72,16 @@ struct MenuBarSettingsPage: View {
                                 controller.refreshStatusBar()
                             }
                             .disabled(!settings.statusBar.pillStyle)
-                        Toggle("Use Workspace Number", isOn: Bindable(settings.statusBar).useWorkspaceId)
-                            .id("Use Workspace Number")
-                            .settingsField(.statusBarUseWorkspaceId)
-                            .onChange(of: settings.statusBar.useWorkspaceId) { _, _ in
-                                controller.refreshStatusBar()
-                            }
-                            .disabled(!settings.statusBar.showsWorkspace)
+                        // OmniSpaces: a Desktop's number is its only name.
+                        if !DesktopSettings.isActive {
+                            Toggle("Use Workspace Number", isOn: Bindable(settings.statusBar).useWorkspaceId)
+                                .id("Use Workspace Number")
+                                .settingsField(.statusBarUseWorkspaceId)
+                                .onChange(of: settings.statusBar.useWorkspaceId) { _, _ in
+                                    controller.refreshStatusBar()
+                                }
+                                .disabled(!settings.statusBar.showsWorkspace)
+                        }
                         Toggle("Show Focused App", isOn: Bindable(settings.statusBar).showAppNames)
                             .id("Show Focused App")
                             .settingsField(.statusBarShowAppNames)
@@ -98,6 +101,9 @@ struct MenuBarSettingsPage: View {
                         )
                     }
                     .id("Status Bar")
+                    if DesktopSettings.isActive {
+                        Section("macOS Menu Bar") { MenuBarPeekToggle(controller: controller) }
+                    }
                 }
                 .formStyle(.grouped)
             }

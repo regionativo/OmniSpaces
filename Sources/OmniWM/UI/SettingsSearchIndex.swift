@@ -11,7 +11,7 @@ struct SettingsSearchEntry: Identifiable {
         "\(route.section.rawValue).\(route.tab ?? "").\(route.anchor ?? "").\(route.itemID ?? "").\(title)"
     }
 
-    var context: String {
+    @MainActor var context: String {
         [route.section.displayName, route.tab.map(SettingsSearchIndex.tabTitle)].compactMap { $0 }
             .joined(separator: " › ")
     }
@@ -363,22 +363,25 @@ extension SettingsSearchIndex {
         anchor: "Right-Drag Resize Modifier"
     )
 
-    static func results(for query: String) -> [SettingsSearchEntry] {
+    @MainActor static func results(for query: String) -> [SettingsSearchEntry] {
         let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
         guard !words.isEmpty else { return [] }
         return entries.filter { entry in
+            guard !DesktopSettings.hides(entry.route) else { return false }
             let text = ([entry.title, entry.context] + entry.keywords).joined(separator: " ")
             return words.allSatisfy { text.localizedStandardContains($0) }
         }
     }
 
-    static let entries: [SettingsSearchEntry] = SettingsSection.allCases.map { section in
-        SettingsSearchEntry(
-            title: section.displayName,
-            route: SettingsRoute(section: section),
-            keywords: aliases(for: section)
-        )
-    } + settings + styleSettings + advancedSettings + networkSettings
+    @MainActor static var entries: [SettingsSearchEntry] {
+        SettingsSection.allCases.map { section in
+            SettingsSearchEntry(
+                title: section.displayName,
+                route: SettingsRoute(section: section),
+                keywords: aliases(for: section)
+            )
+        } + settings + styleSettings + advancedSettings + networkSettings + DesktopSettings.searchEntries
+    }
 
     private static func setting(
         _ title: String,
@@ -450,7 +453,7 @@ extension SettingsSearchIndex {
         }
     }
 
-    private static func aliases(for section: SettingsSection) -> [String] {
+    @MainActor private static func aliases(for section: SettingsSection) -> [String] {
         switch section {
         case .general: ["startup", "login", "updates"]
         case .appearance: ["theme", "dark", "light", "animations", "corners", "borders", "glow"]
@@ -475,7 +478,7 @@ extension SettingsSearchIndex {
                 "focus ribbon",
                 "components"
             ]
-        case .menuBar: ["status bar", "hidden bar", "menu bar", "icons", "status menu", "controls"]
+        case .menuBar: DesktopSettings.menuBarAliases
         case .network: [
                 "permissions",
                 "network",

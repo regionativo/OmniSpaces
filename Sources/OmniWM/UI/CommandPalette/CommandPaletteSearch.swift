@@ -201,7 +201,8 @@ enum CommandPaletteSearch {
             specs.append(command.paletteSpec)
         }
         return specs.filter {
-            !$0.command.isPresentationLocal && wmController.settings.isCommandFeatureEnabled($0.command)
+            !$0.command.isPresentationLocal && !DesktopSettings.hides($0.command)
+                && wmController.settings.isCommandFeatureEnabled($0.command)
         }.map { spec in
             let trigger = spec.visibility == .unassignable ? nil : triggersByID[spec.id]
             let hasShortcut = trigger?.isUnassigned == false

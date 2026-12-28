@@ -65,6 +65,10 @@ struct WorkspacesSettingsTab: View {
 
     var body: some View {
         Form {
+            // OmniSpaces: macOS's Desktops take the place of the workspace list below.
+            if DesktopSettings.isActive {
+                DesktopsSettingsSection(settings: settings, controller: controller)
+            }
             Section("Default Layout") {
                 Picker("Layout Algorithm", selection: Bindable(settings.workspaces).defaultLayoutType) {
                     ForEach(LayoutType.allCases.filter { $0 != .defaultLayout }) { layout in
@@ -92,6 +96,7 @@ struct WorkspacesSettingsTab: View {
                 SettingsCaption(
                     "A workspace shortcut or command palette entry for the workspace you are on returns to the previous workspace instead. omniwmctl is not affected."
                 )
+                if DesktopSettings.isActive { ReverseWheelSwitchToggle() }
             }
 
             Section("Reopened Apps") {
@@ -115,44 +120,46 @@ struct WorkspacesSettingsTab: View {
                 )
             }
 
-            Section {
-                if settings.workspaces.configurations.isEmpty {
-                    Text("No workspaces configured")
-                        .foregroundColor(.secondary)
-                        .italic()
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.vertical, 8)
-                } else {
-                    let labels = MonitorSettingsTabModel.displayLabels(for: connectedMonitors)
-                    ForEach(sortedConfigurations) { config in
-                        let home = WorkspaceHomeSelection(config.monitorAssignment, monitors: connectedMonitors)
-                        WorkspaceConfigurationRow(
-                            configuration: config,
-                            homeMonitorName: home.displayName(labels: labels),
-                            canDelete: canDeleteConfiguration(config),
-                            deleteHelp: deleteConfigurationHelp(config),
-                            onEdit: { editingConfig = config },
-                            onDelete: { pendingDeleteConfig = config }
-                        )
-                        .settingsField(.workspaces, row: config.id.uuidString)
+            if !DesktopSettings.isActive {
+                Section {
+                    if settings.workspaces.configurations.isEmpty {
+                        Text("No workspaces configured")
+                            .foregroundColor(.secondary)
+                            .italic()
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding(.vertical, 8)
+                    } else {
+                        let labels = MonitorSettingsTabModel.displayLabels(for: connectedMonitors)
+                        ForEach(sortedConfigurations) { config in
+                            let home = WorkspaceHomeSelection(config.monitorAssignment, monitors: connectedMonitors)
+                            WorkspaceConfigurationRow(
+                                configuration: config,
+                                homeMonitorName: home.displayName(labels: labels),
+                                canDelete: canDeleteConfiguration(config),
+                                deleteHelp: deleteConfigurationHelp(config),
+                                onEdit: { editingConfig = config },
+                                onDelete: { pendingDeleteConfig = config }
+                            )
+                            .settingsField(.workspaces, row: config.id.uuidString)
+                        }
                     }
+                } header: {
+                    HStack {
+                        Text("Workspace Configurations")
+                        Spacer()
+                        Button(action: { isAddingNew = true }, label: {
+                            Label("Add workspace", systemImage: "plus.circle")
+                        })
+                        .buttonStyle(.plain)
+                        .settingsField(.workspaces)
+                        .help(addButtonHelp)
+                        .accessibilityLabel("Add workspace")
+                    }
+                } footer: {
+                    Text(WorkspaceConfigurationAddPolicy.footerText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
-            } header: {
-                HStack {
-                    Text("Workspace Configurations")
-                    Spacer()
-                    Button(action: { isAddingNew = true }, label: {
-                        Label("Add workspace", systemImage: "plus.circle")
-                    })
-                    .buttonStyle(.plain)
-                    .settingsField(.workspaces)
-                    .help(addButtonHelp)
-                    .accessibilityLabel("Add workspace")
-                }
-            } footer: {
-                Text(WorkspaceConfigurationAddPolicy.footerText)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
             }
         }
         .formStyle(.grouped)

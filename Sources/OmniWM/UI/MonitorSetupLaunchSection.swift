@@ -23,7 +23,9 @@ struct MonitorSetupLaunchSection: View {
                             isComplete
                                 ? "Run the guide again after moving, replacing, or adding a display."
                                 :
-                                "Follow four guided steps for display placement, workspace homes, and Mouse Warp."
+                                DesktopSettings.isActive
+                                ? "Follow three guided steps for display placement and Mouse Warp."
+                                : "Follow four guided steps for display placement, workspace homes, and Mouse Warp."
                         )
                         .font(.caption)
                         .foregroundStyle(.secondary)

@@ -30,7 +30,7 @@ struct TrackpadGesturesSettingsPanel: View {
             SettingsCaption(
                 "Choose fingers for each action. You can configure a gesture before turning it on."
             )
-            ForEach(GestureAssignmentAction.allCases) { action in
+            ForEach(GestureAssignmentAction.allCases.filter { !DesktopSettings.hides($0) }) { action in
                 gestureRow(action)
             }
         }

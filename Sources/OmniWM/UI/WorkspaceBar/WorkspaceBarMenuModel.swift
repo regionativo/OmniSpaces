@@ -153,6 +153,23 @@ enum WorkspaceBarMenuBuilder {
                 isEnabled: !destinations.isEmpty
             )
         ] : []
+        // OmniSpaces: a Desktop has only its number for a name, and stays on its display.
+        let rename: [WorkspaceBarMenuItem] = target.isDesktop ? [] : [
+            .action(
+                target.isConfigured
+                    ? "Rename…"
+                    : "Rename… (configured workspaces only)",
+                .renameWorkspace(target.id),
+                isEnabled: target.isConfigured
+            )
+        ]
+        let move: [WorkspaceBarMenuItem] = target.isDesktop ? [] : [
+            .submenu(
+                "Move Workspace to Monitor",
+                otherDisplays.map { .action($0.name, .moveWorkspaceToMonitor(target.id, $0.id)) },
+                isEnabled: !otherDisplays.isEmpty
+            )
+        ]
         return [
             .action("Focus Workspace", .focusWorkspace(target.id)),
             .action(
@@ -160,28 +177,15 @@ enum WorkspaceBarMenuBuilder {
                 .moveFocusedWindow(toWorkspace: target.id),
                 isEnabled: canMoveFocusedWindow
             )
-        ] + moveAll + [
-            .separator,
-            .action(
-                target.isConfigured
-                    ? "Rename…"
-                    : "Rename… (configured workspaces only)",
-                .renameWorkspace(target.id),
-                isEnabled: target.isConfigured
-            ),
+        ] + moveAll + [.separator] + rename + [
             .submenu(
                 target.canSetLayout
                     ? "Layout"
                     : "Layout (configured workspaces only)",
                 layoutItems(for: target),
                 isEnabled: target.canSetLayout
-            ),
-            .submenu(
-                "Move Workspace to Monitor",
-                otherDisplays.map { .action($0.name, .moveWorkspaceToMonitor(target.id, $0.id)) },
-                isEnabled: !otherDisplays.isEmpty
             )
-        ]
+        ] + move
     }
 
     static func windowMenu(

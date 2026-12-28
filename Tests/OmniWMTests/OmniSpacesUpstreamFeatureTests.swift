@@ -31,22 +31,37 @@ final class OmniSpacesWorkspaceMenuTests: XCTestCase {
             id: WorkspaceDescriptor.ID(), monitorId: Monitor.ID(displayId: 1),
             isConfigured: true, hasWindows: true, layout: .niri
         )
-        let facts = WorkspaceBarMenuFacts(displays: [], focusedWindowWorkspaceId: nil, scratchpadSlots: [])
-        func titles(_ items: [WorkspaceBarMenuItem]) -> [String] {
-            items.compactMap {
-                switch $0 {
-                case let .action(title, _, _, _),
-                     let .submenu(title, _, _): title
-                default: nil
-                }
-            }
-        }
 
         let upstream = titles(WorkspaceBarMenuBuilder.workspaceMenu(for: target, facts: facts))
         let spaces = titles(WorkspaceBarMenuBuilder.workspaceMenu(for: target, facts: facts, canMoveAllWindows: false))
 
         XCTAssertTrue(upstream.contains("Move All Windows to Workspace"))
         XCTAssertEqual(spaces, upstream.filter { $0 != "Move All Windows to Workspace" })
+    }
+
+    func testDesktopsHaveNoRenameOrMoveToMonitor() {
+        func menu(isDesktop: Bool) -> [String] {
+            titles(WorkspaceBarMenuBuilder.workspaceMenu(for: WorkspaceBarWorkspaceMenuTarget(
+                id: WorkspaceDescriptor.ID(), monitorId: Monitor.ID(displayId: 1),
+                isConfigured: true, hasWindows: true, layout: .niri, isDesktop: isDesktop
+            ), facts: facts))
+        }
+
+        let taken = ["Rename…", "Move Workspace to Monitor"]
+        XCTAssertTrue(Set(taken).isSubset(of: menu(isDesktop: false)))
+        XCTAssertEqual(menu(isDesktop: true), menu(isDesktop: false).filter { !taken.contains($0) })
+    }
+
+    private let facts = WorkspaceBarMenuFacts(displays: [], focusedWindowWorkspaceId: nil, scratchpadSlots: [])
+
+    private func titles(_ items: [WorkspaceBarMenuItem]) -> [String] {
+        items.compactMap {
+            switch $0 {
+            case let .action(title, _, _, _),
+                 let .submenu(title, _, _): title
+            default: nil
+            }
+        }
     }
 }
 

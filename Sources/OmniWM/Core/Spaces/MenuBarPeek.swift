@@ -20,9 +20,10 @@ enum MenuBarPeek {
 
     // Tests turn it on.
     static var isEnabledForTests: Bool? = NSClassFromString("XCTestCase") != nil ? false : nil
+    static let defaultsKey = "OmniSpacesMenuBarPeek"
     static var isEnabled: Bool {
         if let isEnabledForTests { return isEnabledForTests }
-        return UserDefaults.standard.object(forKey: "OmniSpacesMenuBarPeek") as? Bool ?? true
+        return UserDefaults.standard.object(forKey: defaultsKey) as? Bool ?? true
     }
 
     private weak static var controller: WMController?

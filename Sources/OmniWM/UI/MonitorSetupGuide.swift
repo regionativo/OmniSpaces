@@ -11,6 +11,20 @@ struct MonitorSetupGuide: View {
         case workspaceHomes
         case mouseWarp
 
+        // OmniSpaces: every display has Desktops of its own, so there are no workspaces to hand out.
+        @MainActor static var shown: [Step] {
+            allCases.filter { $0 != .workspaceHomes || !DesktopSettings.isActive }
+        }
+
+        @MainActor var position: Int {
+            Self.shown.firstIndex(of: self) ?? 0
+        }
+
+        @MainActor func moved(by offset: Int) -> Step {
+            let index = position + offset
+            return Self.shown.indices.contains(index) ? Self.shown[index] : self
+        }
+
         var title: String {
             switch self {
             case .macOSArrangement: "Arrange Displays in macOS"
@@ -75,7 +89,7 @@ struct MonitorSetupGuide: View {
     }
 
     private var hasWorkspaceCoverage: Bool {
-        draft.hasWorkspaceCoverage(in: liveMonitors)
+        DesktopSettings.isActive || draft.hasWorkspaceCoverage(in: liveMonitors)
     }
 
     private var canContinue: Bool {
@@ -133,17 +147,17 @@ struct MonitorSetupGuide: View {
 
                 Spacer()
 
-                Text("Step \(step.rawValue + 1) of \(Step.allCases.count)")
+                Text("Step \(step.position + 1) of \(Step.shown.count)")
                     .font(.callout.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
 
             ProgressView(
-                value: Double(step.rawValue + 1),
-                total: Double(Step.allCases.count)
+                value: Double(step.position + 1),
+                total: Double(Step.shown.count)
             )
             .accessibilityLabel("Monitor setup progress")
-            .accessibilityValue("Step \(step.rawValue + 1) of \(Step.allCases.count)")
+            .accessibilityValue("Step \(step.position + 1) of \(Step.shown.count)")
         }
         .padding(.horizontal, 28)
         .padding(.vertical, 22)
@@ -208,7 +222,7 @@ struct MonitorSetupGuide: View {
 
             if step != .macOSArrangement {
                 Button("Back") {
-                    step = Step(rawValue: step.rawValue - 1) ?? .macOSArrangement
+                    step = step.moved(by: -1)
                 }
             }
 
@@ -220,7 +234,7 @@ struct MonitorSetupGuide: View {
                     .settingsField(.routingMode, .routingArrangements, .workspaces, .mouseWarpEnabled)
             } else {
                 Button("Continue") {
-                    step = Step(rawValue: step.rawValue + 1) ?? .mouseWarp
+                    step = step.moved(by: 1)
                 }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)

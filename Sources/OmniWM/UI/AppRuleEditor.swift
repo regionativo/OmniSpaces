@@ -223,6 +223,11 @@ struct RuleWindowBehaviorSection: View {
                     seedWorkspaceIfNeeded()
                 }
                 .settingsField(.appRules, row: row, leaf: "assignToWorkspace")
+            if DesktopSettings.isActive {
+                SettingsCaption(
+                    "Applies only while that Desktop is showing: macOS lets no app move a window to another Desktop. To always open an app on one Desktop, go there and choose Options → Assign To → This Desktop from the app’s Dock icon."
+                )
+            }
 
             if draft.assignToWorkspaceEnabled {
                 Picker("Workspace", selection: $draft.assignToWorkspace) {

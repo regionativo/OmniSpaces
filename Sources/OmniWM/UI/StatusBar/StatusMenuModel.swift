@@ -189,7 +189,7 @@ final class StatusMenuModel {
                 )
             )
         ]
-        if controller?.isHiddenBarHidingAvailable == true {
+        if controller?.isHiddenBarHidingAvailable == true, !DesktopSettings.hides(.hiddenBarEnabled) {
             tiles.append(
                 ToggleTileSpec(
                     control: .hiddenBarEnabled,

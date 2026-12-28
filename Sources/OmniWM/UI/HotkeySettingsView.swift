@@ -22,7 +22,8 @@ struct HotkeySettingsView: View {
         let globalBindings = controller.hotkeys.configuration.bindings
         let presentationShortcuts = controller.presentationShortcuts()
         let groups = HotkeySettingsDisplayModel.search(
-            searchText, bindings: settings.hotkeyBindings, presentationShortcuts: presentationShortcuts
+            searchText, bindings: settings.hotkeyBindings.filter { !DesktopSettings.hides($0.command) },
+            presentationShortcuts: presentationShortcuts
         )
         let scriptBindings = HotkeySettingsDisplayModel.search(
             searchText,

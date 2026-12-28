@@ -450,6 +450,60 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         XCTAssertTrue(controller.settings.gestures.isWorkspaceSwipeActive)
     }
 
+    // MARK: settings
+
+    func testTheDesktopsPageListsNumberDisplayLayoutAndShortcut() throws {
+        let (controller, _, _) = try makeController(secondDisplay: true)
+        defer { controller.layoutRefreshController.resetState() }
+        useOwnLayoutDefaults()
+        _ = recordKeys(shortcuts: [1: 18])
+        XCTAssertTrue(DesktopsSettingsSection.rows(controller).isEmpty)
+
+        show([95_111], on: 1)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        XCTAssertEqual(controller.commandHandler.setWorkspaceLayout(.dwindle, forWorkspaceNamed: "3"), .executed)
+
+        let rows = DesktopsSettingsSection.rows(controller)
+        XCTAssertEqual(rows.map(\.desktop.number), [1, 2, 3])
+        XCTAssertEqual(rows.map(\.display), ["Test", "Test", "Second"])
+        XCTAssertEqual(rows.map(\.layout), [.defaultLayout, .defaultLayout, .dwindle])
+        XCTAssertEqual(rows.map(\.shortcut), [.on, .off, .off])
+        XCTAssertEqual(DesktopSettings.workspaceNames(controller), ["1", "2", "3"])
+
+        NativeSpaceWorkspaceLink.isEnabledForTests = false
+        XCTAssertNil(DesktopSettings.workspaceNames(controller))
+    }
+
+    func testDesktopsPastSixteenHaveNoShortcutToTurnOn() throws {
+        let (controller, _, _) = try makeController()
+        defer { controller.layoutRefreshController.resetState() }
+        _ = recordKeys(shortcuts: [:])
+        show((0 ..< 17).map { 95_120 + $0 }, on: 0)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+
+        XCTAssertEqual(DesktopsSettingsSection.rows(controller).map(\.shortcut).suffix(2), [.off, .unavailable])
+    }
+
+    func testThePaletteLeavesOutCommandsMacOSHasTakenOver() throws {
+        let (controller, _, _) = try makeController()
+        defer { controller.layoutRefreshController.resetState() }
+        let hidden: Set = [
+            "toggleOverview", "renameWorkspace", "toggleHiddenBarPanel",
+            "moveWorkspaceToMonitor.left", "moveWorkspaceToMonitor.right",
+            "moveWorkspaceToMonitor.up", "moveWorkspaceToMonitor.down"
+        ]
+        func ids() -> Set<String> {
+            Set(CommandPaletteSearch.buildCommandItems(from: controller).map(\.spec.id))
+        }
+
+        let spaces = ids()
+        NativeSpaceWorkspaceLink.isEnabledForTests = false
+        let upstream = ids()
+
+        XCTAssertTrue(hidden.isSubset(of: upstream))
+        XCTAssertEqual(upstream.subtracting(spaces).filter { !$0.hasPrefix("swapWorkspaceWithMonitor") }, hidden)
+    }
+
     // MARK: moving windows
 
     func testAMoveToAHiddenDesktopIsRefusedWithANotice() throws {

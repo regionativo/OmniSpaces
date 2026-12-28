@@ -82,23 +82,26 @@ struct AppearanceSettingsPage: View {
                         : "Turns OmniWM-authored animations on or off live without relaunching."
                 )
 
-                Toggle("Slide Workspace Switches", isOn: $settings.slideWorkspaceSwitches)
-                    .id("Slide Workspace Switches")
-                    .disabled(!controller.motionPolicy.animationsEnabled)
-                    .settingsField(.generalSlideWorkspaceSwitches)
-                SettingsCaption(
-                    "Workspace switches from shortcuts, the command palette and omniwmctl slide like a trackpad swipe. Needs Screen Recording."
-                )
+                // OmniSpaces: macOS animates Desktop switches.
+                if !DesktopSettings.isActive {
+                    Toggle("Slide Workspace Switches", isOn: $settings.slideWorkspaceSwitches)
+                        .id("Slide Workspace Switches")
+                        .disabled(!controller.motionPolicy.animationsEnabled)
+                        .settingsField(.generalSlideWorkspaceSwitches)
+                    SettingsCaption(
+                        "Workspace switches from shortcuts, the command palette and omniwmctl slide like a trackpad swipe. Needs Screen Recording."
+                    )
 
-                Picker("Slide Direction", selection: $settings.workspaceSlideDirection) {
-                    ForEach(WorkspaceSlideDirection.allCases) { direction in
-                        Text(direction.displayName).tag(direction)
+                    Picker("Slide Direction", selection: $settings.workspaceSlideDirection) {
+                        ForEach(WorkspaceSlideDirection.allCases) { direction in
+                            Text(direction.displayName).tag(direction)
+                        }
                     }
+                    .id("Slide Direction")
+                    .disabled(!controller.motionPolicy.animationsEnabled || !settings.slideWorkspaceSwitches)
+                    .settingsField(.generalWorkspaceSlideDirection)
+                    SettingsCaption("Applies to the switches above. Trackpad swipes follow your fingers.")
                 }
-                .id("Slide Direction")
-                .disabled(!controller.motionPolicy.animationsEnabled || !settings.slideWorkspaceSwitches)
-                .settingsField(.generalWorkspaceSlideDirection)
-                SettingsCaption("Applies to the switches above. Trackpad swipes follow your fingers.")
 
                 SettingsSliderRow(
                     field: .init(.generalAnimationSpeed),

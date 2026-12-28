@@ -33,6 +33,12 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   default `OmniSpacesDesktopLayouts`), so it stays when Desktops are reordered and works for any
   number of them. Other Desktops use Default Layout; layouts in the settings' workspace list are not
   used.
+- **Settings show Desktops.** The Workspaces page is the Desktops page: the Desktops macOS has now,
+  with display, layout and whether "Switch to Desktop N" is on. It also has a switch for the wheel
+  direction, and Menu Bar has one for the menu bar peek. What macOS has taken over is hidden in
+  Settings, its search, the Command Palette and the bar's menus, not deleted: Overview, the Hidden
+  Bar, workspace swipes and slides, names, and moving a workspace to another display. The rules are
+  in `UI/DesktopSettings.swift`. The display setup guide skips its workspace step.
 - **Mission Control instead of Overview.** Overview never opens. Its saved settings are left alone.
 - **Scratchpads stay on their Desktop.** OmniWM can't move a window to another Desktop, so a shown
   scratchpad no longer follows a workspace switch (bringing it to the front only made macOS switch
@@ -41,7 +47,7 @@ improvements as they come, and may one day drop what it does not use (see "A pos
 - **Menu bar peek.** On a display whose bar covers the menu bar, hold Option and push the pointer
   to the top edge: the bar steps aside and the macOS menu bar shows there. The edge alone does
   nothing. Option can be let go once it is open; it closes when the pointer leaves the menu bar
-  with no menu open. The `OmniSpacesMenuBarPeek` user default turns it off.
+  with no menu open. A switch in Settings → Menu Bar turns it off.
 - **Per-display bar widgets.** A `shell.luau` profile can give a display its own lanes
   (`displays = { { monitorName = "...", trailing = { ... } } }`), and Settings → Styles edits them
   through its Display picker.
@@ -55,7 +61,7 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   then cached). They are admitted into their Desktop's workspace and are not parked off-screen.
 - **Upstream features adjusted for Desktops** (since 0.9.7). Mouse-wheel switching over the menu
   bar icon, the OmniShell logo or the workspace strip goes through macOS like every other switch.
-  The `OmniSpacesReverseWheelSwitch` user default turns that wheel the other way.
+  A switch in Settings → Desktops turns that wheel the other way.
   "Move All Windows to Workspace" is left out of the bar's workspace menu and refused over IPC:
   macOS 27 lets no app move windows between Desktops, so it would only change OmniWM's records.
 - **No OmniWM update offers.** The app does not check for OmniWM releases, and "Check for Updates..."

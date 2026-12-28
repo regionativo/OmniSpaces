@@ -24,7 +24,7 @@ struct StatusMenuSettingsTab: View {
                 )
             }
             Section("Controls") {
-                ForEach(StatusMenuControl.allCases) { control in
+                ForEach(StatusMenuControl.allCases.filter { !DesktopSettings.hides($0) }) { control in
                     Toggle(isOn: visibilityBinding(for: control)) {
                         Label(control.label, systemImage: control.icon)
                     }
@@ -37,7 +37,10 @@ struct StatusMenuSettingsTab: View {
                 )
             }
             Section("OmniSpaces Items") {
-                ForEach(StatusMenuItem.allCases.filter { $0 != .checkForUpdates }) { item in
+                ForEach(
+                    StatusMenuItem.allCases
+                        .filter { $0 != .checkForUpdates && !DesktopSettings.hides($0) }
+                ) { item in
                     Toggle(isOn: menuItemVisibilityBinding(for: item)) {
                         Label(item.title, systemImage: item.icon)
                     }

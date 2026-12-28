@@ -188,7 +188,7 @@ struct AppRulesView: View {
     }
 
     private var workspaceNames: [String] {
-        settings.workspaces.configurations.map(\.name)
+        DesktopSettings.workspaceNames(controller) ?? settings.workspaces.configurations.map(\.name)
     }
 
     private var isSearching: Bool {

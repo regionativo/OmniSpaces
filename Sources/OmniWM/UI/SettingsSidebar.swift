@@ -16,7 +16,7 @@ struct SettingsSidebar: View {
             if navigation.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 ForEach(SettingsSectionGroup.allCases) { group in
                     Section(group.displayName) {
-                        ForEach(group.sections) { section in
+                        ForEach(group.sections.filter { !DesktopSettings.hides($0) }) { section in
                             Label(section.displayName, systemImage: section.icon)
                                 .badge(badge(for: section))
                                 .tag(section)

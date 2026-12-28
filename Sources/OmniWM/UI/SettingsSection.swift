@@ -12,15 +12,15 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         rawValue
     }
 
-    var displayName: String {
+    @MainActor var displayName: String {
         presentation.title
     }
 
-    var icon: String {
+    @MainActor var icon: String {
         presentation.icon
     }
 
-    var subtitle: String {
+    @MainActor var subtitle: String {
         presentation.subtitle
     }
 
@@ -36,8 +36,21 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         }
     }
 
-    private var presentation: Presentation {
+    @MainActor private var presentation: Presentation {
         switch self {
+        // OmniSpaces: a workspace is a Desktop.
+        case .workspaces where DesktopSettings.isActive:
+            Presentation(
+                "Desktops",
+                "rectangle.3.group",
+                "See your macOS Desktops, choose their layouts, and set how switching works."
+            )
+        case .menuBar where DesktopSettings.isActive:
+            Presentation(
+                "Menu Bar",
+                "menubar.arrow.up.rectangle",
+                "Manage the OmniSpaces status item and its menu."
+            )
         case .general:
             Presentation(
                 "General",
