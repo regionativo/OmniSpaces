@@ -1,12 +1,14 @@
 name: Bug Report
-description: Report a bug in OmniWM
+description: Report a bug in OmniSpaces
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Please first search the existing [open and closed issues](https://github.com/OmniNull/OmniWM/issues?q=is%3Aissue) to avoid duplicates, and make sure you're on the latest OmniWM version.
+        OmniSpaces is an unofficial fork of OmniWM. Please report its bugs here, not to OmniWM.
+
+        First search the existing [open and closed issues](https://github.com/regionativo/OmniSpaces/issues?q=is%3Aissue) to avoid duplicates.
   - type: dropdown
     id: issue-type
     attributes:
@@ -64,8 +66,8 @@ body:
   - type: input
     id: omniwm-version
     attributes:
-      label: OmniWM version
-      description: Shown in the status-bar menu (e.g. v0.5.1). For a canary build, paste its release link.
+      label: OmniSpaces commit
+      description: The commit you built from (`git rev-parse --short HEAD`).
     validations:
       required: true
   - type: input
@@ -114,10 +116,5 @@ body:
       options:
         - label: I searched existing open and closed issues and confirmed this isn't a duplicate.
           required: true
-        - label: I'm on a recent OmniWM version and the issue still occurs.
+        - label: I'm on a recent OmniSpaces commit and the issue still occurs.
           required: true
-  - type: markdown
-    attributes:
-      value: |
-        ---
-        OmniWM is free and open source. If you find it useful, starring the repo helps others discover it — entirely optional and unrelated to how your issue is handled.
