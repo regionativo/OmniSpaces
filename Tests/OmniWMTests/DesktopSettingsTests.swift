@@ -47,6 +47,22 @@ final class DesktopSettingsTests: XCTestCase {
         XCTAssertEqual(Set(SettingsSearchIndex.entries.map(\.id)).count, SettingsSearchIndex.entries.count)
     }
 
+    func testTheFocusBorderFadeIsLeftOutWithDesktops() {
+        XCTAssertTrue(SettingsSearchIndex.results(for: "Fade In Focus Border").contains {
+            $0.route.anchor == "Fade In Focus Border"
+        })
+        NativeSpaceWorkspaceLink.isEnabledForTests = true
+        XCTAssertFalse(SettingsSearchIndex.results(for: "Fade In Focus Border").contains {
+            $0.route.anchor == "Fade In Focus Border"
+        })
+    }
+
+    func testTheScreenRecordingTextNamesOverviewOnlyWithoutDesktops() {
+        XCTAssertTrue(LaunchPermissionKind.screenRecording.detail.contains("Overview"))
+        NativeSpaceWorkspaceLink.isEnabledForTests = true
+        XCTAssertFalse(LaunchPermissionKind.screenRecording.detail.contains("Overview"))
+    }
+
     func testHiddenPagesGesturesControlsAndCommands() throws {
         let commands = try ["toggleOverview", "moveWorkspaceToMonitor.left", "renameWorkspace", "toggleHiddenBarPanel"]
             .map { try XCTUnwrap(ActionCatalog.spec(for: $0)?.command) }

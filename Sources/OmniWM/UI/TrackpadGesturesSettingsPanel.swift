@@ -267,9 +267,10 @@ struct TrackpadGesturesSettingsPanel: View {
             Toggle("Invert Direction (Natural)", isOn: Bindable(settings.gestures).invertDirection)
                 .settingsField(.gesturesInvertDirection)
             SettingsCaption(
-                settings.gestures.invertDirection
-                    ? "Affects column scrolling and workspace swipes. Swipe right = scroll right."
-                    : "Affects column scrolling and workspace swipes. Swipe right = scroll left."
+                (DesktopSettings.isActive
+                    ? "Affects column scrolling." : "Affects column scrolling and workspace swipes.")
+                    + (settings.gestures.invertDirection
+                        ? " Swipe right = scroll right." : " Swipe right = scroll left.")
             )
         }
     }

@@ -17,11 +17,11 @@ enum AppThemeOutputError: Error, Equatable, LocalizedError {
         case let .parentReference(path):
             "\(path) must not contain .. or . folders"
         case let .outsideAllowedFolders(path):
-            "\(path) is outside ~/.config and ~/Library/Application Support, so OmniWM won’t write it"
+            "\(path) is outside ~/.config and ~/Library/Application Support, so OmniSpaces won’t write it"
         case let .protectedFolder(path):
-            "\(path) is in a folder OmniWM never writes app themes to"
+            "\(path) is in a folder OmniSpaces never writes app themes to"
         case let .notRegularFile(path):
-            "\(path) is not a regular file, so OmniWM won’t replace it"
+            "\(path) is not a regular file, so OmniSpaces won’t replace it"
         }
     }
 }

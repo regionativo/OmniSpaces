@@ -38,8 +38,9 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   with display, layout and whether "Switch to Desktop N" is on. It also has a switch for the wheel
   direction, and Menu Bar has one for the menu bar peek. What macOS has taken over is hidden in
   Settings, its search, the Command Palette and the bar's menus, not deleted: Overview, the Hidden
-  Bar, workspace swipes and slides, names, and moving a workspace to another display. The rules are
-  in `UI/DesktopSettings.swift`. The display setup guide skips its workspace step.
+  Bar, workspace swipes and slides, the border fade after a slide, names, and moving a workspace to
+  another display. The rules are in `UI/DesktopSettings.swift`. The display setup guide skips its
+  workspace step.
 - **Mission Control instead of Overview.** Overview never opens. Its saved settings are left alone.
 - **Scratchpads stay on their Desktop.** OmniWM can't move a window to another Desktop, so a shown
   scratchpad no longer follows a workspace switch (bringing it to the front only made macOS switch
@@ -71,9 +72,11 @@ improvements as they come, and may one day drop what it does not use (see "A pos
 - **The name, icon and version.** The app installs as `OmniSpaces.app`. Its icon, menu bar symbol
   and startup logo are its own, drawn by `Scripts/generate-omnispaces-icon.py`. Menus, window
   titles, buttons and startup messages say OmniSpaces, and the menu shows its own version, such as
-  `0.9.7-spaces.1`, or `0.9.7-spaces.1+4` four commits later. Longer help texts, app identifiers,
-  settings folders and `omniwmctl` keep OmniWM's name, so merges stay simple. Styles and scripts
-  still see OmniWM's version number.
+  `0.9.7-spaces.1`, or `0.9.7-spaces.1+4` four commits later. Help texts and messages say OmniSpaces
+  too, and say Desktop where "workspace" would mislead. App identifiers, settings folders,
+  `omniwmctl`, diagnostics reports, the hidden updater's texts, and version requirements of styles and
+  packages keep OmniWM's name. Styles and scripts still see OmniWM's version number. After taking a
+  release, check its new texts for OmniWM's name.
 
 ## Taking a new OmniWM release
 

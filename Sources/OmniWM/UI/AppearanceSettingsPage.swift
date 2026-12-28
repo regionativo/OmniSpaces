@@ -79,7 +79,7 @@ struct AppearanceSettingsPage: View {
                 SettingsCaption(
                     controller.motionPolicy.systemReducesMotion
                         ? "Off while macOS Reduce Motion is on."
-                        : "Turns OmniWM-authored animations on or off live without relaunching."
+                        : "Turns OmniSpaces-authored animations on or off live without relaunching."
                 )
 
                 // OmniSpaces: macOS animates Desktop switches.

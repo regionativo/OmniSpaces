@@ -330,10 +330,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.informativeText = "OmniSpaces has not started. Quit these window managers or stop their background services. OmniSpaces continues automatically once they are gone, or click Check Again:\n\n\(conflictList)"
         case let .unidentifiedProcess(pid):
             alert.messageText = "Couldn’t Identify a Running Process"
-            alert.informativeText = "OmniSpaces has not started because it could not identify process \(pid) (see `ps -p \(pid)`). It retries every second; click Check Again to retry now, or quit OmniWM."
+            alert.informativeText = "OmniSpaces has not started because it could not identify process \(pid) (see `ps -p \(pid)`). It retries every second; click Check Again to retry now, or quit OmniSpaces."
         case .scanUnavailable:
             alert.messageText = "Couldn’t Check Running Processes"
-            alert.informativeText = "OmniSpaces has not started because it could not safely inspect every running process. It retries every second; click Check Again to retry now, or quit OmniWM."
+            alert.informativeText = "OmniSpaces has not started because it could not safely inspect every running process. It retries every second; click Check Again to retry now, or quit OmniSpaces."
         }
         alert.addButton(withTitle: "Check Again")
         alert.addButton(withTitle: "Quit OmniSpaces")

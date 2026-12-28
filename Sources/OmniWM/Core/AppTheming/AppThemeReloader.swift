@@ -34,7 +34,7 @@ struct AppThemeReloader: Sendable {
                     app.version.map {
                         "Ghostty \($0) doesn’t reload on a signal; update it, or reload its config with ⌘⇧,"
                     } ??
-                        "OmniWM can’t tell which Ghostty version is running, so it didn’t signal it; reload its config with ⌘⇧,"
+                        "OmniSpaces can’t tell which Ghostty version is running, so it didn’t signal it; reload its config with ⌘⇧,"
                 )
                 continue
             }

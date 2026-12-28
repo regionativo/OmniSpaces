@@ -36,14 +36,16 @@ enum LaunchPermissionKind: CaseIterable, Identifiable {
         }
     }
 
-    var detail: String {
+    @MainActor var detail: String {
         switch self {
         case .accessibility:
-            "Lets OmniWM inspect, focus, move, and resize windows. Window management cannot start without it."
+            "Lets OmniSpaces inspect, focus, move, and resize windows. Window management cannot start without it."
         case .inputMonitoring:
-            "Lets OmniWM receive global keyboard, mouse, and trackpad input. Window management cannot start without it."
+            "Lets OmniSpaces receive global keyboard, mouse, and trackpad input. Window management cannot start without it."
         case .screenRecording:
-            "Enables Overview thumbnails, drag previews, and captured Hidden Bar glyphs. These visuals are unavailable without it; a restart may be required after granting access."
+            DesktopSettings.isActive
+                ? "Enables Window Switcher previews, drag previews, and captured menu bar icons. These visuals are unavailable without it; a restart may be required after granting access."
+                : "Enables Overview thumbnails, drag previews, and captured Hidden Bar glyphs. These visuals are unavailable without it; a restart may be required after granting access."
         }
     }
 

@@ -35,9 +35,9 @@ extension StatusBarController {
     static func keyboardModeToolTip(_ kind: KeyboardModeKind, name: String? = nil) -> String? {
         switch kind {
         case .normal: nil
-        case .paused: "OmniWM shortcuts are paused."
-        case .prefix: "Prefix: the next key runs an OmniWM command. Escape cancels."
-        case .window: "Window mode: keys run OmniWM commands until you press Escape."
+        case .paused: "OmniSpaces shortcuts are paused."
+        case .prefix: "Prefix: the next key runs an OmniSpaces command. Escape cancels."
+        case .window: "Window mode: keys run OmniSpaces commands until you press Escape."
         case .named: "\(name ?? "Key") mode: its keys run their commands until you press Escape."
         }
     }

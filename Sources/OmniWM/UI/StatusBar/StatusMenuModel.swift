@@ -327,7 +327,7 @@ extension StatusMenuModel {
 
         let directoryURL = linkURL.deletingLastPathComponent()
         var message =
-            "OmniWM will create a symlink at \(linkURL.path) pointing to its bundled omniwmctl binary."
+            "OmniSpaces will create a symlink at \(linkURL.path) pointing to its bundled omniwmctl binary."
         if !directoryOnPath {
             message +=
                 "\n\n\(directoryURL.path) is not currently in your PATH, so Terminal may not find `omniwmctl` until you add that directory."
@@ -355,7 +355,7 @@ extension StatusMenuModel {
         guard let cliManager else { return }
         guard confirmationAlertPresenter(
             "Remove CLI from PATH?",
-            "OmniWM will remove the symlink it created for `omniwmctl`.",
+            "OmniSpaces will remove the symlink it created for `omniwmctl`.",
             "Remove",
             "Cancel"
         ) else {
@@ -383,9 +383,9 @@ extension StatusMenuModel {
         case let .homebrewManaged(linkURL):
             return "Homebrew already manages `omniwmctl` at \(linkURL.path)."
         case let .notInstalled(linkURL):
-            return "No OmniWM-managed CLI symlink was found at \(linkURL.path)."
+            return "No OmniSpaces-managed CLI symlink was found at \(linkURL.path)."
         case let .removed(linkURL):
-            return "Removed OmniWM's CLI symlink at \(linkURL.path)."
+            return "Removed OmniSpaces' CLI symlink at \(linkURL.path)."
         }
     }
 }

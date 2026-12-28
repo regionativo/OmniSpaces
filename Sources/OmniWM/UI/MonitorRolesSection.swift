@@ -45,7 +45,9 @@ struct MonitorRolesSection: View {
                 )
             } else {
                 SettingsCaption(
-                    "Workspaces assigned to Main, Secondary, or Tertiary follow this order using only the displays that are connected. Unranked displays follow after the ranked ones, and the Quake terminal's Main Monitor option uses the same Main."
+                    DesktopSettings.isActive
+                        ? "The Quake terminal’s Main Monitor option opens on Main: the first display in this list that is connected. Scripts can also read these roles. They don’t decide which display a Desktop is on; macOS does."
+                        : "Workspaces assigned to Main, Secondary, or Tertiary follow this order using only the displays that are connected. Unranked displays follow after the ranked ones, and the Quake terminal's Main Monitor option uses the same Main."
                 )
             }
         } header: {

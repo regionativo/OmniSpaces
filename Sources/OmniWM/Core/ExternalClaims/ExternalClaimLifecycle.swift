@@ -7,7 +7,7 @@ import OmniWMExternalClaims
 @MainActor
 enum ClaimProviderIdentity {
     static let missingStatus =
-        "External Claims is off in this copy. Run OmniWM.app so tools such as Agent Screen can recognize it."
+        "External Claims is off in this copy. Run OmniSpaces.app so tools such as Agent Screen can recognize it."
     static let isCurrentProcessRecognized = isRecognized(NSRunningApplication.current.bundleIdentifier)
 
     static func isRecognized(_ bundleIdentifier: String?) -> Bool {

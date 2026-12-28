@@ -25,7 +25,7 @@ enum WorkspaceConfigurationDeletePolicy {
         workspaceManager: WorkspaceManager
     ) -> String {
         if settings.workspaces.configurations.count <= 1 {
-            return "OmniWM requires at least one configured workspace"
+            return "OmniSpaces requires at least one configured workspace"
         }
         guard let workspaceId = workspaceManager.workspaceId(named: config.name) else {
             return "Delete workspace"
@@ -83,18 +83,18 @@ struct WorkspacesSettingsTab: View {
             }
             .id("Default Layout")
 
-            Section("Workspace Switching") {
+            Section(DesktopSettings.isActive ? "Desktop Switching" : "Workspace Switching") {
                 Toggle("Wrap Around", isOn: Bindable(settings.workspaces).switchWrapAround)
                     .id("Wrap Around")
                     .settingsField(.generalWorkspaceSwitchWrapAround)
 
                 Toggle(
-                    "Go Back When Switching to the Current Workspace",
+                    DesktopSettings.goBackTitle ?? "Go Back When Switching to the Current Workspace",
                     isOn: Bindable(settings.workspaces).autoBackAndForth
                 )
                 .settingsField(.generalWorkspaceAutoBackAndForth)
                 SettingsCaption(
-                    "A workspace shortcut or command palette entry for the workspace you are on returns to the previous workspace instead. omniwmctl is not affected."
+                    DesktopSettings.goBackHelp ?? "A workspace shortcut or command palette entry for the workspace you are on returns to the previous workspace instead. omniwmctl is not affected."
                 )
                 if DesktopSettings.isActive { ReverseWheelSwitchToggle() }
             }
@@ -107,7 +107,7 @@ struct WorkspacesSettingsTab: View {
                 .id("Restore Windows of Reopened Apps")
                 .settingsField(.generalRestoreReopenedAppWindows)
                 SettingsCaption(
-                    "When an app quits and opens again within two minutes, its windows go back to their workspace and Niri column width, even when an app rule names another workspace. After OmniWM or your Mac restarts, an app’s only window also comes back when its title changed."
+                    DesktopSettings.reopenedAppsHelp ?? "When an app quits and opens again within two minutes, its windows go back to their workspace and Niri column width, even when an app rule names another workspace. After OmniSpaces or your Mac restarts, an app’s only window also comes back when its title changed."
                 )
             }
 
@@ -116,7 +116,7 @@ struct WorkspacesSettingsTab: View {
                     .id("Hide Scratchpad When I Focus Another Window")
                     .settingsField(.scratchpadsAutoHide)
                 SettingsCaption(
-                    "The revealed scratchpad is parked when a window outside it takes focus, and that window keeps focus. Moving between the scratchpad’s own windows, hovering, scrolling and switching workspaces leave it open. An app that brings its own window forward also hides it."
+                    DesktopSettings.scratchpadHelp ?? "The revealed scratchpad is parked when a window outside it takes focus, and that window keeps focus. Moving between the scratchpad’s own windows, hovering, scrolling and switching workspaces leave it open. An app that brings its own window forward also hides it."
                 )
             }
 

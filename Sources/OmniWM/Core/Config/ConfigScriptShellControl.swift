@@ -64,7 +64,7 @@ extension ConfigScriptDispatch {
         case .ignoredOverview:
             "Overview is open"
         case .ignoredDisabled:
-            "OmniWM is disabled"
+            "OmniSpaces is disabled"
         case .invalidArguments:
             "the runtime variable limit is full"
         case .notFound:

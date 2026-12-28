@@ -138,11 +138,14 @@ struct BorderSettingsTab: View {
                     }
                 }
 
-                WorkspaceBorderFadeRows(
-                    workspaces: settings.workspaces,
-                    animationsEnabled: controller.motionPolicy.animationsEnabled
-                )
-                .disabled(!settings.borders.enabled)
+                // OmniSpaces: the fade follows OmniWM's own workspace slide, which macOS's switch replaces.
+                if !DesktopSettings.isActive {
+                    WorkspaceBorderFadeRows(
+                        workspaces: settings.workspaces,
+                        animationsEnabled: controller.motionPolicy.animationsEnabled
+                    )
+                    .disabled(!settings.borders.enabled)
+                }
             }
             .id("Window Borders")
 

@@ -39,7 +39,7 @@ It is an independent fork of [OmniWM](https://github.com/OmniNull/OmniWM), which
 - **Each display has its own bar.** Choose which widgets go left, center and right on each display, in Settings → Styles or in `shell.luau`: everything on the big screen, just a battery and a clock on the small one. A side you don't set follows your other displays.
 - **Each display has its own column count, on a hotkey.** Show one column more or fewer on the display you're using, and it stays that way.
 - **Windows fit the display they land on.** One that filled a small screen doesn't fill an ultrawide when you move it there.
-- **The macOS menu bar is still within reach.** When OmniWM's bar covers it, hold Option and push the pointer to the top edge.
+- **The macOS menu bar is still within reach.** When the bar covers it, hold Option and push the pointer to the top edge.
 - **Windows on every Desktop are found at launch**, not only those on the Desktop you're looking at.
 
 [FORK.md](FORK.md) has the full list and the details.

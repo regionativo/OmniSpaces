@@ -72,7 +72,7 @@ struct AdvancedSettingsPage: View {
                 Section("Automation") {
                     Toggle("Enable IPC", isOn: $settings.ipcEnabled)
                         .settingsField(.generalIpcEnabled)
-                    SettingsCaption("Allows local commands and scripts to control OmniWM.")
+                    SettingsCaption("Allows local commands and scripts to control OmniSpaces.")
                 }
                 .id("Automation")
                 Section("Command-Line Tools") {

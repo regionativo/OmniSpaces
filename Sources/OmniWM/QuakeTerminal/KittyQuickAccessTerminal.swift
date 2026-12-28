@@ -23,15 +23,15 @@ final class KittyQuickAccessTerminal {
             case .starting:
                 "Kitty is starting. Press the Quake Terminal shortcut again in a moment."
             case .launchFailed:
-                "OmniWM could not start Kitty's quick-access terminal."
+                "OmniSpaces could not start Kitty's quick-access terminal."
             case .socketUnavailable:
-                "OmniWM could not prepare Kitty's remote control socket."
+                "OmniSpaces could not prepare Kitty's remote control socket."
             case .commandRejected:
                 "Kitty did not accept the Quake Terminal command."
             case .controlsUnavailable:
-                "OmniWM could not prepare Kitty's panel controls."
+                "OmniSpaces could not prepare Kitty's panel controls."
             case .opacityNeedsRestart:
-                "Live opacity needs a new Kitty Quake session. Close the Kitty panel when ready, then reopen it; OmniWM will not restart its shells."
+                "Live opacity needs a new Kitty Quake session. Close the Kitty panel when ready, then reopen it; OmniSpaces will not restart its shells."
             case let .instanceExited(status):
                 "Kitty's quick-access terminal exited with status \(status)."
             }

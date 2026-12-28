@@ -31,7 +31,7 @@ struct GeneralSettingsTab: View {
                     }
                     .id("Open Login Items Settings...")
                     SettingsCaption(
-                        "macOS needs your approval before OmniWM can start at login. Approve it under System Settings > General > Login Items."
+                        "macOS needs your approval before OmniSpaces can start at login. Approve it under System Settings > General > Login Items."
                     )
                 }
                 if let loginItemError = loginItems.lastErrorDescription {

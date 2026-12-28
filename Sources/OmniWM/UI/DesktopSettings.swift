@@ -15,7 +15,7 @@ enum DesktopSettings {
 
     // Anchors of single controls, by the page they are on.
     private static let hiddenAnchors: [SettingsSection: Set<String>] = [
-        .appearance: ["Slide Workspace Switches", "Slide Direction"],
+        .appearance: ["Slide Workspace Switches", "Slide Direction", "Fade In Focus Border"],
         .menuBar: ["Use Workspace Number"],
         .workspaces: ["Delete Workspace", "Cancel", "Display Name (optional)", "Layout", "Home Monitor"]
     ]
@@ -58,6 +58,29 @@ enum DesktopSettings {
 
     static var menuBarAliases: [String] {
         ["status bar", "menu bar", "icons", "status menu", "controls"] + (isActive ? [] : ["hidden bar"])
+    }
+
+    // Help texts that say "Desktop" instead of "workspace". Nil without native Spaces.
+    static var goBackTitle: String? {
+        isActive ? "Go Back When Switching to the Current Desktop" : nil
+    }
+
+    static var goBackHelp: String? {
+        isActive
+            ? "A Desktop’s shortcut or Command Palette entry, used while you are on that Desktop, returns to the previous Desktop instead. omniwmctl is not affected."
+            : nil
+    }
+
+    static var reopenedAppsHelp: String? {
+        isActive
+            ? "When an app quits and opens again within two minutes, its windows get their Niri column width back if they open on the Desktop they were on. macOS chooses the Desktop. After OmniSpaces or your Mac restarts, this also works for an app’s only window when its title changed."
+            : nil
+    }
+
+    static var scratchpadHelp: String? {
+        isActive
+            ? "The revealed scratchpad is parked when a window outside it takes focus, and that window keeps focus. Moving between the scratchpad’s own windows, hovering and scrolling leave it open. An app that brings its own window forward also hides it."
+            : nil
     }
 
     // The settings only OmniSpaces has.

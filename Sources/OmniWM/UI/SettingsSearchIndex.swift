@@ -206,7 +206,7 @@ extension SettingsSearchIndex {
         setting("Layout", section: .workspaces, anchor: "Layout"),
         setting("Home Monitor", section: .workspaces, anchor: "Home Monitor"),
         setting("macOS Arrangement", section: .monitors, anchor: "macOS Arrangement"),
-        setting("OmniWM Routing Arrangement", section: .monitors, anchor: "OmniWM Routing Arrangement"),
+        setting("OmniSpaces Routing Arrangement", section: .monitors, anchor: "OmniSpaces Routing Arrangement"),
         setting("Arrangement", section: .monitors, anchor: "Arrangement"),
         setting(
             "Reset Custom Arrangement to macOS Layout",
