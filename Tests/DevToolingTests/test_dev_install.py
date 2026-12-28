@@ -27,6 +27,16 @@ class DevInstallTests(unittest.TestCase):
         self.write_command(tools / "pgrep", "exit 1\n")
         self.write_command(tools / "sleep", "exit 0\n")
         self.write_command(tools / "open", 'touch "$OMNIWM_TEST_ROOT/opened"\n')
+        self.preferences = self.root / "preferences"
+        self.preferences.mkdir()
+        self.write_command(
+            tools / "defaults",
+            'file="$OMNIWM_TEST_ROOT/preferences/$2"\n'
+            'case "$1" in\n'
+            '  read|export) cat "$file" ;;\n'
+            '  import) cat > "$file" ;;\n'
+            'esac\n',
+        )
         self.config = self.root / "config"
         self.release_config = self.config / "omniwm"
         self.release_config.mkdir(parents=True)
@@ -115,6 +125,21 @@ class DevInstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(self.dev_app.is_dir())
         self.assertFalse(former.exists())
+
+    def test_preferences_are_copied_once_from_the_former_app_id(self):
+        former = self.preferences / "com.barut.OmniWM.dev"
+        current = self.preferences / "com.regionativo.omnispaces"
+        former.write_text("layouts")
+
+        result = self.install()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(current.read_text(), "layouts")
+        self.assertEqual(former.read_text(), "layouts")
+        current.write_text("newer")
+        result = self.install()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(current.read_text(), "newer")
 
     def test_only_old_release_settings_leaves_dev_to_use_defaults(self):
         (self.release_config / "settings.toml").write_text("[gaps]\nsize = 21\n")

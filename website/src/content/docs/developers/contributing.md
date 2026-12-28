@@ -116,7 +116,7 @@ The development commands do not install the normal release. If you need it, foll
 
 ## Separate Settings and State
 
-The installed Dev app has the fixed identity `com.barut.OmniWM.dev`, which selects its own storage directories even when launched from Finder:
+The installed Dev app has the fixed identity `com.regionativo.omnispaces`, which selects its own storage directories even when launched from Finder:
 
 | Data | Normal app | Dev app |
 | --- | --- | --- |

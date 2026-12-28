@@ -10,7 +10,7 @@ import Foundation
 // Gives every native Desktop a workspace of its own, named by the Desktop's number. macOS owns
 // Desktops, switching and hiding; OmniWM only follows.
 //
-// Prototype switch, on by default: `defaults write com.barut.OmniWM.dev OmniSpacesNativeSpaces -bool false`.
+// Prototype switch, on by default: `defaults write com.regionativo.omnispaces OmniSpacesNativeSpaces -bool false`.
 @MainActor
 enum NativeSpaceWorkspaceLink {
     static let log = LogChannel(category: "native-spaces")

@@ -12,7 +12,8 @@ final class OmniWMStoragePathsTests: XCTestCase {
             (nil, "omniwm"),
             ("com.barut.OmniWM", "omniwm"),
             ("com.example.Other.dev", "omniwm"),
-            ("com.barut.OmniWM.dev", "omniwm-dev")
+            ("com.barut.OmniWM.dev", "omniwm-dev"),
+            ("com.regionativo.omnispaces", "omniwm-dev")
         ]
 
         for (bundleIdentifier, directory) in cases {

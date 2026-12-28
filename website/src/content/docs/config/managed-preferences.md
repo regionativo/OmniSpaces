@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Organizations can manage OmniShell through forced preferences in **`com.barut.OmniWM`**. The separate Dev app reads **`com.barut.OmniWM.dev`**. Only forced values count; ordinary `defaults write` values are ignored. The policy covers the Luau HTTP API, native provider launches and the built-in Weather and Lyrics services, not update checks, style downloads, embedded terminals or browser `openURL` actions.
+Organizations can manage OmniShell through forced preferences in **`com.barut.OmniWM`**. The separate Dev app reads **`com.regionativo.omnispaces`**. Only forced values count; ordinary `defaults write` values are ignored. The policy covers the Luau HTTP API, native provider launches and the built-in Weather and Lyrics services, not update checks, style downloads, embedded terminals or browser `openURL` actions.
 
 ## Keys and invalid values
 
@@ -33,6 +33,6 @@ OmniWM reads policy at launch, on settings reload and whenever Settings opens. T
 
 [Download the example `.mobileconfig`](/examples/omnishell/managed-preferences.mobileconfig). It preapproves `api.github.com` and the Weather hosts (used by Weather if you turn on allowlist-only), blocks `blocked.example.com`, disables native providers and turns Lyrics off. Other declared widget hosts still require consent because allowlist-only is `false`.
 
-The file uses Apple’s [managed-preferences payload](https://developer.apple.com/documentation/devicemanagement/managedpreferences), placing the five keys in `PayloadContent["com.barut.OmniWM"].Forced[0].mcx_preference_settings`. Adapt the policy and the example payload identifiers/UUIDs for your organization, then deploy it with your device-management service. To target OmniWM Dev, use `com.barut.OmniWM.dev` as the preference domain instead.
+The file uses Apple’s [managed-preferences payload](https://developer.apple.com/documentation/devicemanagement/managedpreferences), placing the five keys in `PayloadContent["com.barut.OmniWM"].Forced[0].mcx_preference_settings`. Adapt the policy and the example payload identifiers/UUIDs for your organization, then deploy it with your device-management service. To target OmniSpaces, use `com.regionativo.omnispaces` as the preference domain instead.
 
 User choices remain in [settings.luau](/config/settings-reference/#shellpermissions). Organization policy is separate and takes precedence as described above.

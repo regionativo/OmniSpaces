@@ -3,7 +3,9 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEV_APP_NAME="${OMNIWM_DEV_APP_NAME:-OmniSpaces}"
-DEV_BUNDLE_ID="com.barut.OmniWM.dev"
+DEV_BUNDLE_ID="com.regionativo.omnispaces"
+# The ID this app had before it got its own.
+FORMER_DEV_BUNDLE_ID="com.barut.OmniWM.dev"
 DEV_IDENTITY="${OMNIWM_SIGNING_IDENTITY:-OmniWM Dev}"
 INSTALL_DIR="${OMNIWM_DEV_INSTALL_DIR:-$HOME/Applications}"
 # What this app was called before it was named OmniSpaces.
@@ -41,7 +43,7 @@ PYTHON
 }
 
 quit_other_copies() {
-  osascript -l JavaScript - "${1:-}" "$RELEASE_BUNDLE_ID" "$DEV_BUNDLE_ID" <<'JAVASCRIPT'
+  osascript -l JavaScript - "${1:-}" "$RELEASE_BUNDLE_ID" "$DEV_BUNDLE_ID" "$FORMER_DEV_BUNDLE_ID" <<'JAVASCRIPT'
 ObjC.import("AppKit");
 function run(args) {
     const keepPath = ObjC.unwrap($(args[0]).stringByStandardizingPath.stringByResolvingSymlinksInPath);
@@ -95,6 +97,16 @@ seed_settings() {
   fi
 }
 
+# macOS files an app's own preferences under its ID, so carry them over once.
+move_preferences() {
+  if defaults read "$DEV_BUNDLE_ID" >/dev/null 2>&1 \
+    || ! defaults read "$FORMER_DEV_BUNDLE_ID" >/dev/null 2>&1; then
+    return 0
+  fi
+  defaults export "$FORMER_DEV_BUNDLE_ID" - | defaults import "$DEV_BUNDLE_ID" -
+  echo "omniwm-dev: copied preferences from $FORMER_DEV_BUNDLE_ID to $DEV_BUNDLE_ID"
+}
+
 open_copy() {
   local command=(open) key value
   for key in XDG_CONFIG_HOME XDG_STATE_HOME OMNIWM_SOCKET; do
@@ -115,6 +127,7 @@ install_dev() {
   quit_other_copies >/dev/null
   wait_for_no_other_omniwm
   seed_settings
+  move_preferences
   mkdir -p "$INSTALL_DIR"
   rm -rf "$DEV_APP"
   mv "$ROOT_DIR/dist/$DEV_APP_NAME.app" "$DEV_APP"

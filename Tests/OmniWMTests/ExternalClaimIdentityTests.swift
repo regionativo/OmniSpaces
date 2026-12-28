@@ -9,6 +9,7 @@ final class ExternalClaimIdentityTests: XCTestCase {
     func testOnlyListedAppIdentitiesAreRecognized() {
         let agentScreenIdentifiers = ["com.barut.OmniWM", "com.barut.OmniWM.dev"]
         XCTAssertFalse(ClaimProviderIdentity.isRecognized(nil))
+        XCTAssertFalse(ClaimProviderIdentity.isRecognized("com.regionativo.omnispaces"))
         for identifier in agentScreenIdentifiers {
             XCTAssertTrue(ClaimProviderIdentity.isRecognized(identifier))
             XCTAssertFalse(ClaimProviderIdentity.isRecognized(identifier + ".helper"))
