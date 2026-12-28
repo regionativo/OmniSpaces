@@ -62,6 +62,9 @@ extension WorkspaceNavigationHandler {
         else {
             return .unchanged
         }
+        if NativeSpaceWorkspaceLink.refusesMove(from: sourceWorkspaceId, to: targetWorkspaceId, controller) {
+            return .unchanged
+        }
 
         let movedTokens = column.windowNodes.map(\.token)
         let targetWorkingFrame = controller.niriWorkingFrame(for: targetMonitor)

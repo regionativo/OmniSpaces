@@ -164,7 +164,8 @@ extension WorkspaceNavigationHandler {
     func moveWindow(
         handle: WindowHandle,
         toWorkspaceId targetWsId: WorkspaceDescriptor.ID,
-        placement: NiriColumnPlacement? = nil
+        placement: NiriColumnPlacement? = nil,
+        alreadyMovedByMacOS: Bool = false
     ) -> StructuralMutationOutcome {
         guard let controller,
               controller.workspaceManager.descriptor(for: targetWsId) != nil,
@@ -183,6 +184,9 @@ extension WorkspaceNavigationHandler {
         else {
             return .unchanged
         }
+        if !alreadyMovedByMacOS, NativeSpaceWorkspaceLink.refusesMove(
+            from: currentWorkspaceId, to: targetWsId, controller
+        ) { return .unchanged }
         let transferResult = transferWindowFromSourceEngine(
             token: token,
             from: currentWorkspaceId,

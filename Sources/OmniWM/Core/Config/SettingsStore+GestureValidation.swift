@@ -3,8 +3,8 @@
 
 extension SettingsStore {
     var effectiveTrackpadGesturesEnabled: Bool {
-        gestures.scrollEnabled || gestures.workspaceSwipeEnabled ||
-            (gestures.overviewGestureEnabled && overview.enabled) ||
+        gestures.scrollEnabled || gestures.isWorkspaceSwipeActive ||
+            (gestures.overviewGestureEnabled && overview.isActive) ||
             gestures.windowMoveEnabled || gestures.windowResizeEnabled
     }
 

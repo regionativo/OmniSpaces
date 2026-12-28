@@ -363,16 +363,23 @@ extension CommandHandler {
             .name
         guard let resolvedWorkspaceName else { return .noChange }
 
-        var configs = controller.settings.workspaces.configurations
-        guard let index = configs.firstIndex(where: { $0.name == resolvedWorkspaceName }) else { return .noChange }
+        // OmniSpaces: a layout belongs to its Desktop, not to a number in the settings.
+        if let result = NativeSpaceWorkspaceLink.setLayout(
+            newLayout, ofWorkspaceNamed: resolvedWorkspaceName, controller
+        ) {
+            guard result == .executed else { return result }
+        } else {
+            var configs = controller.settings.workspaces.configurations
+            guard let index = configs.firstIndex(where: { $0.name == resolvedWorkspaceName }) else { return .noChange }
 
-        guard configs[index].layoutType != newLayout else { return .noChange }
+            guard configs[index].layoutType != newLayout else { return .noChange }
 
-        guard controller.settings.permitsWorkspaceLayoutEdit(for: configs[index].id)
-        else { return .workspaceStateConflict }
-        configs[index] = configs[index].with(layoutType: newLayout)
-        controller.settings.workspaces.configurations = configs
-        guard controller.settings.workspaces.configurations == configs else { return .noChange }
+            guard controller.settings.permitsWorkspaceLayoutEdit(for: configs[index].id)
+            else { return .workspaceStateConflict }
+            configs[index] = configs[index].with(layoutType: newLayout)
+            controller.settings.workspaces.configurations = configs
+            guard controller.settings.workspaces.configurations == configs else { return .noChange }
+        }
         controller.refreshStatusBar()
         controller.layoutRefreshController.requestRelayout(reason: .workspaceLayoutToggled)
         if let ipcApplicationBridge = controller.ipcApplicationBridge {

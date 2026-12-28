@@ -146,6 +146,7 @@ extension NiriLayoutHandler {
         guard !transfers.isEmpty, var inverse = engine.layoutSnapshot(in: workspaceId, focused: focused) else {
             return false
         }
+        guard !NativeSpaceWorkspaceLink.refusesMoves(transfers, in: workspaceId, controller) else { return false }
         inverse.away = engine.awayParts(for: transfers.bringIn)
         let drawn = engine.drawnLayout(in: workspaceId)
         for item in transfers.bringIn {

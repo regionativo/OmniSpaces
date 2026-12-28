@@ -12,6 +12,8 @@ struct NativeDesktop: Equatable {
     let number: Int
     // Nil while OmniWM does not know the display.
     let output: OutputId?
+    // Stays the same across restarts, unlike the id.
+    var uuid: String?
 }
 
 // What the workspace manager knows about Desktops. While `desktops` is empty, workspaces come from

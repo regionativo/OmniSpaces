@@ -14,14 +14,22 @@ final class WorkspaceSettings {
 
     var configurations = WorkspaceSettings.defaults.workspaceConfigurations {
         didSet {
-            scriptFullscreenObserver?.workspaceLayoutsChanged(previous: oldValue, defaultLayout: defaultLayoutType)
+            scriptFullscreenObserver?.workspaceLayoutsChanged(
+                previous: _desktopLayouts ?? oldValue, defaultLayout: defaultLayoutType
+            )
             onChange?(Self.configuredNamesChanged(from: oldValue, to: _configurations))
         }
     }
 
+    // OmniSpaces: once Desktops are linked, their layouts, by the Desktop's number now. They take the
+    // place of the layouts in `configurations`.
+    var desktopLayouts: [WorkspaceConfiguration]?
+
     var defaultLayoutType = WorkspaceSettings.defaults.defaultLayoutType {
         didSet {
-            scriptFullscreenObserver?.workspaceLayoutsChanged(previous: configurations, defaultLayout: oldValue)
+            scriptFullscreenObserver?.workspaceLayoutsChanged(
+                previous: _desktopLayouts ?? configurations, defaultLayout: oldValue
+            )
             onChange?(false)
         }
     }
@@ -94,14 +102,18 @@ final class WorkspaceSettings {
     }
 
     func layoutType(for workspaceName: String) -> LayoutType {
-        let layout = Self.layout(for: workspaceName, in: configurations)
+        let layout = Self.layout(for: workspaceName, in: desktopLayouts ?? configurations)
         return layout == .defaultLayout ? defaultLayoutType : layout
     }
 
     @inline(__always)
     func configScriptLayout(for workspaceName: String) -> ActiveLayoutKind {
         let fallback = _defaultLayoutType
-        let layout = Self.layout(for: workspaceName, in: _configurations)
+        let layout = if let _desktopLayouts {
+            Self.layout(for: workspaceName, in: _desktopLayouts)
+        } else {
+            Self.layout(for: workspaceName, in: _configurations)
+        }
         return (layout == .defaultLayout ? fallback : layout) == .dwindle ? .dwindle : .niri
     }
 

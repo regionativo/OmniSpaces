@@ -21,10 +21,15 @@ extension NativeSpaceWorkspaceLink {
         let expires: Date
     }
 
-    // Tests replace these three: no real keys, settings or panels.
+    // Tests replace these: no real keys, settings, panels or pointer.
     static var press: @MainActor (KeyPress) -> Bool = postKeyPress
     static var desktopShortcut: @MainActor (Int) -> KeyPress? = systemDesktopShortcut
     static var showNotice: @MainActor (String, WMController) -> Void = DesktopSwitchNotice.show
+
+    // The display macOS's ctrl-arrows act on: the one with the pointer.
+    static var spaceKeyMonitor: @MainActor (WorkspaceManager) -> Monitor? = {
+        NSEvent.mouseLocation.monitorApproximation(in: $0.monitors)
+    }
 
     private static var pendingFocus: PendingFocus?
 
@@ -35,6 +40,69 @@ extension NativeSpaceWorkspaceLink {
         guard press(KeyPress(key: next ? 124 : 123, flags: flags)) else { return false }
         log.notice("sent ctrl-\(next ? "right" : "left")")
         return true
+    }
+
+    // Next, previous and back, all through macOS. Nil with native Spaces off. `monitorId` is set when
+    // the action came from one display's bar, whichever display the pointer is on.
+    static func switchRelative(
+        _ action: WorkspaceAction, on monitorId: Monitor.ID?, _ controller: WMController
+    ) -> ExternalCommandResult? {
+        guard isEnabled else { return nil }
+        let wrapsAround = controller.settings.workspaces.switchWrapAroundUntracked
+        switch action {
+        case .next,
+             .previous:
+            return switchToNeighbor(next: action == .next, wrapsAround: wrapsAround, on: monitorId, controller)
+        case .backAndForth:
+            return goBack(on: monitorId, controller)
+        default:
+            return nil
+        }
+    }
+
+    static func switchToNeighbor(
+        next: Bool, wrapsAround: Bool, on monitorId: Monitor.ID?, _ controller: WMController
+    ) -> ExternalCommandResult {
+        if let monitorId {
+            let manager = controller.workspaceManager
+            guard let current = manager.activeWorkspaceOrFirst(on: monitorId),
+                  let target = manager.adjacentWorkspaceInOrder(
+                      on: monitorId, from: current.id, offset: next ? 1 : -1, wrapAround: wrapsAround, skipEmpty: false
+                  )
+            else { return .noChange }
+            return switchToDesktop(of: target.id, controller) ? .executed : .noChange
+        }
+        if wrapsAround, let target = wrapTarget(next: next, controller) {
+            return switchToDesktop(of: target, controller) ? .executed : .noChange
+        }
+        return sendSpaceKey(next: next) ? .executed : .noChange
+    }
+
+    // Ctrl-arrows stop at a display's first and last Space. There, the Desktop at the other end.
+    private static func wrapTarget(next: Bool, _ controller: WMController) -> WorkspaceDescriptor.ID? {
+        guard let monitor = spaceKeyMonitor(controller.workspaceManager) else { return nil }
+        let displays = managedSpaces()
+        let desktops = linkedDesktops(controller).bySpace
+        guard let display = displays.first(where: { display in
+            display.spaceIds.contains { desktops[$0]?.monitorId == monitor.id }
+        }) else { return nil }
+        guard display.currentSpaceId == (next ? display.spaceIds.last : display.spaceIds.first) else { return nil }
+        let ordered = next ? display.spaceIds : display.spaceIds.reversed()
+        guard let other = ordered.first(where: { desktops[$0] != nil }), other != display.currentSpaceId
+        else { return nil }
+        return desktops[other]?.workspaceId
+    }
+
+    // The Desktop last shown on the display; `followActiveSpaces` records it on every switch.
+    @discardableResult
+    static func goBack(on monitorId: Monitor.ID?, _ controller: WMController) -> ExternalCommandResult {
+        let manager = controller.workspaceManager
+        guard let monitorId = monitorId
+            ?? controller.workspaceNavigationHandler.interactionMonitorId(for: controller),
+            let previous = manager.previousWorkspace(on: monitorId),
+            handlesSwitch(to: previous.id, controller)
+        else { return .noChange }
+        return switchToDesktop(of: previous.id, controller) ? .executed : .noChange
     }
 
     // Whether macOS should handle a switch to this workspace: it is linked to a Desktop that is not

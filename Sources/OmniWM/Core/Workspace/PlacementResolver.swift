@@ -60,7 +60,13 @@ final class PlacementResolver {
             if !shouldApplyWorkspaceRule(pid: window.pid, rules: rules, context: context.reevaluation) {
                 ruleSkipReason = .appAlreadyHasEntries
             } else if let workspaceId = workspaceManager.workspaceId(for: workspaceName, createIfMissing: false) {
-                return WorkspacePlacementResolution(workspaceId: workspaceId, rung: .workspaceRule)
+                // OmniSpaces: a window is on the Desktop where it opened; a rule can't send it to a hidden one.
+                if NativeSpaceWorkspaceLink.allowsRule(
+                    to: workspaceId, from: existingEntry?.workspaceId, workspaceManager
+                ) {
+                    return WorkspacePlacementResolution(workspaceId: workspaceId, rung: .workspaceRule)
+                }
+                ruleSkipReason = .desktopNotShowing
             } else {
                 ruleSkipReason = .workspaceNotMaterialized
             }

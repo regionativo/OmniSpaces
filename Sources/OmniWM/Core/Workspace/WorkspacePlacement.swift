@@ -29,6 +29,7 @@ enum WorkspacePlacementOrigin: Equatable, Sendable {
 
 enum WorkspaceRuleSkipReason: String, Sendable {
     case workspaceNotMaterialized = "workspace_not_materialized"
+    case desktopNotShowing = "desktop_not_showing"
     case appAlreadyHasEntries = "app_already_has_entries"
 }
 

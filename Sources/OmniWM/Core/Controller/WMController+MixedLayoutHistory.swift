@@ -33,7 +33,9 @@ extension WMController {
         preparedMoves: [LayoutHistoryWindowMove]? = nil,
         keepingFocus: Bool = false
     ) -> MixedLayoutHistoryResult? {
-        guard let moves = preparedMoves ?? niriMixedHistoryMoves(direction, in: workspaceId) else { return nil }
+        guard let moves = preparedMoves ?? niriMixedHistoryMoves(direction, in: workspaceId),
+              !NativeSpaceWorkspaceLink.refusesMoves(moves, self)
+        else { return nil }
         var niriIds: [WorkspaceDescriptor.ID] = []
         if workspaceManager.activeLayoutKind(for: workspaceId) == .niri { niriIds.append(workspaceId) }
         for move in moves {

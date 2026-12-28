@@ -70,7 +70,12 @@ enum NativeSpaceWorkspaceLink {
         guard isEnabled else { return false }
         let manager = controller.workspaceManager
         let desktops = nativeDesktops(displays ?? managedSpaces(), monitors: manager.monitors)
+        let layouts = manager.workspaces.map { ($0.id, manager.activeLayoutKind(for: $0.id)) }
         guard manager.linkDesktops(desktops) else { return false }
+        applyDesktopLayouts(controller)
+        if layouts.contains(where: { manager.descriptor(for: $0) != nil && manager.activeLayoutKind(for: $0) != $1 }) {
+            controller.layoutRefreshController.requestRelayout(reason: .workspaceLayoutToggled)
+        }
         controller.syncMonitorsToNiriEngine()
         // Whoever noticed first, look at every window and at the shown Desktops again.
         needsFullCheck = true
@@ -97,7 +102,9 @@ enum NativeSpaceWorkspaceLink {
             }
             for spaceId in display.spaceIds where !display.fullscreenSpaceIds.contains(spaceId) {
                 result.append(NativeDesktop(
-                    spaceId: spaceId, number: result.count + 1, output: monitor.map(OutputId.init(from:))
+                    spaceId: spaceId, number: result.count + 1, output: monitor.map(OutputId.init(from:)),
+                    // macOS leaves it empty on a display's first Desktop.
+                    uuid: display.spaceUUIDs[spaceId].map { $0.isEmpty ? "first-\(identifier)" : $0 }
                 ))
             }
         }

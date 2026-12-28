@@ -27,7 +27,7 @@ extension WorkspaceSwipePresentation {
 
     func syncAvailability() {
         guard let controller else { return }
-        let swipes = controller.settings.gestures.workspaceSwipeEnabled
+        let swipes = controller.settings.gestures.isWorkspaceSwipeActive
         if !swipes { pendingFlight = nil }
         let slides = controller.settings.slideWorkspaceSwitchesUntracked
         for flight in Array(flights.values) where !(flight.isKeyboard ? slides : swipes) {

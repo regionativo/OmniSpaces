@@ -9,7 +9,9 @@ extension WorkspaceNavigationHandler {
         _ tokens: [WindowToken],
         toWorkspaceId targetWorkspaceId: WorkspaceDescriptor.ID
     ) -> Bool {
-        guard let controller else { return false }
+        guard let controller,
+              !NativeSpaceWorkspaceLink.refusesMove(of: tokens, to: targetWorkspaceId, controller)
+        else { return false }
         if let moved = moveDwindleWindowsFromBar(tokens, to: targetWorkspaceId, controller: controller) { return moved }
         if let moved = moveMixedWindowsFromBar(tokens, to: targetWorkspaceId, controller: controller) { return moved }
         let selectedToken = controller.workspaceManager.selectedManagedToken

@@ -85,6 +85,11 @@ final class GestureSettings {
         didSet { notifyChange() }
     }
 
+    // OmniSpaces: macOS's own swipe switches Desktops.
+    var isWorkspaceSwipeActive: Bool {
+        workspaceSwipeEnabled && !NativeSpaceWorkspaceLink.isEnabled
+    }
+
     var workspaceSwipeEnabled = GestureSettings.defaults.workspaceSwipeEnabled {
         didSet {
             guard oldValue != workspaceSwipeEnabled else { return }

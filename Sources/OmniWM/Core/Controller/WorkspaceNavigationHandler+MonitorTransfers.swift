@@ -102,6 +102,13 @@ extension WorkspaceNavigationHandler {
         direction: Direction, on originatingMonitor: Monitor.ID? = nil
     ) -> ExternalCommandResult {
         guard let controller else { return .notFound }
+        // OmniSpaces: a Desktop changes display only in Mission Control.
+        guard !NativeSpaceWorkspaceLink.isEnabled else {
+            NativeSpaceWorkspaceLink.showNotice(
+                "Desktops can’t be swapped between displays. Drag them in Mission Control.", controller
+            )
+            return .workspaceStateConflict
+        }
         guard let currentMonitorId = originatingMonitor ?? interactionMonitorId(for: controller)
         else { return .notFound }
 

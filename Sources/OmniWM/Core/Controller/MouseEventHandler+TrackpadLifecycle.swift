@@ -17,7 +17,7 @@ extension MouseEventHandler {
         if let axis = lockedContext.workspaceAxis {
             config.workspaceSwipeAxis = axis
         }
-        config.overviewAction = controller.settings.overview.enabled ? lockedContext.overviewAction : nil
+        config.overviewAction = controller.settings.overview.isActive ? lockedContext.overviewAction : nil
         let translation = metrics.translation(surfaceAspectRatio: state.gestureSurfaceAspectRatio)
         guard let mode = TrackpadGestureIntent.resolveMode(
             config,
@@ -183,7 +183,7 @@ extension MouseEventHandler {
         metrics: GestureFrameMetrics,
         timestamp: TimeInterval
     ) {
-        guard let controller, controller.settings.overview.enabled,
+        guard let controller, controller.settings.overview.isActive,
               controller.settings.gestures.overviewGestureEnabled
         else {
             abortActiveGestureIfNeeded()

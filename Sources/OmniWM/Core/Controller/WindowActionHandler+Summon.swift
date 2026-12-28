@@ -45,6 +45,9 @@ extension WindowActionHandler {
         guard token != anchorToken else { return false }
 
         let targetWorkspaceId = anchorWorkspaceId
+        if NativeSpaceWorkspaceLink.refusesMove(from: targetEntry.workspaceId, to: targetWorkspaceId, controller) {
+            return false
+        }
         switch layoutType(for: targetWorkspaceId) {
         case .dwindle:
             return summonWindowRightInDwindle(

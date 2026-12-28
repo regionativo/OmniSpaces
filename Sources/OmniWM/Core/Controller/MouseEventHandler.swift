@@ -330,7 +330,7 @@ extension MouseEventHandler {
     private func claimedOtherMouseButtonMask() -> UInt32 {
         guard let controller else { return 0 }
         var buttonMask: UInt32 = 0
-        if controller.settings.overview.enabled,
+        if controller.settings.overview.isActive,
            let overviewButton = controller.settings.overview.mouseButton,
            controller.settings.systemHyperTrigger.mouseButtonNumber != overviewButton,
            MouseButtonBinding.supportedButtons.contains(overviewButton)

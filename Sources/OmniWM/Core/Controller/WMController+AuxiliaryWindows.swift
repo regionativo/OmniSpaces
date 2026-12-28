@@ -333,7 +333,7 @@ extension WMController {
             settings.overview.enabled = enabled
             guard settings.overview.enabled == enabled else { return }
         }
-        if !enabled {
+        if !settings.overview.isActive {
             windowActionHandlerStorage?.releaseOverviewController()
         }
         updateHotkeyBindings(settings.hotkeyBindings)

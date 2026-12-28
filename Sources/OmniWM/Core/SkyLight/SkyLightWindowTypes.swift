@@ -102,6 +102,7 @@ struct ManagedDisplaySpaces: Sendable {
     let spaceIds: [UInt64]
     let currentSpaceId: UInt64
     let fullscreenSpaceIds: Set<UInt64>
+    var spaceUUIDs: [UInt64: String] = [:]
 }
 
 enum NativeSpaceWindowInventoryResult: Equatable, Sendable {

@@ -50,7 +50,8 @@ extension WMController {
             guard let destination = manager.workspaceId(named: name)
                 ?? settings.workspaces.rawName(matchingPlacementDisplayName: name).flatMap(manager.workspaceId(named:)),
                 let monitor = manager.monitor(for: destination),
-                topology.isDisplayShowingFullscreenSpace(on: monitor) != true
+                topology.isDisplayShowingFullscreenSpace(on: monitor) != true,
+                NativeSpaceWorkspaceLink.allowsRule(to: destination, from: nil, manager)
             else { return nil }
             workspaceId = destination
             redirectedMonitorId = monitor.id

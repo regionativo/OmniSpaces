@@ -95,13 +95,13 @@ final class WindowActionHandler {
     }
 
     func toggleOverview() {
-        guard controller?.settings.overview.enabled == true else { return }
+        guard controller?.settings.overview.isActive == true else { return }
         controller?.layoutRefreshController.workspaceSwipe.cancelAll(reason: "overview")
         overviewController.toggle()
     }
 
     func openOverview() {
-        guard controller?.settings.overview.enabled == true else { return }
+        guard controller?.settings.overview.isActive == true else { return }
         controller?.layoutRefreshController.workspaceSwipe.cancelAll(reason: "overview")
         overviewController.input.beginGestureScrollSuppression()
         overviewController.open()
@@ -124,7 +124,7 @@ final class WindowActionHandler {
     }
 
     func beginOverviewGesture() -> Bool {
-        guard controller?.settings.overview.enabled == true else { return false }
+        guard controller?.settings.overview.isActive == true else { return false }
         controller?.layoutRefreshController.workspaceSwipe.cancelAll(reason: "overview")
         return overviewController.beginInteractiveTransition()
     }

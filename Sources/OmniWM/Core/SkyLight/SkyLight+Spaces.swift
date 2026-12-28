@@ -198,10 +198,12 @@ extension SkyLight {
             guard let identifier = display["Display Identifier"] as? String else { return nil }
             var spaceIds: [UInt64] = []
             var fullscreenSpaceIds: Set<UInt64> = []
+            var spaceUUIDs: [UInt64: String] = [:]
             if let spaces = display["Spaces"] as? [[String: Any]] {
                 for space in spaces {
                     guard let spaceId = Self.spaceId(space) else { continue }
                     spaceIds.append(spaceId)
+                    spaceUUIDs[spaceId] = space["uuid"] as? String
                     if Self.spaceType(space) == Self.fullscreenSpaceType {
                         fullscreenSpaceIds.insert(spaceId)
                     }
@@ -212,7 +214,8 @@ extension SkyLight {
                 displayIdentifier: identifier,
                 spaceIds: spaceIds,
                 currentSpaceId: currentSpaceId,
-                fullscreenSpaceIds: fullscreenSpaceIds
+                fullscreenSpaceIds: fullscreenSpaceIds,
+                spaceUUIDs: spaceUUIDs
             )
         }
     }

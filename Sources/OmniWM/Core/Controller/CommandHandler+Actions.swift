@@ -101,10 +101,8 @@ extension CommandHandler {
         navigation: WorkspaceNavigationHandler,
         controller: WMController
     ) -> ExternalCommandResult {
-        // OmniSpaces: let macOS change Space, as ctrl-arrow does; OmniWM follows the Space.
-        if action != .backAndForth, NativeSpaceWorkspaceLink.isEnabled {
-            return NativeSpaceWorkspaceLink.sendSpaceKey(next: action == .next) ? .executed : .noChange
-        }
+        // OmniSpaces: let macOS change Space; OmniWM follows the Space.
+        if let result = NativeSpaceWorkspaceLink.switchRelative(action, on: nil, controller) { return result }
         let origin = if action == .backAndForth {
             navigation.workspaceBackAndForth()
         } else {
@@ -122,6 +120,7 @@ extension CommandHandler {
         _ action: WorkspaceAction, on monitorId: Monitor.ID,
         navigation: WorkspaceNavigationHandler, controller: WMController
     ) -> ExternalCommandResult {
+        if let result = NativeSpaceWorkspaceLink.switchRelative(action, on: monitorId, controller) { return result }
         let workspaceManager = controller.workspaceManager
         let origin = if action == .backAndForth {
             navigation.workspaceBackAndForth(on: monitorId)
@@ -366,7 +365,7 @@ extension CommandHandler {
             guard controller.settings.quakeTerminal.enabled else { return .ignoredDisabled }
             controller.toggleQuakeTerminal()
         case .overview:
-            guard controller.settings.overview.enabled else { return .ignoredDisabled }
+            guard controller.settings.overview.isActive else { return .ignoredDisabled }
             controller.toggleOverview()
         case .systemStats:
             controller.toggleSystemStats()

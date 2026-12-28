@@ -22,10 +22,10 @@ extension MouseEventHandler {
         return TrackpadGestureIntent.Config(
             columnScrollEnabled: settings.gestures.scrollEnabled && !isOverviewOpen,
             columnScrollFingerCount: settings.gestures.fingerCount.rawValue,
-            workspaceSwipeEnabled: settings.gestures.workspaceSwipeEnabled && !isOverviewOpen,
+            workspaceSwipeEnabled: settings.gestures.isWorkspaceSwipeActive && !isOverviewOpen,
             workspaceSwipeFingerCount: settings.gestures.workspaceSwipeFingerCount.rawValue,
             workspaceSwipeAxis: settings.gestures.workspaceSwipeAxis,
-            overviewAction: settings.overview.enabled && settings.gestures.overviewGestureEnabled
+            overviewAction: settings.overview.isActive && settings.gestures.overviewGestureEnabled
                 ? overviewState.gestureAction : nil,
             overviewFingerCount: settings.gestures.overviewGestureFingerCount.rawValue,
             windowMoveEnabled: settings.gestures.windowMoveEnabled && !isOverviewOpen,
@@ -214,7 +214,7 @@ extension MouseEventHandler {
 
     private func isOverviewMouseButton(_ button: Int64, controller: WMController) -> Bool {
         OverviewInputSettingsValidation.mouseButtons.contains(button)
-            && controller.settings.overview.enabled
+            && controller.settings.overview.isActive
             && controller.settings.overview.mouseButton == button
             && controller.settings.systemHyperTrigger.mouseButtonNumber != button
     }

@@ -71,7 +71,8 @@ extension NativeSpaceWorkspaceLink {
             }
             guard case let .changed(mutation) = navigation.moveWindow(
                 handle: WindowHandle(id: entry.token),
-                toWorkspaceId: target.workspaceId
+                toWorkspaceId: target.workspaceId,
+                alreadyMovedByMacOS: true
             ) else {
                 log.notice("window \(windowId) on Desktop \(target.desktopNumber): could not adopt it")
                 continue

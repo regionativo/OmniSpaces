@@ -20,7 +20,7 @@ extension DwindleLayoutHandler {
             while engine.hasLayoutTransferHistory(direction, in: workspaceId) {
                 guard let prepared = engine.withLayoutTransferHistory(direction, in: workspaceId, { entry in
                     historyWindowMoves(entry.transfer!, in: workspaceId, engine: engine, controller: controller)
-                }) ?? nil
+                }) ?? nil, !NativeSpaceWorkspaceLink.refusesMoves(prepared.moves, controller)
                 else { return nil }
                 if prepared.mixed {
                     guard let result = controller.stepMixedLayoutHistory(

@@ -12,6 +12,11 @@ final class OverviewSettings {
         didSet { onChange?() }
     }
 
+    // OmniSpaces: Mission Control takes Overview's place. The saved setting is left as it is.
+    var isActive: Bool {
+        enabled && !NativeSpaceWorkspaceLink.isEnabled
+    }
+
     var zoom = OverviewSettings.defaults.zoom {
         didSet { onChange?() }
     }

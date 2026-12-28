@@ -44,7 +44,7 @@ extension WorkspaceNavigationHandler {
         }
         guard let targetMonitor = controller.workspaceManager.monitorForWorkspace(targetId) else { return .notFound }
         // OmniSpaces: macOS changes Space; OmniWM follows it.
-        if !anywhere, affectedWorkspaces.isEmpty, NativeSpaceWorkspaceLink.handlesSwitch(to: targetId, controller) {
+        if NativeSpaceWorkspaceLink.handlesSwitch(to: targetId, controller) {
             return NativeSpaceWorkspaceLink.switchToDesktop(of: targetId, controller) ? .executed : .noChange
         }
         if anywhere {
@@ -93,6 +93,12 @@ extension WorkspaceNavigationHandler {
         interactionOrigin: @autoclosure () -> SwitchOrigin? = nil
     ) -> SwitchOrigin? {
         guard let controller else { return nil }
+        if NativeSpaceWorkspaceLink.isEnabled {
+            _ = NativeSpaceWorkspaceLink.switchToNeighbor(
+                next: isNext, wrapsAround: wrapAround, on: explicitMonitorId, controller
+            )
+            return nil
+        }
         guard let currentMonitorId = explicitMonitorId ?? interactionMonitorId(for: controller)
         else { return nil }
         let slides = controller.settings.slideWorkspaceSwitchesUntracked
@@ -228,6 +234,9 @@ extension WorkspaceNavigationHandler {
             workspaceBackAndForth(on: originatingMonitor)
             return .executed
         }
+        if NativeSpaceWorkspaceLink.handlesSwitch(to: targetWorkspace.id, controller) {
+            return NativeSpaceWorkspaceLink.switchToDesktop(of: targetWorkspace.id, controller) ? .executed : .noChange
+        }
         return activateWorkspaceInOrder(
             targetWorkspace, from: currentWorkspace.id, on: monitorId,
             animated: controller.settings.slideWorkspaceSwitchesUntracked
@@ -309,6 +318,10 @@ extension WorkspaceNavigationHandler {
     @discardableResult
     func workspaceBackAndForth(on originatingMonitor: Monitor.ID? = nil) -> SwitchOrigin? {
         guard let controller else { return nil }
+        if NativeSpaceWorkspaceLink.isEnabled {
+            NativeSpaceWorkspaceLink.goBack(on: originatingMonitor, controller)
+            return nil
+        }
         guard let currentMonitorId = originatingMonitor ?? interactionMonitorId(for: controller)
         else { return nil }
 
@@ -357,7 +370,8 @@ extension WorkspaceNavigationHandler {
         } else {
             wm.previousWorkspaceInOrder(on: monitorId, from: workspaceId, wrapAround: false)
         }
-        if let existing { return existing }
+        // OmniSpaces: only macOS can add a Desktop.
+        if existing != nil || NativeSpaceWorkspaceLink.isEnabled { return existing }
 
         guard let currentName = wm.descriptor(for: workspaceId)?.name,
               let currentNumber = Int(currentName)
