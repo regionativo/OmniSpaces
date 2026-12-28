@@ -40,7 +40,8 @@ class DevInstallTests(unittest.TestCase):
         self.config = self.root / "config"
         self.release_config = self.config / "omniwm"
         self.release_config.mkdir(parents=True)
-        self.dev_config = self.config / "omniwm-dev"
+        self.dev_config = self.config / "omnispaces"
+        self.state = self.root / "state"
         self.dev_app = self.root / "Applications" / "OmniSpaces.app"
         self.environment = {
             **os.environ,
@@ -49,6 +50,7 @@ class DevInstallTests(unittest.TestCase):
             "OMNIWM_DEV_INSTALL_DIR": str(self.dev_app.parent),
             "OMNIWM_RELEASE_APP": str(self.root / "Release.app"),
             "XDG_CONFIG_HOME": str(self.config),
+            "XDG_STATE_HOME": str(self.state),
         }
         self.environment.pop("OMNIWM_DEV_APP_NAME", None)
 
@@ -125,6 +127,42 @@ class DevInstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(self.dev_app.is_dir())
         self.assertFalse(former.exists())
+
+    def test_former_folders_move_once_and_links_stay_links(self):
+        dotfiles = self.root / "dotfiles"
+        dotfiles.mkdir()
+        (dotfiles / "settings.luau").write_text("mine")
+        former_config = self.config / "omniwm-dev"
+        former_config.symlink_to(dotfiles)
+        former_state = self.state / "omniwm-dev"
+        former_state.mkdir(parents=True)
+        (former_state / "runtime-state.json").write_text("{}")
+
+        result = self.install()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.dev_config.readlink(), dotfiles)
+        self.assertEqual((self.dev_config / "settings.luau").read_text(), "mine")
+        self.assertEqual((self.state / "omnispaces" / "runtime-state.json").read_text(), "{}")
+        self.assertFalse(former_config.is_symlink())
+        self.assertFalse(former_state.exists())
+
+        former_state.mkdir()
+        (former_state / "runtime-state.json").write_text("older")
+        result = self.install()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("left", result.stdout)
+        self.assertEqual((former_state / "runtime-state.json").read_text(), "older")
+        self.assertEqual((self.state / "omnispaces" / "runtime-state.json").read_text(), "{}")
+
+    def test_running_app_keeps_the_former_folders(self):
+        former = self.config / "omniwm-dev"
+        former.mkdir()
+        self.write_command(self.root / "tools" / "pgrep", "printf '123\\n'\n")
+
+        self.assertNotEqual(self.install().returncode, 0)
+        self.assertTrue(former.is_dir())
+        self.assertFalse(self.dev_config.exists())
 
     def test_preferences_are_copied_once_from_the_former_app_id(self):
         former = self.preferences / "com.barut.OmniWM.dev"

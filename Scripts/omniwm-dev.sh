@@ -80,14 +80,37 @@ wait_for_no_other_omniwm() {
   fail "an OmniWM process is still running; quit it manually and try again"
 }
 
-seed_settings() {
-  local config_base="${XDG_CONFIG_HOME:-$HOME/.config}"
-  case "$config_base" in
-    /*) ;;
-    *) config_base="$HOME/.config" ;;
+# $1 if it is an absolute path, else $2: the rule the app uses for the XDG folders.
+base_folder() {
+  case "$1" in
+    /*) printf '%s\n' "$1" ;;
+    *) printf '%s\n' "$2" ;;
   esac
+}
+
+# The settings and saved state were in folders named omniwm-dev. Moves them, or the links standing
+# in for them, unless the new ones are there already.
+move_folders() {
+  local base former current
+  for base in "$(base_folder "${XDG_CONFIG_HOME:-}" "$HOME/.config")" \
+    "$(base_folder "${XDG_STATE_HOME:-}" "$HOME/.local/state")"; do
+    former="$base/omniwm-dev"
+    current="$base/omnispaces"
+    [ -e "$former" ] || continue
+    if [ -e "$current" ] || [ -L "$current" ]; then
+      echo "omniwm-dev: left $former alone, because $current exists"
+      continue
+    fi
+    mv "$former" "$current"
+    echo "omniwm-dev: moved $former to $current"
+  done
+}
+
+seed_settings() {
+  local config_base
+  config_base="$(base_folder "${XDG_CONFIG_HOME:-}" "$HOME/.config")"
   local source="$config_base/omniwm/settings.luau"
-  local destination="$config_base/omniwm-dev"
+  local destination="$config_base/omnispaces"
   if [ ! -e "$destination" ]; then
     mkdir -p "$destination"
     if [ -f "$source" ]; then
@@ -126,6 +149,7 @@ install_dev() {
 
   quit_other_copies >/dev/null
   wait_for_no_other_omniwm
+  move_folders
   seed_settings
   move_preferences
   mkdir -p "$INSTALL_DIR"

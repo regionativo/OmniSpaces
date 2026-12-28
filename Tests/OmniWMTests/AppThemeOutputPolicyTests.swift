@@ -66,6 +66,7 @@ final class AppThemeOutputPolicyTests: XCTestCase {
     func testRefusesOmniWMsOwnFoldersAndSensitiveFolders() {
         for path in [
             "~/.config/omniwm/settings.luau", "~/.config/omniwm-dev/settings.luau",
+            "~/.config/omnispaces/settings.luau", "~/.local/state/omnispaces/app-theming/state.json",
             "~/.local/state/omniwm/app-theming/state.json"
         ] {
             XCTAssertThrowsError(try sandbox.policy.destination(for: path), path)

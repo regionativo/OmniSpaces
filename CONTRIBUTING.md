@@ -115,13 +115,13 @@ The installed Dev app has the fixed identity `com.regionativo.omnispaces`, which
 
 | Data | Normal app | Dev app |
 | --- | --- | --- |
-| Settings | `~/.config/omniwm/settings.luau` | `~/.config/omniwm-dev/settings.luau` |
-| Saved state | `~/.local/state/omniwm/` | `~/.local/state/omniwm-dev/` |
-| OmniWM diagnostics | `~/.local/state/omniwm/diagnostics/` | `~/.local/state/omniwm-dev/diagnostics/` |
+| Settings | `~/.config/omniwm/settings.luau` | `~/.config/omnispaces/settings.luau` |
+| Saved state | `~/.local/state/omniwm/` | `~/.local/state/omnispaces/` |
+| OmniWM diagnostics | `~/.local/state/omniwm/diagnostics/` | `~/.local/state/omnispaces/diagnostics/` |
 
 On first installation, the helper copies your normal `settings.luau` into an independent Dev file. If it uses local helpers, copy those files into the matching locations in the Dev config yourself. Existing Dev settings are preserved, and later edits are never synchronized. If no normal settings file exists, Dev uses its defaults. Saved state and clipboard history start fresh; they are not copied.
 
-Absolute `XDG_CONFIG_HOME` and `XDG_STATE_HOME` values replace the corresponding base directories, with `omniwm` or `omniwm-dev` appended. Relative values are ignored. These variables must be available to the app process: a variable set only in a Terminal session is not automatically available to a Finder launch.
+Absolute `XDG_CONFIG_HOME` and `XDG_STATE_HOME` values replace the corresponding base directories, with `omniwm` or `omnispaces` appended. Relative values are ignored. These variables must be available to the app process: a variable set only in a Terminal session is not automatically available to a Finder launch.
 
 Keep **Start at Login** disabled in Dev. The helper does not change login registration. Dev can still display normal release-update notifications; installing a stable update does not rebuild your development code. Use `make run` to rebuild Dev.
 

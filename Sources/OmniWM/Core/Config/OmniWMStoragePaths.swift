@@ -4,9 +4,6 @@
 import Foundation
 
 struct OmniWMStoragePaths: Equatable {
-    // OmniSpaces keeps the folders it used while it still had OmniWM's Dev ID.
-    private static let devBundleIdentifiers = ["com.barut.OmniWM.dev", "com.regionativo.omnispaces"]
-
     let configDirectory: URL
     let stateDirectory: URL
 
@@ -24,7 +21,11 @@ struct OmniWMStoragePaths: Equatable {
         bundleIdentifier: String? = nil
     ) -> OmniWMStoragePaths {
         let homeDirectory = homeDirectory.standardizedFileURL
-        let directoryName = bundleIdentifier.map(devBundleIdentifiers.contains) == true ? "omniwm-dev" : "omniwm"
+        let directoryName = switch bundleIdentifier {
+        case "com.regionativo.omnispaces": "omnispaces"
+        case "com.barut.OmniWM.dev": "omniwm-dev"
+        default: "omniwm"
+        }
         return OmniWMStoragePaths(
             configDirectory: directory(
                 environmentKey: "XDG_CONFIG_HOME",

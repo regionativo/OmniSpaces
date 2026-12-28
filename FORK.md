@@ -85,13 +85,14 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   `0.9.7-spaces.1`, or `0.9.7-spaces.1+4` four commits later. Help texts and messages say OmniSpaces
   too, and say Desktop instead of "workspace", so the Workspace Bar is the Desktop Bar. Searching
   for the old names still works. `omniwmctl`, script errors, settings keys and the texts of hidden
-  features still say workspace. Settings folders, `omniwmctl`, diagnostics reports,
+  features still say workspace. `omniwmctl`, diagnostics reports,
   the hidden updater's texts, and version requirements of styles and packages keep OmniWM's name.
   Styles and scripts still see OmniWM's version number.
-- **The app ID.** `make dev-install` gives the app the ID `com.regionativo.omnispaces`. It keeps the
-  settings and state folders named `omniwm-dev`, and the installer copies the preferences saved
-  under the former ID, `com.barut.OmniWM.dev`, once. External Claims stays off, because tools such
-  as Agent Screen recognize only OmniWM's IDs.
+- **The app ID.** `make dev-install` gives the app the ID `com.regionativo.omnispaces`. Its
+  settings are in `~/.config/omnispaces` and its saved state in `~/.local/state/omnispaces`, apart
+  from OmniWM's. The installer moves both once from their former name, `omniwm-dev`, and copies the
+  preferences saved under the former ID, `com.barut.OmniWM.dev`, once. External Claims stays off,
+  because tools such as Agent Screen recognize only OmniWM's IDs.
 
 ## Taking a new OmniWM release
 

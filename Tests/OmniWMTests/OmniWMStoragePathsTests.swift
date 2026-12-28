@@ -13,7 +13,7 @@ final class OmniWMStoragePathsTests: XCTestCase {
             ("com.barut.OmniWM", "omniwm"),
             ("com.example.Other.dev", "omniwm"),
             ("com.barut.OmniWM.dev", "omniwm-dev"),
-            ("com.regionativo.omnispaces", "omniwm-dev")
+            ("com.regionativo.omnispaces", "omnispaces")
         ]
 
         for (bundleIdentifier, directory) in cases {
@@ -29,7 +29,9 @@ final class OmniWMStoragePathsTests: XCTestCase {
     }
 
     func testAbsoluteXDGOverridesKeepReleaseAndDevSeparate() {
-        for (bundleIdentifier, directory) in [("com.barut.OmniWM", "omniwm"), ("com.barut.OmniWM.dev", "omniwm-dev")] {
+        for (bundleIdentifier, directory) in [
+            ("com.barut.OmniWM", "omniwm"), ("com.regionativo.omnispaces", "omnispaces")
+        ] {
             let paths = OmniWMStoragePaths.resolve(
                 environment: ["XDG_CONFIG_HOME": "/custom/config/", "XDG_STATE_HOME": "/custom/state/"],
                 homeDirectory: URL(fileURLWithPath: "/Users/contributor", isDirectory: true),
@@ -42,7 +44,7 @@ final class OmniWMStoragePathsTests: XCTestCase {
     }
 
     func testInvalidXDGOverridesUseDefaultBaseDirectories() {
-        for bundleIdentifier in ["com.barut.OmniWM", "com.barut.OmniWM.dev"] {
+        for bundleIdentifier in ["com.barut.OmniWM", "com.regionativo.omnispaces"] {
             for invalidPath in ["", "relative/path", "~/custom"] {
                 let home = URL(fileURLWithPath: "/Users/contributor", isDirectory: true)
                 let paths = OmniWMStoragePaths.resolve(
@@ -70,7 +72,7 @@ final class OmniWMStoragePathsTests: XCTestCase {
         let devPaths = OmniWMStoragePaths.resolve(
             environment: [:],
             homeDirectory: home,
-            bundleIdentifier: "com.barut.OmniWM.dev"
+            bundleIdentifier: "com.regionativo.omnispaces"
         )
         let releaseSettings = SettingsFilePersistence(
             directory: releasePaths.configDirectory, startWatching: false, deferSaves: false
