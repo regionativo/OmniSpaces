@@ -93,7 +93,8 @@ extension WMController {
             hasWindows: workspaceManager.windowQueries.tokens(in: workspaceId).contains {
                 !workspaceManager.isScratchpadToken($0)
             },
-            layout: workspaceManager.activeLayoutKind(for: workspaceId)
+            layout: workspaceManager.activeLayoutKind(for: workspaceId),
+            isDesktop: workspaceManager.desktopWorkspaces.desktops.contains { String($0.number) == descriptor.name }
         )
     }
 

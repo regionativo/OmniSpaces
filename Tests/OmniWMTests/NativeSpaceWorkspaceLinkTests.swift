@@ -559,6 +559,9 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         NativeSpaceWorkspaceLink.followActiveSpaces(controller)
         let seventh = try XCTUnwrap(manager.workspaceId(named: "7"))
         let configured = controller.settings.workspaces.configurations
+        let target = try XCTUnwrap(controller.workspaceBarWorkspaceMenuTarget(for: seventh))
+        XCTAssertFalse(target.isConfigured)
+        XCTAssertTrue(target.canSetLayout)
 
         XCTAssertEqual(controller.commandHandler.toggleWorkspaceLayout(), .executed)
         XCTAssertEqual(manager.activeLayoutKind(for: seventh), .dwindle)

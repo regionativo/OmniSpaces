@@ -68,6 +68,12 @@ struct WorkspaceBarWorkspaceMenuTarget: Equatable {
     let isConfigured: Bool
     let hasWindows: Bool
     let layout: ActiveLayoutKind
+    // OmniSpaces: a Desktop keeps its own layout, in the settings list or not.
+    var isDesktop = false
+
+    var canSetLayout: Bool {
+        isConfigured || isDesktop
+    }
 }
 
 struct WorkspaceBarWindowMenuTarget: Equatable {
@@ -164,11 +170,11 @@ enum WorkspaceBarMenuBuilder {
                 isEnabled: target.isConfigured
             ),
             .submenu(
-                target.isConfigured
+                target.canSetLayout
                     ? "Layout"
                     : "Layout (configured workspaces only)",
                 layoutItems(for: target),
-                isEnabled: target.isConfigured
+                isEnabled: target.canSetLayout
             ),
             .submenu(
                 "Move Workspace to Monitor",
