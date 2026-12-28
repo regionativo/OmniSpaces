@@ -3,12 +3,14 @@ import importlib.util
 import io
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(SOURCE / "Scripts"))
 SPEC = importlib.util.spec_from_file_location("omnispaces_update", SOURCE / "Scripts/omnispaces_update.py")
 omnispaces_update = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(omnispaces_update)
@@ -45,6 +47,7 @@ class OmniSpacesUpdateTests(unittest.TestCase):
 
     def write(self, repo, files):
         for name, text in files.items():
+            (repo / name).parent.mkdir(parents=True, exist_ok=True)
             (repo / name).write_text(text)
         self.git(repo, "add", *files)
         self.git(repo, "commit", "-q", "-m", "change")
@@ -170,6 +173,68 @@ class OmniSpacesUpdateTests(unittest.TestCase):
 
         self.assertEqual(code, 1)
         self.assertIn("behind GitHub", out)
+
+    def test_new_texts_are_renamed_and_doubtful_ones_listed(self):
+        view, test = "Sources/OmniWM/UI/View.swift", "Tests/OmniWMTests/ViewTests.swift"
+        self.write(self.fork, {"Sources/OmniWM/UI/Kept.swift": 'Text("Needs a newer OmniWM than this")\n'})
+        self.release("v0.10.0", {
+            view: "\n".join([
+                "// \"OmniWM in a comment\"",
+                'Text("Quit OmniWM. \\(names.joined(separator: ", ")) use OmniWM’s palette")',
+                'let queue = DispatchQueue(label: "com.barut.OmniWM.view")',
+                'let title = "OmniWM"',
+                'Text("Needs OmniWM \\(minimum) or later")',
+                'Text("Close this workspace")',
+            ]) + "\n",
+            "Sources/OmniWM/UI/Kept.swift": 'Text("Needs a newer OmniWM than this")\n',
+            test: 'XCTAssertEqual(text, "Quit OmniWM.")\nlet other = "OmniWM elsewhere entirely"\n',
+        })
+
+        code, out = self.run_script()
+
+        self.assertEqual(code, 0, out)
+        lines = (self.worktree / view).read_text().splitlines()
+        self.assertEqual(lines[0], '// "OmniWM in a comment"')
+        self.assertEqual(lines[1], 'Text("Quit OmniSpaces. \\(names.joined(separator: ", ")) use OmniSpaces’ palette")')
+        self.assertIn("com.barut.OmniWM.view", lines[2])
+        self.assertEqual(lines[3:5], ['let title = "OmniWM"', 'Text("Needs OmniWM \\(minimum) or later")'])
+        self.assertIn('"Quit OmniSpaces."', (self.worktree / test).read_text())
+        self.assertIn('"OmniWM elsewhere entirely"', (self.worktree / test).read_text())
+        self.assertIn("still say OmniWM (2)", out)
+        self.assertIn("say workspace (1)", out)
+        self.assertNotIn("newer OmniWM than this", out)
+        self.assertEqual(self.git(self.worktree, "log", "-1", "--format=%s"), omnispaces_update.RENAMED)
+
+        (self.worktree / view).write_text('Text("Quit OmniWM now")\n')
+        self.git(self.worktree, "commit", "-qam", "Keep one on purpose")
+        code, out = self.run_script()
+        self.assertEqual(code, 0, out)
+        self.assertIn("still say OmniWM (1)", out)
+        self.assertIn("Quit OmniWM now", (self.worktree / view).read_text())
+
+    def wording_clash(self, theirs):
+        view = "Sources/OmniWM/UI/View.swift"
+        original = 'Text("OmniWM moves this workspace")\nlet size = 1\n'
+        self.release("v0.9.8", {view: original})
+        self.git(self.fork, "fetch", "-q", "--tags", "upstream")
+        self.git(self.fork, "merge", "-q", "v0.9.8")
+        self.write(self.fork, {view: original.replace("OmniWM", "OmniSpaces").replace("workspace", "Desktop")})
+        self.release("v0.10.0", {view: theirs})
+        code, out = self.run_script()
+        return code, out, (self.worktree / view).read_text()
+
+    def test_a_clash_over_our_wording_settles_itself(self):
+        code, out, text = self.wording_clash('Text("OmniWM moves this workspace")\nlet size = 2\n')
+
+        self.assertEqual(code, 0, out)
+        self.assertIn("only our wording differed (1)", out)
+        self.assertEqual(text, 'Text("OmniSpaces moves this Desktop")\nlet size = 2\n')
+
+    def test_a_clash_over_a_text_omniwm_removed_settles_as_theirs(self):
+        code, out, text = self.wording_clash("let size = 2\n")
+
+        self.assertEqual(code, 0, out)
+        self.assertEqual(text, "let size = 2\n")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,8 @@
     Scripts/omnispaces_update.py tag       tag native-spaces as the next OmniSpaces version
 
 The update happens in a worktree of its own. native-spaces only changes with `finish`, and nothing
-is ever pushed. After fixing a clash or a failure, run the first command again: it carries on.
+is ever pushed. New texts that say OmniWM are renamed to OmniSpaces in a commit of their own, and the
+ones it isn't sure about are listed. After fixing a clash or a failure, run the first command again: it carries on.
 """
 
 import argparse
@@ -19,10 +20,13 @@ import tempfile
 import time
 from pathlib import Path
 
+import omnispaces_wording
+
 MAIN = "native-spaces"
 RELEASE = re.compile(r"v(\d+(?:\.\d+)+)")
 # Files that are OmniSpaces' own, whatever OmniWM does to its version.
 OURS = ["README.md"]
+RENAMED = "Say OmniSpaces in OmniWM's new texts"
 
 
 class Stop(Exception):
@@ -128,6 +132,9 @@ def begin(root, ref):
     if not succeeds(worktree, "rev-parse", "--verify", "MERGE_HEAD"):
         raise Stop(f"The merge did not start:\n{merged.stderr.strip() or merged.stdout.strip()}")
     git(worktree, "checkout", MAIN, "--", *OURS)
+    settled = omnispaces_wording.settle_clashes(worktree)
+    if settled:
+        print(f"\nClashes settled because only our wording differed ({len(settled)}):\n{listed(settled)}")
     return worktree
 
 
@@ -149,6 +156,26 @@ def settle_merge(worktree):
         print("\nMerged.")
     if git(worktree, "status", "--porcelain"):
         raise Stop(f"{worktree} has uncommitted changes. Commit them there and run this again.")
+
+
+def rename_new_texts(worktree):
+    """Rename OmniWM in the texts this release adds, once, and list what needs a look."""
+    rename, look, workspaces = omnispaces_wording.new_texts(worktree, MAIN)
+
+    def shown(texts):
+        return "\n".join(f"  {text.path}:{text.line}\n    {text.literal[:300]}" for text in texts)
+
+    if rename and RENAMED not in git(worktree, "log", "--format=%s", f"{MAIN}..HEAD").splitlines():
+        changed = omnispaces_wording.rename_texts(worktree, rename)
+        git(worktree, "add", "--", *changed)
+        git(worktree, "commit", "--quiet", "--no-verify", "-m", RENAMED)
+        print(f"\nRenamed OmniWM to OmniSpaces in new texts ({len(rename)}), in a commit of its own:\n{shown(rename)}")
+    elif rename:
+        look = rename + look
+    if look:
+        print(f"\nNew texts that still say OmniWM ({len(look)}). Rename them if people see them:\n{shown(look)}")
+    if workspaces:
+        print(f"\nNew texts that say workspace ({len(workspaces)}). We say Desktop:\n{shown(workspaces)}")
 
 
 def swift_path():
@@ -214,6 +241,7 @@ def update(root, ref):
     if worktree is None:
         return 0
     settle_merge(worktree)
+    rename_new_texts(worktree)
     failed = run_checks(worktree)
     if failed:
         raise Stop(f"Failed: {', '.join(failed)}. Fix it in {worktree}, commit there, and run this again.")

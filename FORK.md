@@ -77,16 +77,20 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   for the old names still works. `omniwmctl`, script errors, settings keys and the texts of hidden
   features still say workspace. App identifiers, settings folders, `omniwmctl`, diagnostics reports,
   the hidden updater's texts, and version requirements of styles and packages keep OmniWM's name.
-  Styles and scripts still see OmniWM's version number. After taking a release, check its new texts
-  for OmniWM's name.
+  Styles and scripts still see OmniWM's version number.
 
 ## Taking a new OmniWM release
 
-`Scripts/omnispaces_update.py` merges the newest OmniWM release on a branch in its own worktree, lists
-the files both projects changed, then builds, tests and checks the style there. After a clash or a
-failure, fix it in that worktree and run the same command again. Try the result, then
+`Scripts/omnispaces_update.py` merges the newest OmniWM release on a branch in its own worktree,
+lists the files both projects changed, then builds, tests and checks the style there. After a clash
+or a failure, fix it in that worktree and run the same command again. Try the result, then
 `Scripts/omnispaces_update.py finish` moves `native-spaces` to it and tags it, for example
 `v0.9.8-spaces.1`. It never pushes. Canary builds are ignored, and `README.md` always stays ours.
+
+It also keeps our wording (`Scripts/omnispaces_wording.py`). Clashes that exist only because we
+reworded a text are settled. New texts that say OmniWM are renamed to OmniSpaces in a commit of
+their own, with the tests that quote them. Texts that may be identifiers or are about OmniWM itself,
+and new ones that say workspace, are listed for a person to decide.
 
 ## A possible path: trimming features
 
