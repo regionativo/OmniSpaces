@@ -107,6 +107,22 @@ reworded a text are settled. New texts that say OmniWM are renamed to OmniSpaces
 their own, with the tests that quote them. Texts that may be identifiers or are about OmniWM itself,
 and new ones that say workspace, are listed for a person to decide.
 
+## Publishing a version
+
+`Scripts/omnispaces_release.py` builds the download. The app is signed with our own certificate and
+not notarized; people install it from our Homebrew tap, `regionativo/homebrew-tap`.
+
+1. Once: `Scripts/omnispaces_release.py certificate BACKUP.p12` makes the certificate, valid for 20
+   years. macOS ties permissions to it, so keep the backup: with another certificate, everyone has
+   to grant Accessibility again.
+2. Tag the commit, such as `v0.9.7-spaces.5`, and push the tag.
+3. `Scripts/omnispaces_release.py build` makes the zip and the Homebrew recipe in `dist/`. To try the
+   optimized build first: `make dev-install OMNIWM_DEV_CONFIGURATION=release`.
+4. `Scripts/omnispaces_release.py publish --notes FILE` puts them on GitHub and in the tap.
+
+The command is linked as `omnispacesctl`, because Homebrew refuses to install over OmniWM's
+`omniwmctl`.
+
 ## A possible path: trimming features
 
 Nothing has been removed, and nothing is planned. One day the fork may drop features it does not use

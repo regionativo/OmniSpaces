@@ -61,6 +61,10 @@ if command -v plutil >/dev/null 2>&1; then
     plutil -replace OMNIWMCanaryTag -string "$CANARY_TAG" "$APP_DIR/Contents/Info.plist"
   fi
   if [ "$APP_NAME" != "OmniWM" ] || [ "$BUNDLE_ID" != "com.barut.OmniWM" ]; then
+    # macOS shows these texts when it asks for a permission.
+    sed -i '' -E "/<key>NS[A-Za-z]*UsageDescription<\\/key>/{n;s/OmniWM/$APP_NAME/g;}" "$APP_DIR/Contents/Info.plist"
+    # The fork is made for and tested on macOS 27.
+    plutil -replace LSMinimumSystemVersion -string 27.0 "$APP_DIR/Contents/Info.plist"
     plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$APP_DIR/Contents/Info.plist"
     plutil -replace CFBundleName -string "$APP_NAME" "$APP_DIR/Contents/Info.plist"
     plutil -replace CFBundleDisplayName -string "$APP_NAME" "$APP_DIR/Contents/Info.plist"

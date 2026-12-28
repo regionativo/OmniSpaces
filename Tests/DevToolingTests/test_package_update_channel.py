@@ -82,6 +82,20 @@ class PackageUpdateChannelTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("OMNIWMCanaryTag", self.packaged_info())
 
+    def test_omnispaces_asks_for_permissions_under_its_own_name(self):
+        shutil.copy2(SOURCE / "Info.plist", self.root / "Info.plist")
+        self.environment |= {"OMNIWM_APP_NAME": "OmniSpaces", "OMNIWM_BUNDLE_ID": "com.regionativo.omnispaces"}
+        result = self.package()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with (self.root / "dist/OmniSpaces.app/Contents/Info.plist").open("rb") as handle:
+            info = plistlib.load(handle)
+        texts = [text for key, text in info.items() if key.endswith("UsageDescription")]
+        self.assertTrue(texts)
+        self.assertFalse([text for text in texts if "OmniWM" in text])
+        self.assertTrue(any("OmniSpaces" in text for text in texts))
+        self.assertEqual(info["CFBundleExecutable"], "OmniWM")
+        self.assertEqual(info["LSMinimumSystemVersion"], "27.0")
+
     def test_invalid_canary_identity_stops_before_building(self):
         result = self.package("v0.7.6")
         self.assertNotEqual(result.returncode, 0)

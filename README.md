@@ -54,9 +54,29 @@ My job means turning OmniWM off in certain situations. Each time, I had to creat
 - **macOS does the switching.** Each Desktop needs its own "Switch to Desktop N" shortcut turned on. A notice tells you when one is missing.
 - **No sending a window to another Desktop from the keyboard.** I found no reliable way to do it on macOS 27.3. Drag it in Mission Control.
 - **Numbers, not names.** Workspaces have no names, and rules that assign an app to a workspace follow the number. To tie an app to a Desktop, use Options → Assign To in the Dock.
-- **Source only.** There are no downloads, and so far it has one user: me.
+- **New, with few users.** So far it has mostly been used by one person: me.
 
-## 04 · Build it
+## 04 · Install it
+
+You need an Apple Silicon Mac with macOS 27 and [Homebrew](https://brew.sh).
+
+```sh
+brew install --cask regionativo/tap/omnispaces
+```
+
+`brew upgrade` brings later versions. The command-line tool is `omnispacesctl`, the same as OmniWM's `omniwmctl` under its own name.
+
+> [!NOTE]
+> **OmniSpaces is not notarized by Apple.** That takes a paid developer account, which this project doesn't have. The Homebrew recipe removes the mark that would make macOS refuse to open the app, as [AeroSpace](https://github.com/nikitabobko/AeroSpace) does. If you would rather not trust that, build it yourself, below.
+
+Then:
+
+1. Grant **Accessibility** and **Input Monitoring** when asked.
+2. In **System Settings → Keyboard → Keyboard Shortcuts → Mission Control**, turn on "Switch to Desktop" for each Desktop you use.
+
+For everything that works as it does in OmniWM, see [its documentation](https://omniwm.app/guides/quick-start/).
+
+## 05 · Build it
 
 You need an Apple Silicon Mac with macOS 27, Xcode 27, [swiftly](https://www.swift.org/install/macos/) and [Lix](https://lix.systems/install/) (or another Nix with flakes).
 
@@ -68,20 +88,13 @@ make setup
 make run
 ```
 
-The app installs as `~/Applications/OmniSpaces.app`, with its own settings and permissions, beside OmniWM if you have it. Only one of the two runs at a time, and `make use-release` switches back.
+The app installs as `~/Applications/OmniSpaces.app`, with its own settings and permissions, beside OmniWM if you have it. Only one of the two runs at a time, and `make use-release` switches back. The first steps are the same as above.
 
-Then:
-
-1. Grant **Accessibility** and **Input Monitoring** when asked.
-2. In **System Settings → Keyboard → Keyboard Shortcuts → Mission Control**, turn on "Switch to Desktop" for each Desktop you use.
-
-For everything that works as it does in OmniWM, see [its documentation](https://omniwm.app/guides/quick-start/).
-
-## 05 · Bugs
+## 06 · Bugs
 
 Report them [here](https://github.com/regionativo/OmniSpaces/issues), not to OmniWM. If you can make the same thing happen in OmniWM itself, it belongs there.
 
-## 06 · Credits
+## 07 · Credits
 
 OmniSpaces exists because of [OmniWM](https://github.com/OmniNull/OmniWM), by [BarutSRB](https://github.com/BarutSRB) and [its contributors](https://github.com/OmniNull/OmniWM/graphs/contributors). If you find this useful, [sponsor OmniWM](https://github.com/sponsors/BarutSRB).
 

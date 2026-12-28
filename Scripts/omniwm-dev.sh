@@ -6,7 +6,7 @@ DEV_APP_NAME="${OMNIWM_DEV_APP_NAME:-OmniSpaces}"
 DEV_BUNDLE_ID="com.regionativo.omnispaces"
 # The ID this app had before it got its own.
 FORMER_DEV_BUNDLE_ID="com.barut.OmniWM.dev"
-DEV_IDENTITY="${OMNIWM_SIGNING_IDENTITY:-OmniWM Dev}"
+DEV_IDENTITY="${OMNIWM_SIGNING_IDENTITY:-}"
 INSTALL_DIR="${OMNIWM_DEV_INSTALL_DIR:-$HOME/Applications}"
 # What this app was called before it was named OmniSpaces.
 FORMER_DEV_APP="$INSTALL_DIR/OmniWM Dev.app"
@@ -140,12 +140,23 @@ open_copy() {
   "${command[@]}" "$1"
 }
 
+# The release certificate if this Mac has it, so the app keeps its permissions between a build of
+# our own and a downloaded one.
+choose_identity() {
+  [ -z "$DEV_IDENTITY" ] || return 0
+  DEV_IDENTITY="OmniWM Dev"
+  if security find-identity -v -p codesigning 2>/dev/null | grep -qF '"OmniSpaces"'; then
+    DEV_IDENTITY="OmniSpaces"
+  fi
+}
+
 install_dev() {
   validate_destination
+  choose_identity
   OMNIWM_APP_NAME="$DEV_APP_NAME" \
   OMNIWM_BUNDLE_ID="$DEV_BUNDLE_ID" \
   OMNIWM_SIGNING_IDENTITY="$DEV_IDENTITY" \
-    "$ROOT_DIR/Scripts/package-app.sh" debug dev
+    "$ROOT_DIR/Scripts/package-app.sh" "${OMNIWM_DEV_CONFIGURATION:-debug}" dev
 
   quit_other_copies >/dev/null
   wait_for_no_other_omniwm
