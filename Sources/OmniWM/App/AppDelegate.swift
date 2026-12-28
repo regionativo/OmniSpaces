@@ -52,7 +52,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusBarController: StatusBarController?
     private var ipcServer: IPCServerLifecycle?
     private var cliManager: AppCLIManager?
-    private var updateCoordinator: (any AppUpdateCoordinating)?
     private var runtimeStateStore: RuntimeStateStore?
     private var launchOverlayController: LaunchOverlayController?
     private var settingsConfigNoticeController: SettingsConfigNoticeController?
@@ -159,13 +158,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         controller.shellAppCatalog.startObserving()
         startSystemPreferenceObservation(controller)
         let cliManager = AppCLIManager()
-        let updateCoordinator = UpdateCoordinator(settings: settings, runtimeState: runtimeState)
         self.cliManager = cliManager
-        self.updateCoordinator = updateCoordinator
 
         AppDelegate.sharedBootstrap?.settings = settings
         AppDelegate.sharedBootstrap?.controller = controller
-        AppDelegate.sharedBootstrap?.updateCoordinator = updateCoordinator
 
         FatalCapture.install(controllerProvider: { AppDelegate.sharedBootstrap?.controller })
         controller.pendingCrashReport = FatalCapture.consumePending()
@@ -174,8 +170,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             settings: settings,
             controller: controller,
             hiddenBarController: hiddenBarController,
-            cliManager: cliManager,
-            updateCoordinator: updateCoordinator
+            cliManager: cliManager
         )
         controller.statusBarController = statusBarController
         settingsConfigNoticeController = SettingsConfigNoticeController(
@@ -185,7 +180,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         observeSettings(settings, controller: controller)
         statusBarController?.setup()
         startIPC(settings: settings, controller: controller)
-        updateCoordinator.startAutomaticChecks(alongside: controller.checkCommunityUpdates(runtimeState:))
+        // OmniSpaces never offers OmniWM's releases: installing one would replace it with OmniWM.
+        Task { await controller.checkCommunityUpdates(runtimeState: runtimeState) }
 
         beginLaunchPresentation(runtimeState: runtimeState, controller: controller)
     }

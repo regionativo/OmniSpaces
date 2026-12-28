@@ -308,6 +308,14 @@ final class StatusBarLayoutTests: XCTestCase {
         XCTAssertFalse(controller.statusBarRefreshIsEnabled)
     }
 
+    func testTheStatusMenuOffersNoAppUpdatesWithoutAnUpdateCoordinator() throws {
+        let controller = WindowAdmissionTestSupport.controller(prefix: "StatusBarNoAppUpdates")
+        let statusBar = try makeStatusBarController(for: controller, showIcon: true)
+        let model = try XCTUnwrap(statusBar.settingsMenuModel)
+        XCTAssertTrue(model.isMenuItemVisible(.checkForUpdates))
+        XCTAssertNil(model.checkForUpdatesAction)
+    }
+
     func testMissingWorkspaceShowsTheBrandWithoutLosingTheMenuButton() throws {
         let controller = WindowAdmissionTestSupport.controller(prefix: "StatusBarMissingWorkspace")
         controller.workspaceManager.commitMonitorSessions([:])

@@ -47,6 +47,9 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   The `OmniSpacesReverseWheelSwitch` user default turns that wheel the other way.
   "Move All Windows to Workspace" is left out of the bar's workspace menu and refused over IPC:
   macOS 27 lets no app move windows between Desktops, so it would only change OmniWM's records.
+- **No OmniWM update offers.** The app does not check for OmniWM releases, and "Check for Updates..."
+  is gone from the menu and Settings: installing one would replace OmniSpaces with OmniWM. The
+  automatic check in Settings now covers community styles only.
 
 ## Taking a new OmniWM release
 

@@ -41,7 +41,7 @@ struct SettingsDetailView: View {
     private var contentView: some View {
         switch navigation.section {
         case .general:
-            GeneralSettingsTab(settings: settings, controller: controller, updateCoordinator: updateCoordinator)
+            GeneralSettingsTab(settings: settings, controller: controller)
         case .appearance:
             AppearanceSettingsPage(
                 settings: settings,

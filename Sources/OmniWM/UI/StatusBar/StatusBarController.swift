@@ -72,8 +72,10 @@ final class StatusBarController: NSObject {
         model.ipcMenuEnabled = cliManager != nil
         model.cliManager = cliManager
         model.updateCoordinator = updateCoordinator
-        model.checkForUpdatesAction = { [weak self] in
-            self?.updateCoordinator?.checkForUpdatesManually()
+        if updateCoordinator != nil {
+            model.checkForUpdatesAction = { [weak self] in
+                self?.updateCoordinator?.checkForUpdatesManually()
+            }
         }
         let host = StatusMenuHost(model: model, controller: controller)
         host.isExemptWindow = { [weak hiddenBarController] in

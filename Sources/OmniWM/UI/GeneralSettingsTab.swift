@@ -7,7 +7,6 @@ import SwiftUI
 struct GeneralSettingsTab: View {
     @Bindable var settings: SettingsStore
     @Bindable var controller: WMController
-    let updateCoordinator: (any AppUpdateCoordinating)?
     @State private var loginItems = LoginItemManager()
     @State private var loginRefresh = 0
 
@@ -55,14 +54,8 @@ struct GeneralSettingsTab: View {
                     .id("Check for Updates Automatically")
                     .settingsField(.generalUpdateChecksEnabled)
 
-                Button("Check for Updates...") {
-                    updateCoordinator?.checkForUpdatesManually()
-                }
-                .id("Check for Updates...")
-                .disabled(updateCoordinator == nil)
-
                 SettingsCaption(
-                    "When enabled, OmniWM checks GitHub on launch at most once a day. You choose whether to install an update."
+                    "Checks GitHub for updates to your community styles on launch, at most once a day. OmniSpaces itself is updated by building it."
                 )
             }
             .id("Updates")

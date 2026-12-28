@@ -39,7 +39,6 @@ extension SettingsSearchIndex {
         setting("Tile Settings Window", section: .general, anchor: "Tile Settings Window"),
         setting("Updates", section: .general, anchor: "Updates"),
         setting("Check for Updates Automatically", section: .general, anchor: "Check for Updates Automatically"),
-        setting("Check for Updates...", section: .general, anchor: "Check for Updates..."),
         setting("Appearance", section: .appearance, tab: "app", anchor: "Appearance"),
         setting("Tab Rails", section: .appearance, tab: "app", anchor: "Tab Rails"),
         setting("Tab Rail Position", section: .appearance, tab: "app", anchor: "Tab Rail Position"),

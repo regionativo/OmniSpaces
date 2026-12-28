@@ -37,7 +37,7 @@ struct StatusMenuSettingsTab: View {
                 )
             }
             Section("OmniWM Items") {
-                ForEach(StatusMenuItem.allCases) { item in
+                ForEach(StatusMenuItem.allCases.filter { $0 != .checkForUpdates }) { item in
                     Toggle(isOn: menuItemVisibilityBinding(for: item)) {
                         Label(item.title, systemImage: item.icon)
                     }
