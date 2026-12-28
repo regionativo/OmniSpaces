@@ -31,7 +31,7 @@ class DevInstallTests(unittest.TestCase):
         self.release_config = self.config / "omniwm"
         self.release_config.mkdir(parents=True)
         self.dev_config = self.config / "omniwm-dev"
-        self.dev_app = self.root / "Applications" / "OmniWM Dev.app"
+        self.dev_app = self.root / "Applications" / "OmniSpaces.app"
         self.environment = {
             **os.environ,
             "PATH": f"{tools}:{os.environ['PATH']}",
@@ -105,6 +105,16 @@ class DevInstallTests(unittest.TestCase):
         self.assertEqual(
             (self.root / "dist" / self.dev_app.name / "new-build").read_text(), "built"
         )
+
+    def test_the_app_replaces_its_copy_from_before_the_rename(self):
+        former = self.dev_app.parent / "OmniWM Dev.app"
+        former.mkdir(parents=True)
+
+        result = self.install()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.dev_app.is_dir())
+        self.assertFalse(former.exists())
 
     def test_only_old_release_settings_leaves_dev_to_use_defaults(self):
         (self.release_config / "settings.toml").write_text("[gaps]\nsize = 21\n")

@@ -67,7 +67,7 @@ make setup
 make run
 ```
 
-The app installs as `~/Applications/OmniWM Dev.app`, with its own settings and permissions, beside OmniWM if you have it. Only one of the two runs at a time, and `make use-release` switches back.
+The app installs as `~/Applications/OmniSpaces.app`, with its own settings and permissions, beside OmniWM if you have it. Only one of the two runs at a time, and `make use-release` switches back.
 
 Then:
 

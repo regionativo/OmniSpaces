@@ -41,7 +41,7 @@ class PackageUpdateChannelTests(unittest.TestCase):
         resources = self.root / "Resources"
         (resources / "Licenses").mkdir(parents=True)
         (resources / "Licenses/Test.txt").touch()
-        (resources / "AppIcon.icns").touch()
+        (resources / "OmniSpaces.icns").touch()
         luau = self.root / "Sources/OmniWMLuau"
         luau.mkdir(parents=True)
         for name in ("LICENSE.txt", "lua_LICENSE.txt"):

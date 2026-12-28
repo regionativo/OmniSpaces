@@ -2,10 +2,12 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEV_APP_NAME="${OMNIWM_DEV_APP_NAME:-OmniWM Dev}"
+DEV_APP_NAME="${OMNIWM_DEV_APP_NAME:-OmniSpaces}"
 DEV_BUNDLE_ID="com.barut.OmniWM.dev"
 DEV_IDENTITY="${OMNIWM_SIGNING_IDENTITY:-OmniWM Dev}"
 INSTALL_DIR="${OMNIWM_DEV_INSTALL_DIR:-$HOME/Applications}"
+# What this app was called before it was named OmniSpaces.
+FORMER_DEV_APP="$INSTALL_DIR/OmniWM Dev.app"
 RELEASE_APP="${OMNIWM_RELEASE_APP:-/Applications/OmniWM.app}"
 RELEASE_BUNDLE_ID="com.barut.OmniWM"
 DEV_APP="$INSTALL_DIR/$DEV_APP_NAME.app"
@@ -116,6 +118,9 @@ install_dev() {
   mkdir -p "$INSTALL_DIR"
   rm -rf "$DEV_APP"
   mv "$ROOT_DIR/dist/$DEV_APP_NAME.app" "$DEV_APP"
+  if [ "$DEV_APP_NAME" = "OmniSpaces" ]; then
+    rm -rf "$FORMER_DEV_APP"
+  fi
   echo "omniwm-dev: installed $DEV_APP"
   open_copy "$DEV_APP"
 }
