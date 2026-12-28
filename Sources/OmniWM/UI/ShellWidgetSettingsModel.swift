@@ -111,7 +111,7 @@ enum ShellWidgetSettingsModel {
 
     static func description(_ widget: String) -> String {
         switch ShellSlotID.base(widget) {
-        case "workspaces": "Workspaces, app icons, and window navigation."
+        case "workspaces": "Desktops, app icons, and window navigation."
         case "active-window": "The focused app and window title."
         case "clock": "Local time and an optional date."
         case "world-clock": "Time in the places you choose."

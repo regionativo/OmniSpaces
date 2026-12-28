@@ -140,7 +140,7 @@ struct ReverseWheelSwitchToggle: View {
         Toggle("Reverse Wheel Direction", isOn: $isOn)
             .id("Reverse Wheel Direction")
         SettingsCaption(
-            "Turns the wheel the other way when you scroll over the menu bar icon, the OmniShell logo or the workspace strip to switch Desktops."
+            "Turns the wheel the other way when you scroll over the menu bar icon, the OmniShell logo or the Desktop strip to switch Desktops."
         )
     }
 }

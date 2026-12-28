@@ -64,7 +64,7 @@ extension StatusBarController {
         if !pills.isEmpty {
             components.append(contentsOf: pills.map(\.accessibilityText))
         } else if let workspaceLabel, !workspaceLabel.isEmpty {
-            components.append("Workspace \(workspaceLabel)")
+            components.append("Desktop \(workspaceLabel)")
         }
         if let focusedAppName, !focusedAppName.isEmpty {
             components.append("Focused app \(focusedAppName)")

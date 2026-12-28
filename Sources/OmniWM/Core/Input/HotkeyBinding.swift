@@ -451,7 +451,7 @@ enum HotkeyCategory: String, CaseIterable {
     }
 
     private static let localizedNames: [HotkeyCategory: String] = [
-        .workspace: "Workspace",
+        .workspace: "Desktop",
         .focus: "Focus",
         .move: "Move Window",
         .monitor: "Monitor",

@@ -53,15 +53,17 @@ struct MonitorSetupMouseWarpStep: View {
                     Text("Custom — matches your desk")
                         .foregroundStyle(.secondary)
                 }
-                LabeledContent("Workspace Homes") {
-                    Text("Every display covered")
-                        .foregroundStyle(.secondary)
+                if !DesktopSettings.isActive {
+                    LabeledContent("Workspace Homes") {
+                        Text("Every display covered")
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 LabeledContent("Mouse Warp") {
                     Text(mouseWarpEnabled ? "On" : "Off")
                         .foregroundStyle(.secondary)
                 }
-                Text("Cursor containment and other advanced options remain available in Monitors settings.")
+                Text("Cursor containment and other advanced options remain available in Displays settings.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

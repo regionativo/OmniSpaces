@@ -86,10 +86,10 @@ extension SettingsSearchIndex {
         setting("Customize", section: .appearance, tab: "borders", anchor: "Customize"),
         setting("Status Bar", section: .menuBar, tab: "status", anchor: "Status Bar"),
         setting("Show OmniSpaces in Menu Bar", section: .menuBar, tab: "status", anchor: "Show OmniSpaces in Menu Bar"),
-        setting("Show Workspace", section: .menuBar, tab: "status", anchor: "Show Workspace"),
-        setting("Workspace Pills", section: .menuBar, tab: "status", anchor: "Workspace Pills"),
+        setting("Show Current Desktop", section: .menuBar, tab: "status", anchor: "Show Current Desktop"),
+        setting("Desktop Pills", section: .menuBar, tab: "status", anchor: "Desktop Pills"),
         setting("Show All Displays", section: .menuBar, tab: "status", anchor: "Show All Displays"),
-        setting("Show Workspace State Badges", section: .menuBar, tab: "status", anchor: "Show Workspace State Badges"),
+        setting("Show Desktop State Badges", section: .menuBar, tab: "status", anchor: "Show Desktop State Badges"),
         setting("Show Layout", section: .menuBar, tab: "status", anchor: "Show Layout"),
         setting("Use Workspace Number", section: .menuBar, tab: "status", anchor: "Use Workspace Number"),
         setting("Show Focused App", section: .menuBar, tab: "status", anchor: "Show Focused App"),
@@ -139,8 +139,8 @@ extension SettingsSearchIndex {
             anchor: "Keep Size When Pulling Out or Gathering"
         ),
         setting(
-            "Keep Sizes When Moving a Workspace to Another Display", section: .layouts, tab: "niri",
-            anchor: "Keep Sizes When Moving a Workspace to Another Display"
+            "Keep Sizes When Moving a Desktop to Another Display", section: .layouts, tab: "niri",
+            anchor: "Keep Sizes When Moving a Desktop to Another Display"
         ),
         setting(
             "Keep Sizes When Layout Settings Change", section: .layouts, tab: "niri",
@@ -368,7 +368,8 @@ extension SettingsSearchIndex {
         guard !words.isEmpty else { return [] }
         return entries.filter { entry in
             guard !DesktopSettings.hides(entry.route) else { return false }
-            let text = ([entry.title, entry.context] + entry.keywords).joined(separator: " ")
+            let upstreamTitle = entry.title.replacing("Desktop", with: "Workspace")
+            let text = ([entry.title, upstreamTitle, entry.context] + entry.keywords).joined(separator: " ")
             return words.allSatisfy { text.localizedStandardContains($0) }
         }
     }

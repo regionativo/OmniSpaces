@@ -27,20 +27,20 @@ enum WorkspaceAction: Equatable, Hashable {
 extension WorkspaceAction {
     func actionDisplayName() -> String {
         switch self {
-        case let .moveTo(idx): "Move Focused Window to Workspace \(idx + 1)"
+        case let .moveTo(idx): "Move Focused Window to Desktop \(idx + 1)"
         case let .moveToOnMonitor(index, direction): Self.moveToMonitorTitle(direction, workspaceIndex: index)
-        case .moveUp: "Move Focused Window to Workspace Up"
-        case .moveDown: "Move Focused Window to Workspace Down"
-        case let .switchTo(idx): "Switch to Workspace \(idx + 1)"
-        case let .switchAnywhere(index): "Focus Workspace \(index + 1) Across Monitors"
-        case let .switchSlot(slot): "Switch to Workspace Slot \(slot)"
-        case let .moveToSlot(slot): "Move Focused Window to Workspace Slot \(slot)"
-        case .next: "Switch to Next Workspace"
-        case .previous: "Switch to Previous Workspace"
+        case .moveUp: "Move Focused Window to Desktop Up"
+        case .moveDown: "Move Focused Window to Desktop Down"
+        case let .switchTo(idx): "Switch to Desktop \(idx + 1)"
+        case let .switchAnywhere(index): "Focus Desktop \(index + 1) Across Monitors"
+        case let .switchSlot(slot): "Switch to Desktop Slot \(slot)"
+        case let .moveToSlot(slot): "Move Focused Window to Desktop Slot \(slot)"
+        case .next: "Switch to Next Desktop"
+        case .previous: "Switch to Previous Desktop"
         case let .moveToMonitor(direction): Self.moveToMonitorTitle(direction)
         case let .moveWorkspaceToMonitor(direction): Self.moveWorkspaceToMonitorTitle(direction)
         case let .swapWithMonitor(direction): Self.swapWithMonitorTitle(direction)
-        case .backAndForth: "Switch to Last Active Workspace"
+        case .backAndForth: "Switch to Last Active Desktop"
         case let .setLayout(layout): Self.layoutTitle(layout)
         case .toggleLayout: Self.layoutTitle(nil)
         }
@@ -48,9 +48,9 @@ extension WorkspaceAction {
 
     private static func layoutTitle(_ layout: LayoutType?) -> String {
         if let layout {
-            return "Set Workspace Layout to \(layout.displayName)"
+            return "Set Desktop Layout to \(layout.displayName)"
         }
-        return "Toggle Workspace Layout"
+        return "Toggle Desktop Layout"
     }
 
     private static func moveToMonitorTitle(
@@ -59,10 +59,10 @@ extension WorkspaceAction {
     ) -> String {
         if let workspaceIndex {
             return switch direction {
-            case .left: "Move Focused Window to Workspace \(workspaceIndex + 1) on the Monitor to the Left"
-            case .right: "Move Focused Window to Workspace \(workspaceIndex + 1) on the Monitor to the Right"
-            case .up: "Move Focused Window to Workspace \(workspaceIndex + 1) on the Monitor Above"
-            case .down: "Move Focused Window to Workspace \(workspaceIndex + 1) on the Monitor Below"
+            case .left: "Move Focused Window to Desktop \(workspaceIndex + 1) on the Monitor to the Left"
+            case .right: "Move Focused Window to Desktop \(workspaceIndex + 1) on the Monitor to the Right"
+            case .up: "Move Focused Window to Desktop \(workspaceIndex + 1) on the Monitor Above"
+            case .down: "Move Focused Window to Desktop \(workspaceIndex + 1) on the Monitor Below"
             }
         }
         return switch direction {

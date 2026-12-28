@@ -5,23 +5,23 @@ return {
     options = {
         indicator = {
             type = "choice",
-            title = "Workspace indicator",
+            title = "Desktop indicator",
             default = "pills",
             choices = { "pills", "underline", "dots", "numbers", "minimal" },
         },
         compact = {
             type = "boolean",
-            title = "Compact workspace groups",
+            title = "Compact Desktop groups",
             default = false,
         },
         hideInactiveIcons = {
             type = "boolean",
-            title = "Hide icons on inactive workspaces",
+            title = "Hide icons on inactive Desktops",
             default = false,
         },
         occupiedBackground = {
             type = "boolean",
-            title = "Highlight occupied workspaces",
+            title = "Highlight occupied Desktops",
             default = false,
         },
         showColumnGroups = {

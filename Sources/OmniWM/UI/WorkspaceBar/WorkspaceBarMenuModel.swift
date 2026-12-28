@@ -187,7 +187,7 @@ enum WorkspaceBarMenuBuilder {
             )
         ]
         return [
-            .action("Focus Workspace", .focusWorkspace(target.id))
+            .action("Focus Desktop", .focusWorkspace(target.id))
         ] + moveHere + moveAll + [.separator] + rename + [
             .submenu(
                 target.canSetLayout
@@ -210,7 +210,7 @@ enum WorkspaceBarMenuBuilder {
             tokens: movable,
             sourceWorkspaceId: first.workspaceId,
             facts: facts,
-            workspaceTitle: "Move All to Workspace",
+            workspaceTitle: "Move All to Desktop",
             monitorTitle: "Move All to Monitor"
         )
         items.append(.separator)
@@ -228,7 +228,7 @@ enum WorkspaceBarMenuBuilder {
             tokens: window.canMove ? [window.token] : [],
             sourceWorkspaceId: window.workspaceId,
             facts: facts,
-            workspaceTitle: "Move to Workspace",
+            workspaceTitle: "Move to Desktop",
             monitorTitle: "Move to Monitor"
         )
         items += [

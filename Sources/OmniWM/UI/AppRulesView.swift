@@ -367,7 +367,7 @@ struct AppRuleSidebarRow: View {
             RuleBadge(
                 text: "WS",
                 color: .green,
-                accessibilityLabel: "Assigned to workspace \(workspace)"
+                accessibilityLabel: "Assigned to Desktop \(workspace)"
             )
         }
         if let slot = rule.validScratchpad {

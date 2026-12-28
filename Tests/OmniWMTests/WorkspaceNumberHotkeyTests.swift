@@ -10,13 +10,13 @@ final class WorkspaceNumberHotkeyTests: XCTestCase {
     func testCatalogResolvesActionsForWorkspacesAboveNine() throws {
         let switchSpec = try XCTUnwrap(ActionCatalog.spec(for: "switchWorkspace.9"))
         XCTAssertEqual(switchSpec.command, .workspace(.switchTo(9)))
-        XCTAssertEqual(switchSpec.title, "Switch to Workspace 10")
+        XCTAssertEqual(switchSpec.title, "Switch to Desktop 10")
         XCTAssertEqual(switchSpec.category, .workspace)
         XCTAssertEqual(switchSpec.defaultBinding, .unassigned)
 
         XCTAssertEqual(ActionCatalog.spec(for: .workspace(.moveTo(11)))?.id, "moveToWorkspace.11")
         XCTAssertEqual(ActionCatalog.spec(for: .column(.moveToWorkspace(9)))?.id, "moveColumnToWorkspace.9")
-        XCTAssertEqual(HotkeyCommand.workspace(.switchTo(9)).displayName, "Switch to Workspace 10")
+        XCTAssertEqual(HotkeyCommand.workspace(.switchTo(9)).displayName, "Switch to Desktop 10")
     }
 
     func testCatalogRejectsMalformedWorkspaceActionIDs() {

@@ -231,7 +231,7 @@ struct AppRuleDraft: Identifiable, Equatable {
     var effectHint: String? {
         let rule = makeRule()
         guard rule.hasIdentifyingMatcher, !rule.hasEffect else { return nil }
-        return "This rule matches windows but has no effect — set a layout, workspace, initial container primary span, or minimum size."
+        return "This rule matches windows but has no effect — set a layout, Desktop, initial container primary span, or minimum size."
     }
 
     var isValid: Bool {
@@ -317,7 +317,7 @@ enum AppRuleDraftValidation {
         }
         switch rule.scratchpadConflict {
         case .assignToWorkspace:
-            return "Choose a scratchpad or a workspace, not both"
+            return "Choose a scratchpad or a Desktop, not both"
         case .tileLayout:
             return "Scratchpad windows float, so the layout can't be Tile"
         case nil:

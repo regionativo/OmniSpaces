@@ -22,9 +22,9 @@ struct ShellIslandEditorForm: View {
                 Section("Automatic Content") {
                     Label("Focus Ribbon", systemImage: "rectangle.3.group")
                     Text(
-                        "Shows the focused app, workspace, and windows automatically. It expands as you switch workspaces or focus Niri windows."
+                        "Shows the focused app, Desktop, and windows automatically. It expands as you switch Desktops or focus Niri windows."
                     )
-                    Button("Edit Workspaces…") { navigation.request(SettingsRoute(section: .workspaces)) }
+                    Button("Edit Desktops…") { navigation.request(SettingsRoute(section: .workspaces)) }
                 }
                 styleAppearance
                 Section("Interaction") {

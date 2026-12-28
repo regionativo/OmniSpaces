@@ -218,7 +218,7 @@ final class StatusBarLayoutTests: XCTestCase {
                     workspaceLabel: "Code", focusedAppName: "Xcode",
                     isRecording: true, isSecureInputActive: true, layout: layout
                 ),
-                "Recording diagnostics, Secure Input is on, Workspace Code, Focused app Xcode, " + name
+                "Recording diagnostics, Secure Input is on, Desktop Code, Focused app Xcode, " + name
             )
         }
     }
@@ -268,7 +268,7 @@ final class StatusBarLayoutTests: XCTestCase {
         reconciler.reconcileNow()
         XCTAssertTrue(reconciler.appliedScene.bars.isEmpty)
         XCTAssertEqual(button.title, " Review")
-        XCTAssertEqual(button.accessibilityValue() as? String, "Workspace Review")
+        XCTAssertEqual(button.accessibilityValue() as? String, "Desktop Review")
     }
 
     func testBarAndWindowSubscriptionsStillProjectBarsWithOnlyTheStatusItemVisible() async throws {

@@ -21,7 +21,7 @@ struct WindowSwitcherSettingsTab: View {
                 if settings.windowSwitcher.enabled {
                     shortcutControls
                     SettingsCaption(
-                        "Each shortcut opens its assigned workspace scope. Last Used Scope remembers your choice."
+                        "Each shortcut opens its assigned Desktop scope. Last Used Scope remembers your choice."
                     )
                     Picker("Window Order", selection: Bindable(settings.windowSwitcher).order) {
                         Text("Omni Layout").tag(WindowSwitcherOrder.omniLayout)
@@ -64,9 +64,9 @@ struct WindowSwitcherSettingsTab: View {
             }
         if settings.windowSwitcher.commandTab == .remembered || settings.windowSwitcher.optionTab == .remembered {
             Picker("Remembered Scope", selection: Bindable(settings.windowSwitcher).scope) {
-                Text("All Workspaces").tag(WindowSwitcherScope.allWorkspaces)
-                Text("Visible Workspaces").tag(WindowSwitcherScope.visibleWorkspaces)
-                Text("Active Workspace").tag(WindowSwitcherScope.activeWorkspace)
+                Text("All Desktops").tag(WindowSwitcherScope.allWorkspaces)
+                Text("Visible Desktops").tag(WindowSwitcherScope.visibleWorkspaces)
+                Text("Active Desktop").tag(WindowSwitcherScope.activeWorkspace)
             }
             .settingsField(.windowSwitcherScope)
         }
@@ -77,9 +77,9 @@ struct WindowSwitcherSettingsTab: View {
         selection: Binding<WindowSwitcherShortcutScope>
     ) -> some View {
         Picker(title, selection: selection) {
-            Text("Active Workspace").tag(WindowSwitcherShortcutScope.activeWorkspace)
-            Text("Visible Workspaces").tag(WindowSwitcherShortcutScope.visibleWorkspaces)
-            Text("All Workspaces").tag(WindowSwitcherShortcutScope.allWorkspaces)
+            Text("Active Desktop").tag(WindowSwitcherShortcutScope.activeWorkspace)
+            Text("Visible Desktops").tag(WindowSwitcherShortcutScope.visibleWorkspaces)
+            Text("All Desktops").tag(WindowSwitcherShortcutScope.allWorkspaces)
             Text("Last Used Scope").tag(WindowSwitcherShortcutScope.remembered)
             Text("Disabled").tag(WindowSwitcherShortcutScope.disabled)
         }

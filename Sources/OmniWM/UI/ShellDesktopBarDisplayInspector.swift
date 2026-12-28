@@ -89,7 +89,7 @@ struct ShellDesktopBarDisplayInspector: View {
                     step: 10,
                     format: { "\(Int($0)) px" }
                 )
-                .help("Width of the zone next to the notch that the focused workspace stays centered in")
+                .help("Width of the zone next to the notch that the focused Desktop stays centered in")
                 if editor.barSettings.resolved(for: monitor).notchMode == .fillLeftOfNotch {
                     FillLeftOfNotchWidthRows(
                         width: binding(
@@ -154,13 +154,13 @@ struct ShellDesktopBarDisplayInspector: View {
                 setting: ("showItemBackgrounds", \.showItemBackgrounds),
                 fallback: inherited.showItemBackgrounds
             )
-            .help("Show material backgrounds behind workspace groups, floating windows, scratchpad, and stats.")
+            .help("Show material backgrounds behind Desktop groups, floating windows, scratchpad, and stats.")
             toggle(
                 "Show Accent Highlights",
                 setting: ("showAccentHighlights", \.showAccentHighlights),
                 fallback: inherited.showAccentHighlights
             )
-            .help("Show the focused-workspace outline and focused-icon accent glow.")
+            .help("Show the focused-Desktop outline and focused-icon accent glow.")
         }
         Section("Desktop Bar Behavior") {
             toggle(
@@ -172,7 +172,7 @@ struct ShellDesktopBarDisplayInspector: View {
                 SettingsCaption("Display settings are saved while the global Desktop Bar is off.")
             }
             toggle(
-                "Show Workspace Labels",
+                "Show Desktop Labels",
                 setting: ("showLabels", \.showLabels),
                 fallback: inherited.showLabels
             )
@@ -186,9 +186,9 @@ struct ShellDesktopBarDisplayInspector: View {
                 setting: ("deduplicateAppIcons", \.deduplicateAppIcons),
                 fallback: inherited.deduplicateAppIcons
             )
-            .help("Group workspace windows by app with badge counts; scratchpad pills always group by app")
+            .help("Group Desktop windows by app with badge counts; scratchpad pills always group by app")
             toggle(
-                "Hide Empty Workspaces",
+                "Hide Empty Desktops",
                 setting: ("hideEmptyWorkspaces", \.hideEmptyWorkspaces),
                 fallback: inherited.hideEmptyWorkspaces
             )

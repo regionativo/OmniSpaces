@@ -148,7 +148,7 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         XCTAssertFalse(NativeSpaceWorkspaceLink.switchToDesktop(of: ws2, controller))
 
         XCTAssertEqual(keys.pressed, [])
-        XCTAssertEqual(keys.notices, ["Workspace 2 has no Desktop. Add one in Mission Control."])
+        XCTAssertEqual(keys.notices, ["There is no Desktop 2. Add one in Mission Control."])
     }
 
     func testNextAndPreviousPressControlArrows() {
@@ -586,13 +586,13 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         XCTAssertFalse(try offersMoveHere(ws2))
         XCTAssertTrue(try offersMoveHere(other))
         XCTAssertEqual(try moves(window), [
-            .submenu("Move to Workspace", [
+            .submenu("Move to Desktop", [
                 .header("Second"), .action("3", .moveWindowsToWorkspace([window], other))
             ]),
             .submenu("Move to Monitor", [.action("Second", .moveWindowsToMonitor([window], monitors[1].id))])
         ])
         XCTAssertEqual(try moves(hidden), [
-            .submenu("Move to Workspace", [], isEnabled: false),
+            .submenu("Move to Desktop", [], isEnabled: false),
             .submenu("Move to Monitor", [], isEnabled: false)
         ])
         XCTAssertEqual(controller.workspaceBarWindowMenuTarget(for: hidden, title: "H")?.canSummon, false)

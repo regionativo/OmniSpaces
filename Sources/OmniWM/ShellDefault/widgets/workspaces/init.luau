@@ -299,7 +299,7 @@ local function marker(ctx: Context, workspace: BarWorkspace, style: BarStyle, m:
             elseif minimal or (m.capsule and focused) then "foreground"
             else labelColor(style, focused),
         maxWidth = m.vertical and m.item - 4 or nil, target = "workspace " .. workspace.id,
-        help = "Focus workspace " .. workspace.name }
+        help = "Focus Desktop " .. workspace.name }
     if utf8.len(workspace.name) <= 2 then
         return ui.stack{
             w = m.vertical and m.item - 4 or (utf8.len(workspace.name) == 1 and 16 or 28) * m.scale,
@@ -367,7 +367,7 @@ local function workspacePill(ctx: Context, workspace: BarWorkspace, bar: Bar, m:
         mark, markWidth = marker(ctx, workspace, style, m, occupied)
         if mark.target == nil and not (mark[1] and mark[1].target) then
             mark.target = "workspace " .. workspace.id
-            mark.help = "Focus workspace " .. workspace.name
+            mark.help = "Focus Desktop " .. workspace.name
         end
         children[#children + 1] = mark
         sizes[#children] = extent(mark, m.vertical) or false

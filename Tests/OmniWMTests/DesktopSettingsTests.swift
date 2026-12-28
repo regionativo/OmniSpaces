@@ -47,6 +47,13 @@ final class DesktopSettingsTests: XCTestCase {
         XCTAssertEqual(Set(SettingsSearchIndex.entries.map(\.id)).count, SettingsSearchIndex.entries.count)
     }
 
+    func testOmniWMsNameForADesktopStillFindsSettingsAndActions() throws {
+        XCTAssertTrue(SettingsSearchIndex.results(for: "Workspace Pills").contains { $0.title == "Desktop Pills" })
+        let action = try XCTUnwrap(ActionCatalog.spec(for: "switchWorkspace.0"))
+        XCTAssertEqual(action.title, "Switch to Desktop 1")
+        XCTAssertTrue(action.searchTerms.contains("Switch to Workspace 1"))
+    }
+
     func testTheFocusBorderFadeIsLeftOutWithDesktops() {
         XCTAssertTrue(SettingsSearchIndex.results(for: "Fade In Focus Border").contains {
             $0.route.anchor == "Fade In Focus Border"

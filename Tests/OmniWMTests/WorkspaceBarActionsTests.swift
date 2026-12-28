@@ -1083,7 +1083,7 @@ final class WorkspaceBarActionsTests: XCTestCase {
         XCTAssertTrue(controller.statusBarRefreshIsEnabled)
         XCTAssertTrue(WorldView(controller: controller).barSurfaces().isEmpty)
         XCTAssertEqual(button.title, "")
-        XCTAssertEqual(button.accessibilityValue() as? String, "Focused workspace 1")
+        XCTAssertEqual(button.accessibilityValue() as? String, "Focused Desktop 1")
         let single = try XCTUnwrap(button.image)
         XCTAssertFalse(single.isTemplate)
         statusBar.refreshWorkspaces()
@@ -1091,30 +1091,30 @@ final class WorkspaceBarActionsTests: XCTestCase {
 
         options.showAllMonitors = true
         statusBar.refreshWorkspaces()
-        XCTAssertEqual(button.accessibilityValue() as? String, "Focused workspace 1, Workspace 3")
+        XCTAssertEqual(button.accessibilityValue() as? String, "Focused Desktop 1, Desktop 3")
         XCTAssertGreaterThan(try XCTUnwrap(button.image).size.width, single.size.width)
 
         XCTAssertTrue(manager.setInteractionMonitor(fixture.sideMonitor.id))
-        XCTAssertEqual(button.accessibilityValue() as? String, "Workspace 1, Focused workspace 3")
+        XCTAssertEqual(button.accessibilityValue() as? String, "Desktop 1, Focused Desktop 3")
         XCTAssertEqual(controller.commandHandler.setWorkspaceLayout(.dwindle), .executed)
-        XCTAssertEqual(button.accessibilityValue() as? String, "Workspace 1, Focused workspace 3, Dwindle")
+        XCTAssertEqual(button.accessibilityValue() as? String, "Desktop 1, Focused Desktop 3, Dwindle")
 
         let badged = try XCTUnwrap(button.image)
         options.showLayout = true
         statusBar.refreshWorkspaces()
         XCTAssertTrue(button.image === badged)
-        XCTAssertEqual(button.accessibilityValue() as? String, "Workspace 1, Focused workspace 3, Dwindle")
+        XCTAssertEqual(button.accessibilityValue() as? String, "Desktop 1, Focused Desktop 3, Dwindle")
         XCTAssertTrue(manager.setInteractionMonitor(fixture.mainMonitor.id))
         XCTAssertEqual(
             button.accessibilityValue() as? String,
-            "Focused workspace 1, Workspace 3, Dwindle, " + LayoutType.niri.localizedDisplayName
+            "Focused Desktop 1, Desktop 3, Dwindle, " + LayoutType.niri.localizedDisplayName
         )
         XCTAssertTrue(manager.setInteractionMonitor(fixture.sideMonitor.id))
         options.showStateBadges = false
         statusBar.refreshWorkspaces()
         XCTAssertEqual(
             button.accessibilityValue() as? String,
-            "Workspace 1, Focused workspace 3, " + LayoutType.dwindle.localizedDisplayName
+            "Desktop 1, Focused Desktop 3, " + LayoutType.dwindle.localizedDisplayName
         )
         options.showStateBadges = true
         options.showLayout = false
@@ -1129,7 +1129,7 @@ final class WorkspaceBarActionsTests: XCTestCase {
         reconciler.reconcileNow()
         XCTAssertEqual(
             button.accessibilityValue() as? String,
-            "Workspace 1, Focused workspace 3, Dwindle, Floating window"
+            "Desktop 1, Focused Desktop 3, Dwindle, Floating window"
         )
 
         let token = WindowToken(pid: pid, windowId: windowId)
@@ -1139,26 +1139,26 @@ final class WorkspaceBarActionsTests: XCTestCase {
         )
         XCTAssertEqual(reconciler.pendingReconcileScope, .borderOnly)
         reconciler.reconcileNow()
-        XCTAssertEqual(button.accessibilityValue() as? String, "Workspace 1, Focused workspace 3, Dwindle")
+        XCTAssertEqual(button.accessibilityValue() as? String, "Desktop 1, Focused Desktop 3, Dwindle")
 
         manager.setHiddenState(nil, for: token)
         XCTAssertEqual(reconciler.pendingReconcileScope, .borderOnly)
         reconciler.reconcileNow()
         XCTAssertEqual(
             button.accessibilityValue() as? String,
-            "Workspace 1, Focused workspace 3, Dwindle, Floating window"
+            "Desktop 1, Focused Desktop 3, Dwindle, Floating window"
         )
 
         options.showStateBadges = false
         statusBar.refreshWorkspaces()
-        XCTAssertEqual(button.accessibilityValue() as? String, "Workspace 1, Focused workspace 3")
+        XCTAssertEqual(button.accessibilityValue() as? String, "Desktop 1, Focused Desktop 3")
 
         options.pillStyle = false
         options.showWorkspaceName = true
         statusBar.refreshWorkspaces()
         XCTAssertEqual(button.title, " 3")
         XCTAssertEqual(button.imagePosition, .noImage)
-        XCTAssertEqual(button.accessibilityValue() as? String, "Workspace 3")
+        XCTAssertEqual(button.accessibilityValue() as? String, "Desktop 3")
         await WindowAdmissionTestSupport.drainLayoutRefreshes(controller)
     }
 

@@ -24,11 +24,11 @@ extension CatalogPackage {
     static func capabilityLines(kind: CatalogKind, capabilities: CatalogCapabilities) -> [String] {
         var lines: [String] = switch kind {
         case .style: [
-                "Window and workspace actions",
+                "Window and Desktop actions",
                 "Clipboard and files you pick or drop",
                 "Opens links"
             ]
-        case .widget: ["Window and workspace actions"]
+        case .widget: ["Window and Desktop actions"]
         case .app: ["Opens its own window"]
         case .palette: ["Colors only"]
         case .flex: [

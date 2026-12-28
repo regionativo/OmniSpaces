@@ -64,7 +64,7 @@ final class ActionCatalogLookupTests: XCTestCase {
 
     func testCanonicalEnglishTitlesStayIndependentOfCurrentCatalogLanguage() {
         XCTAssertEqual(ActionCatalog.spec(for: .focus(.left))?.title, "Focus Left")
-        XCTAssertEqual(ActionCatalog.spec(for: .workspace(.switchTo(1)))?.title, "Switch to Workspace 2")
+        XCTAssertEqual(ActionCatalog.spec(for: .workspace(.switchTo(1)))?.title, "Switch to Desktop 2")
     }
 
     func testClarifiedTitlesNameTheirActualTargetsAndDirection() {
@@ -84,7 +84,7 @@ final class ActionCatalogLookupTests: XCTestCase {
             (.monitorFocus(.last), "Focus Last Active Monitor"),
             (.fullscreen(.managed), "Toggle OmniSpaces Fullscreen"),
             (.column(.toggleTabbed), "Toggle Tabbed Mode for Focused Column"),
-            (.workspace(.moveTo(1)), "Move Focused Window to Workspace 2")
+            (.workspace(.moveTo(1)), "Move Focused Window to Desktop 2")
         ]
 
         for (command, expectedTitle) in cases {

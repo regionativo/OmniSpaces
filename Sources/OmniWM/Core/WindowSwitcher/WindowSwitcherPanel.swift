@@ -204,17 +204,17 @@ final class WindowSwitcherPanel: NSPanel {
 
     private func layoutFooter(content: Content, selectedIndex: Int, width: CGFloat) {
         let scopeTitle = switch content.scope {
-        case .activeWorkspace: "Active Workspace"
-        case .visibleWorkspaces: "Visible Workspaces"
-        case .allWorkspaces: "All Workspaces"
+        case .activeWorkspace: "Active Desktop"
+        case .visibleWorkspaces: "Visible Desktops"
+        case .allWorkspaces: "All Desktops"
         }
         let scopeButton = NSButton(title: scopeTitle, target: self, action: #selector(cycleScope))
         scopeButton.bezelStyle = .rounded
-        scopeButton.toolTip = "Press S to change workspace scope"
+        scopeButton.toolTip = "Press S to change Desktop scope"
         effectView.addSubview(scopeButton)
         let count = NSTextField(
             labelWithString: content.items.isEmpty
-                ? "No windows in this workspace"
+                ? "No windows on this Desktop"
                 : "\(selectedIndex + 1) of \(content.items.count)"
         )
         count.alignment = .right
@@ -228,7 +228,7 @@ final class WindowSwitcherPanel: NSPanel {
     }
 
     private func layoutEmptyState(size: CGSize) {
-        let message = NSTextField(wrappingLabelWithString: "No windows in this workspace")
+        let message = NSTextField(wrappingLabelWithString: "No windows on this Desktop")
         message.alignment = .center
         message.textColor = .secondaryLabelColor
         message.frame = CGRect(x: 16, y: size.height / 2 - 20, width: size.width - 32, height: 40)

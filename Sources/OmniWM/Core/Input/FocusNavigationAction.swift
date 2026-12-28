@@ -54,8 +54,8 @@ extension FocusNavigationAction {
         case .windowBottom: "Focus Last Window in Column"
         case .windowDownOrTop: "Focus Next Window (Wrap)"
         case .windowUpOrBottom: "Focus Previous Window (Wrap)"
-        case .windowOrWorkspaceDown: "Focus Window or Workspace Down"
-        case .windowOrWorkspaceUp: "Focus Window or Workspace Up"
+        case .windowOrWorkspaceDown: "Focus Window or Desktop Down"
+        case .windowOrWorkspaceUp: "Focus Window or Desktop Up"
         case .previous,
              .downOrLeft,
              .upOrRight,

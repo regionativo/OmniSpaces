@@ -114,11 +114,11 @@ extension CommandPaletteController {
         case .summoned:
             "Window summoned right."
         case .movedToWorkspace:
-            "Window moved to the empty workspace."
+            "Window moved to the empty Desktop."
         case .moveFailed:
-            "Could not move this window into the empty workspace. Press Enter to focus it instead."
+            "Could not move this window to the empty Desktop. Press Enter to focus it instead."
         case .noAnchor:
-            "This workspace is not empty. Focus a managed window here before using Shift-Enter."
+            "This Desktop is not empty. Focus a managed window here before using Shift-Enter."
         case .selfSummon:
             "A window cannot be summoned beside itself. Choose a different marked window."
         case .hiddenTarget:
@@ -162,7 +162,7 @@ extension CommandPaletteController {
         guard let anchor = focusSession.summonAnchor,
               wmController.workspaceManager.entry(for: anchor.token) != nil
         else {
-            return "Summon right is unavailable. Focus a managed window in the active workspace first."
+            return "Summon right is unavailable. Focus a managed window on the active Desktop first."
         }
         return "This window cannot be summoned right now. Press Enter to focus it instead."
     }

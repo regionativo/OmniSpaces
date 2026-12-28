@@ -136,9 +136,9 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
         case .moveMouseToFocusedWindow:
             "Moves the pointer into a window after OmniSpaces navigation changes focus. It stays put if already inside or the pointer caused the focus."
         case .focusFollowsWindowToMonitor:
-            "After moving a window or column to another workspace, switches there and keeps it focused. When off, you stay in the source workspace."
+            "After moving a window or column to another Desktop, switches there and keeps it focused. When off, you stay on the source Desktop."
         case .moveCrossesMonitorAtEdge:
-            "At a workspace edge, Move Window sends the focused window left, right, up, or down to the adjacent routed display and follows it."
+            "At a Desktop edge, Move Window sends the focused window left, right, up, or down to the adjacent routed display and follows it."
         case .mouseWarpEnabled:
             "Moves the pointer across matching display edges using OmniSpaces’ Routing Arrangement. Available only with multiple displays."
         case .hiddenBarEnabled:

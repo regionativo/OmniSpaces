@@ -21,8 +21,8 @@ extension WindowMovementAction {
         switch self {
         case .down: "Move Window to Next Position"
         case .up: "Move Window to Previous Position"
-        case .downOrToWorkspaceDown: "Move Window Down or to Workspace Down"
-        case .upOrToWorkspaceUp: "Move Window Up or to Workspace Up"
+        case .downOrToWorkspaceDown: "Move Window Down or to Desktop Down"
+        case .upOrToWorkspaceUp: "Move Window Up or to Desktop Up"
         case .consumeOrExpelLeft: "Consume or Expel Window Left"
         case .consumeOrExpelRight: "Consume or Expel Window Right"
         case .consumeIntoColumn: "Pull Top Window from Next Column into Focused Column"

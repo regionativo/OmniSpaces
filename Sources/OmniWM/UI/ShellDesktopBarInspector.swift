@@ -136,7 +136,7 @@ struct ShellDesktopBarInspector: View {
                         step: 10,
                         format: { "\(Int($0)) px" }
                     )
-                    .help("Width of the zone next to the notch that the focused workspace stays centered in")
+                    .help("Width of the zone next to the notch that the focused Desktop stays centered in")
                 }
                 if fillsLeftOfNotch {
                     FillLeftOfNotchWidthRows(
@@ -200,7 +200,7 @@ struct ShellDesktopBarInspector: View {
             )
             .disabled(bar.resolvedNotificationBadges == .off)
             Toggle(
-                "Show Workspace Labels",
+                "Show Desktop Labels",
                 isOn: binding("showLabels", value: style?.settings.showLabels ?? bar.showLabels)
             )
             Toggle("Show Floating Windows", isOn: binding(
@@ -209,8 +209,8 @@ struct ShellDesktopBarInspector: View {
             Toggle("Deduplicate App Icons", isOn: binding(
                 "deduplicateAppIcons", value: style?.settings.deduplicateAppIcons ?? bar.deduplicateAppIcons
             ))
-            .help("Group workspace windows by app with badge counts; scratchpad pills always group by app")
-            Toggle("Hide Empty Workspaces", isOn: binding(
+            .help("Group Desktop windows by app with badge counts; scratchpad pills always group by app")
+            Toggle("Hide Empty Desktops", isOn: binding(
                 "hideEmptyWorkspaces", value: style?.settings.hideEmptyWorkspaces ?? bar.hideEmptyWorkspaces
             ))
             Toggle("Automatically hide and show the Desktop Bar", isOn: binding(

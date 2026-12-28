@@ -130,7 +130,7 @@ extension NativeSpaceWorkspaceLink {
         else {
             let name = controller.workspaceManager.descriptor(for: workspaceId)?.name ?? "?"
             log.notice("workspace \(name) has no Desktop")
-            showNotice("Workspace \(name) has no Desktop. Add one in Mission Control.", controller)
+            showNotice("There is no Desktop \(name). Add one in Mission Control.", controller)
             return false
         }
         let number = target.desktopNumber

@@ -205,7 +205,8 @@ enum ActionCatalog {
             id: id,
             command: command,
             title: title,
-            keywords: uniqueTerms(keywords + [title, id]),
+            // OmniSpaces: OmniWM's name for a Desktop still finds the action.
+            keywords: uniqueTerms(keywords + [title, id, title.replacing("Desktop", with: "Workspace")]),
             category: category,
             visibility: visibility,
             layoutCompatibility: compatibility(for: command),

@@ -217,7 +217,7 @@ struct RuleWindowBehaviorSection: View {
                 "Settings left on Automatic or off can come from other rules that match the same window."
             )
 
-            Toggle("Assign to Workspace", isOn: assignToWorkspaceEnabled)
+            Toggle("Assign to Desktop", isOn: assignToWorkspaceEnabled)
                 .onChange(of: draft.assignToWorkspaceEnabled) { _, enabled in
                     guard enabled else { return }
                     seedWorkspaceIfNeeded()
@@ -230,7 +230,7 @@ struct RuleWindowBehaviorSection: View {
             }
 
             if draft.assignToWorkspaceEnabled {
-                Picker("Workspace", selection: $draft.assignToWorkspace) {
+                Picker("Desktop", selection: $draft.assignToWorkspace) {
                     ForEach(workspaceNames, id: \.self) { name in
                         Text(name).tag(name)
                     }
@@ -244,7 +244,7 @@ struct RuleWindowBehaviorSection: View {
                 if workspaceNames.isEmpty {
                     SettingsCaption("No workspaces configured. Add workspaces in Settings.")
                 } else if isWorkspaceMissing {
-                    Text("Workspace \"\(draft.assignToWorkspace)\" no longer exists. Pick another.")
+                    Text("Desktop \"\(draft.assignToWorkspace)\" no longer exists. Pick another.")
                         .font(.caption)
                         .foregroundStyle(.orange)
                 }

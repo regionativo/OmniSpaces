@@ -517,7 +517,7 @@ final class AppRuleTests: XCTestCase {
         draft.assignToWorkspaceEnabled = true
         draft.assignToWorkspace = "3"
 
-        XCTAssertEqual(draft.scratchpadError, "Choose a scratchpad or a workspace, not both")
+        XCTAssertEqual(draft.scratchpadError, "Choose a scratchpad or a Desktop, not both")
         XCTAssertFalse(draft.isValid)
     }
 

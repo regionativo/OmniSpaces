@@ -278,7 +278,7 @@ private struct GlobalNiriSettingsSection: View {
             LayoutHistoryHotkeyRow(actionId: "redo", anchor: "Redo", settings: settings, controller: controller)
 
             SettingsCaption(
-                "Undo takes back the last change to the windows in this workspace, such as a move, a stack, a resize or tabs, up to 20 changes. Redo puts it back."
+                "Undo takes back the last change to the windows on this Desktop, such as a move, a stack, a resize or tabs, up to 20 changes. Redo puts it back."
             )
         }
 
@@ -471,10 +471,10 @@ private struct NiriKeptSizesSettingsSection: View {
             )
 
             Toggle(
-                "Keep Sizes When Moving a Workspace to Another Display",
+                "Keep Sizes When Moving a Desktop to Another Display",
                 isOn: Bindable(settings.niri).keepSizesOnDisplayMove
             )
-            .id("Keep Sizes When Moving a Workspace to Another Display")
+            .id("Keep Sizes When Moving a Desktop to Another Display")
             .settingsField(.niriKeepSizesOnDisplayMove)
             .onChange(of: settings.niri.keepSizesOnDisplayMove) {
                 controller.applyNiriStripPolicies()

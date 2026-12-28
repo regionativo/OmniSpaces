@@ -45,15 +45,15 @@ struct MenuBarSettingsPage: View {
                                 controller.refreshStatusBar()
                                 controller.requestWorkspaceBarRefresh()
                             }
-                        Toggle("Show Workspace", isOn: Bindable(settings.statusBar).showWorkspaceName)
-                            .id("Show Workspace")
+                        Toggle("Show Current Desktop", isOn: Bindable(settings.statusBar).showWorkspaceName)
+                            .id("Show Current Desktop")
                             .settingsField(.statusBarShowWorkspaceName)
                             .onChange(of: settings.statusBar.showWorkspaceName) { _, _ in
                                 controller.refreshStatusBar()
                             }
                             .disabled(settings.statusBar.pillStyle)
-                        Toggle("Workspace Pills", isOn: Bindable(settings.statusBar).pillStyle)
-                            .id("Workspace Pills")
+                        Toggle("Desktop Pills", isOn: Bindable(settings.statusBar).pillStyle)
+                            .id("Desktop Pills")
                             .settingsField(.statusBarPillStyle)
                             .onChange(of: settings.statusBar.pillStyle) { _, _ in
                                 controller.refreshStatusBar()
@@ -65,8 +65,8 @@ struct MenuBarSettingsPage: View {
                                 controller.refreshStatusBar()
                             }
                             .disabled(!settings.statusBar.pillStyle)
-                        Toggle("Show Workspace State Badges", isOn: Bindable(settings.statusBar).showStateBadges)
-                            .id("Show Workspace State Badges")
+                        Toggle("Show Desktop State Badges", isOn: Bindable(settings.statusBar).showStateBadges)
+                            .id("Show Desktop State Badges")
                             .settingsField(.statusBarShowStateBadges)
                             .onChange(of: settings.statusBar.showStateBadges) { _, _ in
                                 controller.refreshStatusBar()
@@ -97,7 +97,7 @@ struct MenuBarSettingsPage: View {
                             }
                             .disabled(!settings.statusBar.showsWorkspace && !settings.statusBar.showLayout)
                         SettingsCaption(
-                            "Controls OmniSpaces’ item in the macOS menu bar. Show Layout adds the active workspace’s layout to the macOS status item and OmniSpaces buttons on OmniShell bars. Show Workspace adds the active workspace and enables the app name\(DesktopSettings.isActive ? " option" : " and number options")."
+                            "Controls OmniSpaces’ item in the macOS menu bar. Show Layout adds the active Desktop’s layout to the macOS status item and OmniSpaces buttons on OmniShell bars. Show Current Desktop adds the active Desktop and enables the app name\(DesktopSettings.isActive ? " option" : " and number options")."
                         )
                     }
                     .id("Status Bar")

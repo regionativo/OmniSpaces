@@ -48,7 +48,7 @@ struct StatusBarWorkspacePill: Equatable {
     let badges: [Badge]
 
     var accessibilityText: String {
-        ([isFocused ? "Focused workspace \(label)" : "Workspace \(label)"] + badges.map(\.accessibilityText))
+        ([isFocused ? "Focused Desktop \(label)" : "Desktop \(label)"] + badges.map(\.accessibilityText))
             .joined(separator: ", ")
     }
 

@@ -36,7 +36,7 @@ final class StatusItemClickRoutingTests: XCTestCase {
                 isRecording: true,
                 isSecureInputActive: false
             ),
-            "Recording diagnostics, Workspace Code, Focused app Xcode"
+            "Recording diagnostics, Desktop Code, Focused app Xcode"
         )
         XCTAssertEqual(
             StatusBarController.statusButtonAccessibilityValue(
@@ -45,7 +45,7 @@ final class StatusItemClickRoutingTests: XCTestCase {
                 isRecording: false,
                 isSecureInputActive: true
             ),
-            "Secure Input is on, Workspace Code"
+            "Secure Input is on, Desktop Code"
         )
     }
 

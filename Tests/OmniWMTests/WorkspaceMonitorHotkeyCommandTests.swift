@@ -42,13 +42,13 @@ final class WorkspaceMonitorHotkeyCommandTests: XCTestCase {
                 (
                     .workspace(.switchSlot(slot)),
                     "switchWorkspaceSlot.\(slot)",
-                    "Switch to Workspace Slot \(slot)",
+                    "Switch to Desktop Slot \(slot)",
                     .workspace(.switchSlot)
                 ),
                 (
                     .workspace(.moveToSlot(slot)),
                     "moveToWorkspaceSlot.\(slot)",
-                    "Move Focused Window to Workspace Slot \(slot)",
+                    "Move Focused Window to Desktop Slot \(slot)",
                     .workspace(.moveToSlot)
                 )
             ]

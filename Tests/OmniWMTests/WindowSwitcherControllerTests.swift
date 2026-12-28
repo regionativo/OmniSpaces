@@ -264,12 +264,12 @@ final class WindowSwitcherControllerTests: XCTestCase {
         fixture.switcher.handle(.begin(reverse: false))
 
         let panel = try XCTUnwrap(fixture.registry.visibleWindows().first as? WindowSwitcherPanel)
-        XCTAssertTrue(buttonTitles(in: try XCTUnwrap(panel.contentView)).contains("Visible Workspaces"))
+        XCTAssertTrue(buttonTitles(in: try XCTUnwrap(panel.contentView)).contains("Visible Desktops"))
 
         fixture.switcher.handle(.cycleScope)
 
         XCTAssertEqual(fixture.controller.settings.windowSwitcher.scope, .allWorkspaces)
-        XCTAssertTrue(buttonTitles(in: try XCTUnwrap(panel.contentView)).contains("All Workspaces"))
+        XCTAssertTrue(buttonTitles(in: try XCTUnwrap(panel.contentView)).contains("All Desktops"))
     }
 
     func testHiddenSwitcherRefreshDoesNotPinRetainedPreviews() async throws {

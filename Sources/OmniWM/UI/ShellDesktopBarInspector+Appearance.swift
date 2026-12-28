@@ -43,7 +43,7 @@ extension ShellDesktopBarInspector {
             Toggle("Show Item Backgrounds", isOn: binding(
                 "showItemBackgrounds", value: style?.settings.showItemBackgrounds ?? bar.showItemBackgrounds
             ))
-            .help("Show material backgrounds behind workspace groups, floating windows, scratchpad, and stats.")
+            .help("Show material backgrounds behind Desktop groups, floating windows, scratchpad, and stats.")
             Toggle("Solid Black Background", isOn: binding(
                 "solidBlackBackground", value: style?.settings.solidBlackBackground ?? bar.solidBlackBackground
             ))
@@ -51,7 +51,7 @@ extension ShellDesktopBarInspector {
             Toggle("Show Accent Highlights", isOn: binding(
                 "showAccentHighlights", value: style?.settings.showAccentHighlights ?? bar.showAccentHighlights
             ))
-            .help("Show the focused-workspace outline and focused-icon accent glow.")
+            .help("Show the focused-Desktop outline and focused-icon accent glow.")
             Toggle("Custom Accent Color", isOn: Binding(
                 get: { style?.accentColor != nil },
                 set: { editor.set($0 ? style?.accentColor ?? defaultAccentColor : nil, key: "accentColor") }
