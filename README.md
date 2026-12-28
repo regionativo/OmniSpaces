@@ -13,10 +13,8 @@ It is an unofficial fork of [OmniWM](https://github.com/OmniNull/OmniWM), which 
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset=".github/omnispaces/desktops-dark.png">
   <source media="(prefers-reduced-motion: reduce)" srcset=".github/omnispaces/desktops-light.png">
   <source media="(prefers-color-scheme: dark)" srcset=".github/omnispaces/demo-dark.gif">
-  <img src=".github/omnispaces/demo-light.gif" alt="An animated drawing of Desktops with numbered workspaces under them. A Desktop is added and gets a number, a window is dragged to it, the Desktops are reordered and only their numbers change, the current workspace moves to Desktop 4, and an app goes full screen without taking a number." width="100%">
+  <img src=".github/omnispaces/demo-light.gif" alt="Desktops with their numbered workspaces under them. A Desktop is added and gets a number, a window is dragged to it, the Desktops are reordered and only their numbers change, the current workspace moves to Desktop 4, and an app goes full screen without taking a number." width="100%">
 </picture>
-
-<sub>A drawing, not a screen recording.</sub>
 
 | In macOS | In OmniSpaces |
 | --- | --- |
@@ -71,4 +69,4 @@ OmniSpaces exists because of [OmniWM](https://github.com/OmniNull/OmniWM), by [B
 
 The changes in this fork were built with a lot of help from Claude.
 
-Licensed under [GPL-2.0](LICENSE), like OmniWM. The drawings are set in Anton and JetBrains Mono, both under the SIL Open Font License.
+Licensed under [GPL-2.0](LICENSE), like OmniWM. The images are set in Anton and JetBrains Mono, both under the SIL Open Font License.
