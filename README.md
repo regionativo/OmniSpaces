@@ -7,6 +7,9 @@ OmniSpaces is a tiling window manager for macOS where **every native Desktop is 
 
 It is an unofficial fork of [OmniWM](https://github.com/OmniNull/OmniWM), which does the tiling, the bar and nearly everything else. It is not made or supported by OmniWM's author.
 
+> [!WARNING]
+> **This is a work in progress, and your mileage may vary.** Things can change or break at any time, so use it at your own discretion. It follows OmniWM's releases today, but there may come a point where it stops and goes its own way. Credit to OmniWM will always stay.
+
 ## 01 · What it does
 
 <picture>
