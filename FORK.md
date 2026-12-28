@@ -48,6 +48,14 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   "Move All Windows to Workspace" is left out of the bar's workspace menu and refused over IPC:
   macOS 27 lets no app move windows between Desktops, so it would only change OmniWM's records.
 
+## Taking a new OmniWM release
+
+`Scripts/omnispaces_update.py` merges the newest OmniWM release on a branch in its own worktree, lists
+the files both projects changed, then builds, tests and checks the style there. After a clash or a
+failure, fix it in that worktree and run the same command again. Try the result, then
+`Scripts/omnispaces_update.py finish` moves `native-spaces` to it and tags it, for example
+`v0.9.8-spaces.1`. It never pushes. Canary builds are ignored, and `README.md` always stays ours.
+
 ## A possible path: trimming features
 
 Nothing has been removed, and nothing is planned. One day the fork may drop features it does not use
