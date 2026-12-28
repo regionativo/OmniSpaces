@@ -3,6 +3,12 @@
   <img src=".github/omnispaces/header-light.png" alt="OmniSpaces. Every Desktop is a workspace. An independent fork of OmniWM, based on 0.9.7." width="100%">
 </picture>
 
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/omnispaces/badge-macos-dark.png"><img src=".github/omnispaces/badge-macos-light.png" alt="macOS 27 or later" height="30"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/omnispaces/badge-silicon-dark.png"><img src=".github/omnispaces/badge-silicon-light.png" alt="Apple Silicon only" height="30"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/omnispaces/badge-claude-dark.png"><img src=".github/omnispaces/badge-claude-light.png" alt="Claude assisted" height="30"></picture>
+</p>
+
 OmniSpaces is a tiling window manager for macOS where **every native Desktop is a workspace**. Add, reorder and switch Desktops in Mission Control as you always have, and the tiling follows.
 
 It is an independent fork of [OmniWM](https://github.com/OmniNull/OmniWM), which does the tiling, the bar and nearly everything else. It is not made or supported by OmniWM's author.
