@@ -153,6 +153,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         controller.workspaceBarManager.menuBarHold = menuBarHold
         controller.workspaceBarManager.installNativeObservers()
+        controller.demoMode.recoverAtLaunch()
         controller.applyPersistedSettings(settings)
         controller.surfaceReconciler.replayInactiveDimmingRecords()
         controller.shellAppCatalog.startObserving()

@@ -82,12 +82,24 @@ final class StatusMenuModel {
         refreshCLIStatus()
     }
 
+    var isDemoModeOn: Bool {
+        controller?.demoMode.isOn == true
+    }
+
+    // Demo Mode always shows its own control: it is the way back.
+    var showsControls: Bool {
+        isDemoModeOn || settings.statusMenu.showControls && !visibleToggleTiles.isEmpty
+    }
+
     var visibleToggleTiles: [ToggleTileSpec] {
-        toggleTiles.filter { settings.statusMenu.isControlVisible($0.control.rawValue) }
+        if isDemoModeOn {
+            return toggleTiles.filter { [.demoMode, .preventSleepEnabled].contains($0.control) }
+        }
+        return toggleTiles.filter { settings.statusMenu.isControlVisible($0.control.rawValue) }
     }
 
     func isMenuItemVisible(_ item: StatusMenuItem) -> Bool {
-        settings.statusMenu.isMenuItemVisible(item)
+        (!isDemoModeOn || item == .settings) && settings.statusMenu.isMenuItemVisible(item)
     }
 
     var hasVisiblePrimaryRows: Bool {
@@ -138,6 +150,13 @@ final class StatusMenuModel {
                 isOn: Binding(
                     get: { SleepPreventionManager.shared.awake.on },
                     set: { controller?.performKeepAwake($0 ? .on : .off) }
+                )
+            ),
+            ToggleTileSpec(
+                control: .demoMode,
+                isOn: Binding(
+                    get: { controller?.demoMode.isOn == true },
+                    set: { _ in if let controller { controller.demoMode.toggleSoon(controller) } }
                 )
             ),
             ToggleTileSpec(

@@ -256,6 +256,7 @@ final class WMController {
     private(set) lazy var focusNotificationDispatcher = FocusNotificationDispatcher(controller: self)
     @ObservationIgnored
     var hasStartedServices = false
+    let demoMode = DemoMode()
     @ObservationIgnored
     private(set) var isMouseWarpPolicyEnabled = false
     @ObservationIgnored
@@ -381,8 +382,7 @@ extension WMController {
             && !serviceLifecycleManager.isStoppingForUser && !serviceLifecycleManager.quitRequested
 
         let shouldEnableHotkeys = desiredHotkeysEnabled
-            && isEnabled
-            && hasStartedServices
+            && (isEnabled && hasStartedServices || demoMode.needsShortcuts(self))
         hotkeysEnabled = shouldEnableHotkeys
         if shouldEnableHotkeys {
             hotkeys.start()

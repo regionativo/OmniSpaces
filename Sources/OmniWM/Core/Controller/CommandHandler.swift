@@ -132,6 +132,7 @@ final class CommandHandler {
         case .openSettings: controller.openSettings()
         case .openCommunity: controller.openCommunityWindow()
         case .openWelcome: handler.openWelcome?()
+        case .toggleDemoMode: controller.demoMode.toggleSoon(controller)
         case let .windowMark(action):
             return handler.performWindowMarkAction(action, for: controller.workspaceManager.nativeManagedFocusToken)
         case .renameWorkspace: return controller.renameActiveWorkspace(on: source.originatingMonitor)

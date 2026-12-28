@@ -91,7 +91,7 @@ final class StatusBarController: NSObject {
         }
 
         hiddenBarController.setup()
-        if settings.statusBar.enabled { installStatusItem() }
+        if showsStatusItem { installStatusItem() }
         updateMenuBarAppearance()
     }
 
@@ -142,7 +142,7 @@ final class StatusBarController: NSObject {
         edge: PopupAttachment.Edge,
         monitorId: Monitor.ID?
     ) {
-        switch route {
+        switch isDemoModeOn ? .menu : route {
         case .hiddenIconsBar:
             controller?.toggleHiddenBarPanel(
                 on: monitorId,
@@ -254,6 +254,7 @@ final class StatusBarController: NSObject {
 
     func refreshWorkspaces(onlyIfWorkspaceChanged: Bool = false) {
         guard let button = statusButton else { return }
+        guard !isDemoModeOn else { return showDemoModeIcon(button) }
 
         let controller = controller
         let summary = settings.statusBar.showsWorkspace || settings.statusBar.showLayout
@@ -322,9 +323,32 @@ final class StatusBarController: NSObject {
 }
 
 extension StatusBarController {
+    // OmniSpaces: in Demo Mode the icon is the way back, so it always shows.
+    private var showsStatusItem: Bool {
+        settings.statusBar.enabled || isDemoModeOn
+    }
+
+    private var isDemoModeOn: Bool {
+        controller?.demoMode.isOn == true
+    }
+
+    private func showDemoModeIcon(_ button: NSStatusBarButton) {
+        displayedWorkspace = nil
+        workspacePillImageCache = nil
+        button.layer?.removeAnimation(forKey: recordingPulseKey)
+        button.layer?.opacity = 1
+        button.image = OmniWMBrandMark.statusItemImage(pointSize: Self.statusIconPointSize)
+        button.title = ""
+        button.imagePosition = .imageOnly
+        button.toolTip = "OmniSpaces is in Demo Mode"
+        button.setAccessibilityLabel("OmniSpaces")
+        button.setAccessibilityValue("Demo Mode")
+        button.setAccessibilityHelp("Press to open OmniSpaces controls.")
+    }
+
     func applyStatusItemVisibility() {
-        guard menuHost != nil, settings.statusBar.enabled != (statusItem != nil) else { return }
-        if settings.statusBar.enabled { installStatusItem() } else { removeStatusItem() }
+        guard menuHost != nil, showsStatusItem != (statusItem != nil) else { return }
+        if showsStatusItem { installStatusItem() } else { removeStatusItem() }
         updateMenuBarAppearance()
     }
 
@@ -370,7 +394,7 @@ extension StatusBarController {
         on monitor: Monitor.ID,
         using controller: WMController
     ) -> Bool {
-        guard menuHost?.isVisible == false,
+        guard menuHost?.isVisible == false, !isDemoModeOn,
               let offset = wheel.offset(for: delta, precise: precise, on: monitor)
         else { return false }
         return controller.workspaceNavigationHandler.scrollStatusItem(

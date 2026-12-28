@@ -171,7 +171,7 @@ struct StatusMenuPrimaryView: View {
                 )
                 MenuDivider()
             }
-            if model.settings.statusMenu.showControls, !model.visibleToggleTiles.isEmpty {
+            if model.showsControls {
                 MenuSectionLabel(text: "CONTROLS")
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
                     ForEach(model.visibleToggleTiles) { tile in

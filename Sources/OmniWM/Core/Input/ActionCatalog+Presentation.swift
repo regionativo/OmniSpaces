@@ -39,6 +39,7 @@ extension ActionCatalog {
             openSettingsActionSpec,
             openCommunityActionSpec,
             openWelcomeActionSpec,
+            toggleDemoModeActionSpec,
             setWindowMarkActionSpec,
             removeWindowMarkActionSpec,
             renameWorkspaceActionSpec,
@@ -130,6 +131,13 @@ extension ActionCatalog {
         action(
             id: "openWelcome", command: .openWelcome, category: .focus, binding: .unassigned,
             visibility: .unassignable, keywords: ["welcome", "setup", "preset", "guide", "tour"]
+        )
+    }
+
+    private static var toggleDemoModeActionSpec: ActionSpec {
+        action(
+            id: "toggleDemoMode", command: .toggleDemoMode, category: .focus, binding: .unassigned,
+            keywords: ["demo", "presentation", "disengage", "engage", "pause", "disable", "off"]
         )
     }
 

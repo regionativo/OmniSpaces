@@ -46,6 +46,24 @@ final class StopWindowRecoveryTests: XCTestCase {
         XCTAssertEqual(fixture.controller.serviceLifecycleManager.stopWindowTargets().map(\.token), [offscreen])
     }
 
+    func testDesktopsBringBackOnlyOffscreenWindowsOnOtherDesktops() throws {
+        NativeSpaceWorkspaceLink.isEnabledForTests = true
+        defer { NativeSpaceWorkspaceLink.isEnabledForTests = false }
+        let fixture = try Fixture()
+        defer { fixture.controller.serviceLifecycleManager.stop() }
+        let onscreen = fixture.track(0)
+        let parked = fixture.track(1)
+        fixture.hide(onscreen, reason: .workspaceInactive)
+        fixture.controller.layoutRefreshController.fastFrameProvider = { token, _ in
+            CGRect(x: token == onscreen ? 100 : 3000, y: 100, width: 300, height: 200)
+        }
+        fixture.manager.commitSpaceTopology(SpaceTopology(
+            displays: [.init(displayIdentifier: "696", spaceIds: [1, 2], currentSpaceId: 1)],
+            activeSpaceId: 1, windowSpace: [onscreen.windowId: 2, parked.windowId: 2]
+        ))
+        XCTAssertEqual(fixture.controller.serviceLifecycleManager.stopWindowTargets().map(\.token), [parked])
+    }
+
     func testMissingReferenceMonitorUsesConnectedWorkspaceMonitor() throws {
         let fixture = try Fixture()
         defer { fixture.controller.serviceLifecycleManager.stop() }

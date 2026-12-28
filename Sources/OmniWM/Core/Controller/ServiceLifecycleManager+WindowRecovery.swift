@@ -24,16 +24,19 @@ extension ServiceLifecycleManager {
         guard let controller else { return [] }
         let manager = controller.workspaceManager
         return manager.allEntries().compactMap { entry in
+            // OmniSpaces: windows parked off screen on a Desktop that isn't showing come back too.
+            let onOtherDesktop = manager.spaceTopology.isWindowOnKnownInactiveSpace(entry.windowId)
             guard let axRef = entry.axRef,
                   entry.layoutReason != .nativeFullscreen,
                   manager.nativeFullscreenRecord(for: entry.token) == nil,
                   !manager.spaceTopology.isWindowOnFullscreenSpace(entry.windowId),
-                  !manager.spaceTopology.isWindowOnKnownInactiveSpace(entry.windowId)
+                  !onOtherDesktop || NativeSpaceWorkspaceLink.isEnabled
             else { return nil }
             let reveal = controller.layoutRefreshController.pendingRevealTransaction(for: entry.windowId)
             let hidden = entry.hiddenState ?? reveal?.hiddenState
             let frame = controller.layoutRefreshController.fastFrame(for: entry.token, axRef: axRef)
             let offscreen = frame.map { !StopWindowGeometry.isOnscreen($0, monitors: manager.monitors) } ?? false
+            guard offscreen || !onOtherDesktop else { return nil }
             let parkedByOmniWM = hidden != nil || reveal != nil
                 || controller.axManager.pendingParkWindowIds.contains(entry.windowId)
                 || controller.axManager.verifiedParkFrame(for: entry.windowId) != nil

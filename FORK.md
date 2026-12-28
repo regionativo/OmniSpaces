@@ -66,6 +66,14 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   A switch in Settings → Desktops turns that wheel the other way.
   "Move All Windows to Workspace" is left out of the bar's workspace menu and refused over IPC:
   macOS 27 lets no app move windows between Desktops, so it would only change OmniWM's records.
+- **Demo Mode.** A control in the menu bar menu, a switch in Settings → General and an assignable
+  shortcut, "Toggle Demo Mode". It stops everything OmniSpaces does without quitting: windows come
+  back on screen on every Desktop, and macOS has its menu bar, shortcuts and trackpad gestures back.
+  The icon stays in the menu bar even if it is hidden otherwise, with a short menu to engage again.
+  Settings → General chooses which gestures change, whether yours come back afterwards, and whether
+  the next and previous Desktop shortcuts keep working. The old gesture values are saved before
+  anything changes; launching OmniSpaces ends Demo Mode and puts them back. The code is
+  `Core/Spaces/DemoMode.swift` and `StandardGestures.swift`.
 - **No OmniWM update offers.** The app does not check for OmniWM releases, and "Check for Updates..."
   is gone from the menu and Settings: installing one would replace OmniSpaces with OmniWM. The
   automatic check in Settings now covers community styles only.
