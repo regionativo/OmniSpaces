@@ -104,7 +104,7 @@ class OmniSpacesReleaseTests(unittest.TestCase):
     def test_publishing_puts_the_recipe_in_the_tap(self):
         self.tag()
         self.built()
-        self.assertIn("brew install --cask regionativo/tap/omnispaces", self.publish())
+        self.assertIn("brew install --cask regionativo/homebrew-tap/omnispaces", self.publish())
         self.assertEqual(self.github, [("repo", "clone"), ("release", "create")])
         self.assertEqual((self.tap / "Casks/omnispaces.rb").read_text(), (self.dist / "omnispaces.rb").read_text())
 

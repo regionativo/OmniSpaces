@@ -151,7 +151,7 @@ def publish(notes):
         run("git", "add", "Casks/omnispaces.rb", cwd=tap)
         run("git", "commit", "-m", f"omnispaces {version}", cwd=tap)
         run("git", "push", "origin", "HEAD", cwd=tap)
-    print(f"Published {version}. Install: brew install --cask {TAP.replace('homebrew-', '')}/omnispaces")
+    print(f"Published {version}. Install: brew install --cask {TAP}/omnispaces")
 
 
 def make_certificate(backup):

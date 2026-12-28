@@ -61,7 +61,7 @@ My job means turning OmniWM off in certain situations. Each time, I had to creat
 You need an Apple Silicon Mac with macOS 27 and [Homebrew](https://brew.sh).
 
 ```sh
-brew install --cask regionativo/tap/omnispaces
+brew install --cask regionativo/homebrew-tap/omnispaces
 ```
 
 `brew upgrade` brings later versions. The command-line tool is `omnispacesctl`, the same as OmniWM's `omniwmctl` under its own name.
