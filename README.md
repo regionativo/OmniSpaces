@@ -28,7 +28,7 @@ It is an unofficial fork of [OmniWM](https://github.com/OmniNull/OmniWM), which 
 | Drag a Desktop to another display | Its workspace goes with it |
 | Make an app full screen | No workspace; it shows as a badge on the one it left |
 
-### Also different from OmniWM
+### Additional features
 
 - **Each display has its own bar.** Choose which widgets go left, center and right on each display, in Settings → Styles or in `shell.luau`: everything on the big screen, just a battery and a clock on the small one. A side you don't set follows your other displays.
 - **Each display has its own column count, on a hotkey.** Show one column more or fewer on the display you're using, and it stays that way.

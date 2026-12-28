@@ -5,7 +5,7 @@ OmniSpaces is a fork of [OmniWM](https://github.com/OmniNull/OmniWM) where each 
 
 It is a fork of its own and will not be offered upstream: OmniWM's author has said native Spaces are
 not a direction for that project. It lives on the `native-spaces` branch, still merges upstream's
-improvements as they come, and may drop what it does not use (see "Trimming features" below).
+improvements as they come, and may one day drop what it does not use (see "A possible path" below).
 
 ## What the fork adds
 
@@ -48,16 +48,10 @@ improvements as they come, and may drop what it does not use (see "Trimming feat
   "Move All Windows to Workspace" is left out of the bar's workspace menu and refused over IPC:
   macOS 27 lets no app move windows between Desktops, so it would only change OmniWM's records.
 
-## On hold
+## A possible path: trimming features
 
-- **A native Spaces on/off setting.** In this fork native Spaces is how it works. The
-  `OmniSpacesNativeSpaces` user default still turns it off.
-
-## Trimming features: the approach
-
-The fork may drop features it will not use or maintain. Candidates: the Dwindle layout, the hidden
-bar, and possibly others (overview, island, quake terminal, launcher, clipboard, app theming,
-community styles). Nothing is removed yet. When it happens:
+Nothing has been removed, and nothing is planned. One day the fork may drop features it does not use
+or maintain, such as the Dwindle layout or the hidden bar. If it does:
 
 1. **Agree on the cut list first.** Survey each candidate: what it touches, and how tangled it is with
    what stays. The hidden bar, for one, reaches into the bar, status items and permissions.
