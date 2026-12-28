@@ -555,6 +555,49 @@ final class NativeSpaceWorkspaceLinkTests: XCTestCase {
         XCTAssertEqual(manager.monitorId(for: ws2), monitors[0].id)
     }
 
+    func testBarMenusOfferOnlyMovesBetweenShowingDesktops() throws {
+        let (controller, ws1, ws2) = try makeController(secondDisplay: true)
+        defer { controller.layoutRefreshController.resetState() }
+        let manager = controller.workspaceManager
+        show([95_111], on: 1)
+        let window = addTiledWindow(controller, pid: 95_026, windowId: 95_226, to: ws1)
+        let hidden = addTiledWindow(controller, pid: 95_027, windowId: 95_227, to: ws2)
+        NativeSpaceWorkspaceLink.linkDesktops(controller)
+        let other = try XCTUnwrap(manager.workspaceId(named: "3"))
+        XCTAssertTrue(manager.setActiveWorkspace(other, on: monitors[1].id))
+        func facts(focused: WorkspaceDescriptor.ID) -> WorkspaceBarMenuFacts {
+            let live = controller.workspaceBarMenuFacts()
+            return .init(
+                displays: live.displays, focusedWindowWorkspaceId: focused, scratchpadSlots: [], showing: live.showing
+            )
+        }
+        func offersMoveHere(_ id: WorkspaceDescriptor.ID) throws -> Bool {
+            let target = try XCTUnwrap(controller.workspaceBarWorkspaceMenuTarget(for: id))
+            return WorkspaceBarMenuBuilder.workspaceMenu(for: target, facts: facts(focused: ws1))
+                .contains(.action("Move Focused Window Here", .moveFocusedWindow(toWorkspace: id)))
+        }
+        func moves(_ token: WindowToken) throws -> [WorkspaceBarMenuItem] {
+            let target = try XCTUnwrap(controller.workspaceBarWindowMenuTarget(for: token, title: "W"))
+            return Array(WorkspaceBarMenuBuilder.windowMenu(for: [target], facts: facts(focused: ws1)).prefix(2))
+        }
+
+        XCTAssertEqual(facts(focused: ws1).showing, [ws1, other])
+        XCTAssertFalse(try offersMoveHere(ws1))
+        XCTAssertFalse(try offersMoveHere(ws2))
+        XCTAssertTrue(try offersMoveHere(other))
+        XCTAssertEqual(try moves(window), [
+            .submenu("Move to Workspace", [
+                .header("Second"), .action("3", .moveWindowsToWorkspace([window], other))
+            ]),
+            .submenu("Move to Monitor", [.action("Second", .moveWindowsToMonitor([window], monitors[1].id))])
+        ])
+        XCTAssertEqual(try moves(hidden), [
+            .submenu("Move to Workspace", [], isEnabled: false),
+            .submenu("Move to Monitor", [], isEnabled: false)
+        ])
+        XCTAssertEqual(controller.workspaceBarWindowMenuTarget(for: hidden, title: "H")?.canSummon, false)
+    }
+
     func testUndoDoesNotPullBackAWindowThatWentToAHiddenDesktop() throws {
         let (controller, ws1, ws2) = try makeController()
         defer { controller.layoutRefreshController.resetState() }

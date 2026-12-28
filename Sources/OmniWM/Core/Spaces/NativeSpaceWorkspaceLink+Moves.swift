@@ -17,6 +17,14 @@ extension NativeSpaceWorkspaceLink {
         return manager.spaceTopology.isDisplayShowingFullscreenSpace(on: monitor) != true
     }
 
+    // Nil when workspaces are not Desktops.
+    static func showingWorkspaces(_ manager: WorkspaceManager) -> Set<WorkspaceDescriptor.ID>? {
+        guard isEnabled else { return nil }
+        return Set(manager.monitors.compactMap { manager.activeWorkspace(on: $0.id)?.id }.filter {
+            isShowing($0, manager)
+        })
+    }
+
     static func canMove(
         from source: WorkspaceDescriptor.ID, to target: WorkspaceDescriptor.ID, _ manager: WorkspaceManager
     ) -> Bool {

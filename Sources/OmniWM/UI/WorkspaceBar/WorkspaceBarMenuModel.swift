@@ -60,6 +60,13 @@ struct WorkspaceBarMenuFacts: Equatable {
     let displays: [Display]
     let focusedWindowWorkspaceId: WorkspaceDescriptor.ID?
     let scratchpadSlots: [ScratchpadSlot]
+    // OmniSpaces: the Desktops on screen. macOS lets windows move only between these. Nil when
+    // workspaces are not Desktops.
+    var showing: Set<WorkspaceDescriptor.ID>?
+
+    func allowsMove(from source: WorkspaceDescriptor.ID, to target: WorkspaceDescriptor.ID) -> Bool {
+        showing.map { $0.contains(source) && $0.contains(target) } ?? true
+    }
 }
 
 struct WorkspaceBarWorkspaceMenuTarget: Equatable {
@@ -142,7 +149,16 @@ enum WorkspaceBarMenuBuilder {
         facts: WorkspaceBarMenuFacts,
         canMoveAllWindows: Bool = true
     ) -> [WorkspaceBarMenuItem] {
-        let canMoveFocusedWindow = facts.focusedWindowWorkspaceId.map { $0 != target.id } ?? false
+        let canMoveFocusedWindow = facts.focusedWindowWorkspaceId.map {
+            $0 != target.id && facts.allowsMove(from: $0, to: target.id)
+        } ?? false
+        let moveHere: [WorkspaceBarMenuItem] = facts.showing == nil || canMoveFocusedWindow ? [
+            .action(
+                "Move Focused Window Here",
+                .moveFocusedWindow(toWorkspace: target.id),
+                isEnabled: canMoveFocusedWindow
+            )
+        ] : []
         let otherDisplays = facts.displays.filter { $0.id != target.monitorId }
         let destinations = target.hasWindows ? workspaceTargetItems(excluding: target.id, facts: facts) {
             .moveAllWindows(from: target.id, to: $0)
@@ -171,13 +187,8 @@ enum WorkspaceBarMenuBuilder {
             )
         ]
         return [
-            .action("Focus Workspace", .focusWorkspace(target.id)),
-            .action(
-                "Move Focused Window Here",
-                .moveFocusedWindow(toWorkspace: target.id),
-                isEnabled: canMoveFocusedWindow
-            )
-        ] + moveAll + [.separator] + rename + [
+            .action("Focus Workspace", .focusWorkspace(target.id))
+        ] + moveHere + moveAll + [.separator] + rename + [
             .submenu(
                 target.canSetLayout
                     ? "Layout"
@@ -267,6 +278,8 @@ enum WorkspaceBarMenuBuilder {
         }
         let monitorTargets = facts.displays.filter { display in
             !display.workspaces.contains { $0.id == sourceWorkspaceId }
+                && (facts.showing == nil
+                    || display.workspaces.contains { facts.allowsMove(from: sourceWorkspaceId, to: $0.id) })
         }
         return [
             .submenu(
@@ -289,7 +302,7 @@ enum WorkspaceBarMenuBuilder {
     ) -> [WorkspaceBarMenuItem] {
         let sections = facts.displays.compactMap { display -> (String, [WorkspaceBarMenuItem])? in
             let items = display.workspaces
-                .filter { $0.id != sourceWorkspaceId }
+                .filter { $0.id != sourceWorkspaceId && facts.allowsMove(from: sourceWorkspaceId, to: $0.id) }
                 .map { WorkspaceBarMenuItem.action($0.name, action($0.id)) }
             return items.isEmpty ? nil : (display.name, items)
         }

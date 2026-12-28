@@ -28,7 +28,8 @@ improvements as they come, and may one day drop what it does not use (see "A pos
 - **Windows move only between Desktops that are showing.** macOS 27 lets no app move a window to
   another Desktop, so move commands, bar drops, summons and undo work between the Desktops showing on
   two displays, and otherwise do nothing but show a notice. Drag the window in Mission Control instead.
-  An app rule that assigns a workspace applies only while that Desktop is showing.
+  The bar's menus offer only the moves that work. An app rule that assigns a workspace applies only
+  while that Desktop is showing.
 - **A layout belongs to its Desktop.** Changing a Desktop's layout saves it by the Space's UUID (user
   default `OmniSpacesDesktopLayouts`), so it stays when Desktops are reordered and works for any
   number of them. Other Desktops use Default Layout; layouts in the settings' workspace list are not

@@ -76,7 +76,8 @@ extension WMController {
                             ?? "Scratchpad \(rawValue)"
                     )
                 }
-            }
+            },
+            showing: NativeSpaceWorkspaceLink.showingWorkspaces(workspaceManager)
         )
     }
 
@@ -107,7 +108,12 @@ extension WMController {
         let canMove = entry.layoutReason == .standard
             && !workspaceManager.isWindowSuppressedByMacOS(token)
             && !isManagedWindowSuspendedForNativeFullscreen(token)
-        let anchor = workspaceManager.activeWorkspace(on: monitorId).flatMap { summonAnchorToken(in: $0.id) }
+        let anchor = workspaceManager.activeWorkspace(on: monitorId)
+            // OmniSpaces: a window can't be brought here from a hidden Desktop.
+            .flatMap {
+                NativeSpaceWorkspaceLink.canMove(from: entry.workspaceId, to: $0.id, workspaceManager) ? $0 : nil
+            }
+            .flatMap { summonAnchorToken(in: $0.id) }
         return WorkspaceBarWindowMenuTarget(
             token: token,
             title: title,
