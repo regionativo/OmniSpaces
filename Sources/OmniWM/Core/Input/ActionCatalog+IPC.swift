@@ -30,7 +30,7 @@ extension ActionCatalog {
              .openApp,
              .windowMark,
              .openWelcome,
-             .toggleDemoMode,
+             .pauseOmniSpaces,
              .openCommunity,
              .renameWorkspace,
              .paletteShortcut,

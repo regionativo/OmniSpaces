@@ -86,16 +86,13 @@ enum DesktopSettings {
     // The settings only OmniSpaces has.
     static var searchEntries: [SettingsSearchEntry] {
         guard isActive else { return [] }
-        let demoMode = [
-            DemoModeSettingsSection.anchor, "Swipe Between Desktops", "Swipe Up for Mission Control",
-            "Swipe Down for App Exposé", "Keep Next and Previous Desktop Shortcuts", "Put My Trackpad Gestures Back"
-        ].map {
+        let pause = [PauseSettingsSection.anchor, PauseSettingsSection.shortcutsAnchor].map {
             SettingsSearchEntry(
                 title: $0, route: SettingsRoute(section: .general, anchor: $0),
-                keywords: ["demo", "presentation", "disengage", "gestures"]
+                keywords: ["pause", "resume", "disable", "demo", "presentation", "gestures"]
             )
         }
-        return demoMode + [
+        return pause + [
             SettingsSearchEntry(
                 title: "Desktop Layouts and Shortcuts",
                 route: SettingsRoute(section: .workspaces, anchor: DesktopsSettingsSection.anchor),

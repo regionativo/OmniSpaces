@@ -35,7 +35,7 @@ struct StatusMenuControlPreviewView: View {
         case .focusedWindow,
              .workspaceBar,
              .keepAwake,
-             .demoMode,
+             .pause,
              .hiddenMenuIcons,
              .dimInactiveWindows:
             false
@@ -67,8 +67,8 @@ private struct StatusMenuControlPreviewCanvas: View {
                 drawWorkspaceBar(in: &context)
             case .keepAwake:
                 drawKeepAwake(in: &context)
-            case .demoMode:
-                drawDemoMode(in: &context)
+            case .pause:
+                drawPause(in: &context)
             case .focusMouse:
                 drawFocusMouse(in: &context)
             case .focusEdge:
@@ -125,9 +125,9 @@ extension StatusMenuControlPreviewCanvas {
         context.stroke(baseline, with: .color(secondary.opacity(0.6)), lineWidth: 2)
     }
 
-    private func drawDemoMode(in context: inout GraphicsContext) {
+    private func drawPause(in context: inout GraphicsContext) {
         drawDisplay(CGRect(x: 7, y: 14, width: 58, height: 41), active: true, in: &context)
-        let symbol = context.resolve(Image(systemName: "play.fill"))
+        let symbol = context.resolve(Image(systemName: "pause.fill"))
         context.draw(symbol, at: CGPoint(x: 36, y: 34))
     }
 

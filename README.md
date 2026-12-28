@@ -40,7 +40,7 @@ It is an independent fork of [OmniWM](https://github.com/OmniNull/OmniWM), which
 - **Each display has its own column count, on a hotkey.** Show one column more or fewer on the display you're using, and it stays that way.
 - **Windows fit the display they land on.** One that filled a small screen doesn't fill an ultrawide when you move it there.
 - **The macOS menu bar is still within reach.** When the bar covers it, hold Option and push the pointer to the top edge.
-- **Demo Mode turns OmniSpaces off for a while.** One click in its menu gives you a standard Mac for a presentation or a shared screen, trackpad gestures included. Another click brings everything back. Settings → General decides what changes.
+- **Pause it without quitting.** One click in its menu turns OmniSpaces off, for a presentation or a shared screen: your windows, menu bar and trackpad gestures go back to how you had them. Another click resumes it.
 - **Windows on every Desktop are found at launch**, not only those on the Desktop you're looking at.
 
 [FORK.md](FORK.md) has the full list and the details.

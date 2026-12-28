@@ -80,6 +80,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             controller.stopConfigScript()
             if !terminationPending { controller.serviceLifecycleManager.stop() }
             controller.workspaceManager.flushPersistedWindowRestoreCatalogNow()
+            controller.pauseMode.gestures.turnOff()
         }
         AppDelegate.sharedBootstrap?.settings?.flushNow()
         stopMonitorSetupPresentationObservation()
@@ -153,7 +154,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         controller.workspaceBarManager.menuBarHold = menuBarHold
         controller.workspaceBarManager.installNativeObservers()
-        controller.demoMode.recoverAtLaunch()
+        controller.pauseMode.gestures.turnOn()
         controller.applyPersistedSettings(settings)
         controller.surfaceReconciler.replayInactiveDimmingRecords()
         controller.shellAppCatalog.startObserving()

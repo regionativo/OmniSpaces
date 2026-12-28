@@ -39,7 +39,7 @@ extension ActionCatalog {
             openSettingsActionSpec,
             openCommunityActionSpec,
             openWelcomeActionSpec,
-            toggleDemoModeActionSpec,
+            pauseOmniSpacesActionSpec,
             setWindowMarkActionSpec,
             removeWindowMarkActionSpec,
             renameWorkspaceActionSpec,
@@ -134,10 +134,10 @@ extension ActionCatalog {
         )
     }
 
-    private static var toggleDemoModeActionSpec: ActionSpec {
+    private static var pauseOmniSpacesActionSpec: ActionSpec {
         action(
-            id: "toggleDemoMode", command: .toggleDemoMode, category: .focus, binding: .unassigned,
-            keywords: ["demo", "presentation", "disengage", "engage", "pause", "disable", "off"]
+            id: "pauseOmniSpaces", command: .pauseOmniSpaces, category: .focus, binding: .unassigned,
+            keywords: ["pause", "resume", "disable", "enable", "off", "on", "demo", "presentation"]
         )
     }
 

@@ -82,24 +82,24 @@ final class StatusMenuModel {
         refreshCLIStatus()
     }
 
-    var isDemoModeOn: Bool {
-        controller?.demoMode.isOn == true
+    var isPaused: Bool {
+        controller?.pauseMode.isPaused == true
     }
 
-    // Demo Mode always shows its own control: it is the way back.
+    // While paused, Pause always shows: it is the way back.
     var showsControls: Bool {
-        isDemoModeOn || settings.statusMenu.showControls && !visibleToggleTiles.isEmpty
+        isPaused || settings.statusMenu.showControls && !visibleToggleTiles.isEmpty
     }
 
     var visibleToggleTiles: [ToggleTileSpec] {
-        if isDemoModeOn {
-            return toggleTiles.filter { [.demoMode, .preventSleepEnabled].contains($0.control) }
+        if isPaused {
+            return toggleTiles.filter { [.pause, .preventSleepEnabled].contains($0.control) }
         }
         return toggleTiles.filter { settings.statusMenu.isControlVisible($0.control.rawValue) }
     }
 
     func isMenuItemVisible(_ item: StatusMenuItem) -> Bool {
-        (!isDemoModeOn || item == .settings) && settings.statusMenu.isMenuItemVisible(item)
+        (!isPaused || item == .settings) && settings.statusMenu.isMenuItemVisible(item)
     }
 
     var hasVisiblePrimaryRows: Bool {
@@ -153,10 +153,10 @@ final class StatusMenuModel {
                 )
             ),
             ToggleTileSpec(
-                control: .demoMode,
+                control: .pause,
                 isOn: Binding(
-                    get: { controller?.demoMode.isOn == true },
-                    set: { _ in if let controller { controller.demoMode.toggleSoon(controller) } }
+                    get: { controller?.pauseMode.isPaused == true },
+                    set: { _ in if let controller { controller.pauseMode.toggleSoon(controller) } }
                 )
             ),
             ToggleTileSpec(

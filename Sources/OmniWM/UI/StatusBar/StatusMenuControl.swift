@@ -9,7 +9,7 @@ enum StatusMenuControlPreview: Equatable {
     case focusedWindow
     case workspaceBar
     case keepAwake
-    case demoMode
+    case pause
     case focusMouse
     case focusEdge
     case mouseToFocused
@@ -24,7 +24,7 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
     case bordersEnabled
     case workspaceBarEnabled
     case preventSleepEnabled
-    case demoMode
+    case pause
     case focusFollowsMouse
     case focusCrossesMonitorAtEdge
     case moveMouseToFocusedWindow
@@ -46,8 +46,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "menubar.rectangle"
         case .preventSleepEnabled:
             "moon.zzz"
-        case .demoMode:
-            "play.rectangle"
+        case .pause:
+            "pause.circle"
         case .focusFollowsMouse:
             "cursorarrow.motionlines"
         case .focusCrossesMonitorAtEdge:
@@ -75,8 +75,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Desktop Bar"
         case .preventSleepEnabled:
             "Keep Awake"
-        case .demoMode:
-            "Demo Mode"
+        case .pause:
+            "Pause"
         case .focusFollowsMouse:
             "Focus Mouse"
         case .focusCrossesMonitorAtEdge:
@@ -104,8 +104,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Desktop Bar"
         case .preventSleepEnabled:
             "Keep Awake"
-        case .demoMode:
-            "Demo Mode"
+        case .pause:
+            "Pause"
         case .focusFollowsMouse:
             "Focus Follows Mouse"
         case .focusCrossesMonitorAtEdge:
@@ -137,8 +137,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Shows Desktops and their windows in a clickable bar on each display. Per-display overrides can change an individual bar."
         case .preventSleepEnabled:
             "Prevents idle display sleep while your user session is active. Manual sleep and closing the laptop lid still work."
-        case .demoMode:
-            "Turns OmniSpaces off without quitting it: windows come back on screen and macOS works as standard. Turn it off again here. Settings → General chooses which gestures change."
+        case .pause:
+            "Turns OmniSpaces off without quitting it. Your windows come back on screen, and the menu bar and trackpad gestures go back to how you had them. Resume it here."
         case .focusFollowsMouse:
             "Focuses a managed window when the pointer enters it—no click needed. Choose whether OmniSpaces explicitly raises it in Settings, or hold Focus Lock to cross windows without changing focus."
         case .focusCrossesMonitorAtEdge:
@@ -166,8 +166,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             .workspaceBar
         case .preventSleepEnabled:
             .keepAwake
-        case .demoMode:
-            .demoMode
+        case .pause:
+            .pause
         case .focusFollowsMouse:
             .focusMouse
         case .focusCrossesMonitorAtEdge:

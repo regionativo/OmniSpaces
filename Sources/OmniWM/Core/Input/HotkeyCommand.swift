@@ -64,7 +64,7 @@ enum HotkeyCommand: Equatable, Hashable {
     case openSettings
     case openCommunity
     case openWelcome
-    case toggleDemoMode
+    case pauseOmniSpaces
     case windowMark(WindowMarkHotkeyAction)
     case renameWorkspace
 

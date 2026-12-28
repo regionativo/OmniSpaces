@@ -25,7 +25,7 @@ extension WMController {
             self?.mouseEventHandler.tapInputs.capturedOtherMouseButton == button
         }
         hotkeys.onCommand = { [weak self] invocation in
-            guard let self, !demoMode.handle(invocation.command, self) else { return }
+            guard let self, !pauseMode.handle(invocation.command, self) else { return }
             if !eventIntake.enqueue(.hotkeyInvocation(invocation)) {
                 _ = CommandHandler.handleHotkeyInvocation(invocation, controller: self)
             }
@@ -255,9 +255,9 @@ extension WMController {
             !$0.command.isPresentationLocal && settings.isCommandFeatureEnabled($0.command)
         }
         hotkeys.updateBindings(
-            demoMode.active(enabledBindings),
-            systemHyperTrigger: demoMode.isOn ? .none : settings.systemHyperTrigger,
-            namedModes: demoMode.isOn ? NamedKeyModes() : resolved?.namedModes,
+            pauseMode.active(enabledBindings),
+            systemHyperTrigger: pauseMode.isPaused ? .none : settings.systemHyperTrigger,
+            namedModes: pauseMode.isPaused ? NamedKeyModes() : resolved?.namedModes,
             force: force,
             preservingRegistrations: resolved?.preservingRegistrations == true
         )

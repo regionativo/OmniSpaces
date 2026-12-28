@@ -142,7 +142,7 @@ final class StatusBarController: NSObject {
         edge: PopupAttachment.Edge,
         monitorId: Monitor.ID?
     ) {
-        switch isDemoModeOn ? .menu : route {
+        switch isPaused ? .menu : route {
         case .hiddenIconsBar:
             controller?.toggleHiddenBarPanel(
                 on: monitorId,
@@ -254,7 +254,7 @@ final class StatusBarController: NSObject {
 
     func refreshWorkspaces(onlyIfWorkspaceChanged: Bool = false) {
         guard let button = statusButton else { return }
-        guard !isDemoModeOn else { return showDemoModeIcon(button) }
+        guard !isPaused else { return showPausedIcon(button) }
 
         let controller = controller
         let summary = settings.statusBar.showsWorkspace || settings.statusBar.showLayout
@@ -323,16 +323,16 @@ final class StatusBarController: NSObject {
 }
 
 extension StatusBarController {
-    // OmniSpaces: in Demo Mode the icon is the way back, so it always shows.
+    // OmniSpaces: while paused the icon is the way back, so it always shows.
     private var showsStatusItem: Bool {
-        settings.statusBar.enabled || isDemoModeOn
+        settings.statusBar.enabled || isPaused
     }
 
-    private var isDemoModeOn: Bool {
-        controller?.demoMode.isOn == true
+    private var isPaused: Bool {
+        controller?.pauseMode.isPaused == true
     }
 
-    private func showDemoModeIcon(_ button: NSStatusBarButton) {
+    private func showPausedIcon(_ button: NSStatusBarButton) {
         displayedWorkspace = nil
         workspacePillImageCache = nil
         button.layer?.removeAnimation(forKey: recordingPulseKey)
@@ -340,9 +340,9 @@ extension StatusBarController {
         button.image = OmniWMBrandMark.statusItemImage(pointSize: Self.statusIconPointSize)
         button.title = ""
         button.imagePosition = .imageOnly
-        button.toolTip = "OmniSpaces is in Demo Mode"
+        button.toolTip = "OmniSpaces is paused"
         button.setAccessibilityLabel("OmniSpaces")
-        button.setAccessibilityValue("Demo Mode")
+        button.setAccessibilityValue("Paused")
         button.setAccessibilityHelp("Press to open OmniSpaces controls.")
     }
 
@@ -394,7 +394,7 @@ extension StatusBarController {
         on monitor: Monitor.ID,
         using controller: WMController
     ) -> Bool {
-        guard menuHost?.isVisible == false, !isDemoModeOn,
+        guard menuHost?.isVisible == false, !isPaused,
               let offset = wheel.offset(for: delta, precise: precise, on: monitor)
         else { return false }
         return controller.workspaceNavigationHandler.scrollStatusItem(

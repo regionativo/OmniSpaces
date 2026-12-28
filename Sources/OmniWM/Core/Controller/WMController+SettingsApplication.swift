@@ -59,7 +59,7 @@ extension WMController {
         _ = syncMouseWarpPolicy()
 
         serviceLifecycleManager.updateExternalClaims()
-        if startServices, !demoMode.isOn {
+        if startServices, !pauseMode.isPaused {
             setEnabled(true)
         }
         statusBarController?.applyStatusItemVisibility()

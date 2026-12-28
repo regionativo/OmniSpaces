@@ -41,7 +41,7 @@ struct GeneralSettingsTab: View {
             }
             .id("Startup")
 
-            DemoModeSettingsSection(controller: controller)
+            PauseSettingsSection(controller: controller)
 
             Section("Settings Window") {
                 Toggle("Tile Settings Window", isOn: $settings.tileSettingsWindow)
