@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        OmniSpaces is an unofficial fork of OmniWM. Please report its bugs here, not to OmniWM.
+        OmniSpaces is an independent fork of OmniWM. Please report its bugs here, not to OmniWM.
 
         First search the existing [open and closed issues](https://github.com/regionativo/OmniSpaces/issues?q=is%3Aissue) to avoid duplicates.
   - type: dropdown
