@@ -136,7 +136,7 @@ final class LaunchPermissionsModel {
 
     var primaryActionTitle: String {
         snapshot.screenRecordingGranted
-            ? "Start OmniWM"
+            ? "Start OmniSpaces"
             : "Continue Without Screen Recording"
     }
 
@@ -189,7 +189,7 @@ final class LaunchPermissionsWindowController {
         quitAction = onQuit
         model.refresh()
         presenter.present(
-            title: "OmniWM Permissions",
+            title: "OmniSpaces Permissions",
             styleMask: [.titled, .resizable],
             contentSize: NSSize(width: 640, height: 500),
             minSize: NSSize(width: 640, height: 500),
@@ -237,10 +237,10 @@ struct LaunchPermissionsView: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                Label("OmniWM Permissions", systemImage: "checkmark.shield")
+                Label("OmniSpaces Permissions", systemImage: "checkmark.shield")
                     .font(.title2.bold())
                     .accessibilityHeading(.h1)
-                Text("Grant the required permissions to start OmniWM. Screen Recording is optional.")
+                Text("Grant the required permissions to start OmniSpaces. Screen Recording is optional.")
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -268,7 +268,7 @@ struct LaunchPermissionsView: View {
             Divider()
 
             HStack(spacing: 12) {
-                Button("Quit OmniWM", action: onQuit)
+                Button("Quit OmniSpaces", action: onQuit)
                 Spacer()
                 Button("Check Again", action: model.refresh)
                 Button(model.primaryActionTitle, action: onStart)

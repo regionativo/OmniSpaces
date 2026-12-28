@@ -50,6 +50,10 @@ improvements as they come, and may one day drop what it does not use (see "A pos
 - **No OmniWM update offers.** The app does not check for OmniWM releases, and "Check for Updates..."
   is gone from the menu and Settings: installing one would replace OmniSpaces with OmniWM. The
   automatic check in Settings now covers community styles only.
+- **The name and version on screen.** Menus, window titles, buttons and startup messages say OmniSpaces,
+  and the menu shows its own version, such as `0.9.7-spaces.1`, or `0.9.7-spaces.1+4` four commits
+  later. Longer help texts, app identifiers, settings folders and `omniwmctl` keep OmniWM's name, so
+  merges stay simple. Styles and scripts still see OmniWM's version number.
 
 ## Taking a new OmniWM release
 

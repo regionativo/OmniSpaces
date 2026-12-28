@@ -29,8 +29,8 @@ struct MenuBarSettingsPage: View {
             } else {
                 Form {
                     Section("Status Bar") {
-                        Toggle("Show OmniWM in Menu Bar", isOn: Bindable(settings.statusBar).enabled)
-                            .id("Show OmniWM in Menu Bar")
+                        Toggle("Show OmniSpaces in Menu Bar", isOn: Bindable(settings.statusBar).enabled)
+                            .id("Show OmniSpaces in Menu Bar")
                             .settingsField(.statusBarEnabled)
                             .help(
                                 "When off, open Settings from the command palette, with a shortcut you assign or omniwmctl, or by opening OmniWM again"

@@ -262,7 +262,7 @@ struct StatusMenuFooterView: View {
                 }
                 MenuDivider()
             }
-            MenuActionRow(icon: "power", label: "Quit OmniWM", isDestructive: true) {
+            MenuActionRow(icon: "power", label: "Quit OmniSpaces", isDestructive: true) {
                 model.quit()
             }
         }
@@ -395,7 +395,7 @@ struct StatusMenuHelpLinksView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            MenuActionRow(icon: "sparkles", label: "Welcome to OmniWM") {
+            MenuActionRow(icon: "sparkles", label: "Welcome to OmniSpaces") {
                 model.openWelcome()
             }
             MenuActionRow(icon: "link", label: "GitHub", isExternal: true) {

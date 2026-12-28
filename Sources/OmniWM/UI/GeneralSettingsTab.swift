@@ -37,7 +37,7 @@ struct GeneralSettingsTab: View {
                 if let loginItemError = loginItems.lastErrorDescription {
                     SettingsCaption("Could not update the login item: \(loginItemError)")
                 }
-                SettingsCaption("Launches OmniWM automatically when you log in.")
+                SettingsCaption("Launches OmniSpaces automatically when you log in.")
             }
             .id("Startup")
 

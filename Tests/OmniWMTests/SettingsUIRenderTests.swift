@@ -316,7 +316,7 @@ import XCTest
                     beforeCapture: { _ in
                         let window = try XCTUnwrap(
                             NSApp.windows
-                                .first { $0.isVisible && $0.title == "OmniWM Settings" }
+                                .first { $0.isVisible && $0.title == "OmniSpaces Settings" }
                         )
                         navigation.selectTab("mouse")
                         await self.display(window, appearance: window.effectiveAppearance)
@@ -354,7 +354,7 @@ import XCTest
                         }
                         let window = try XCTUnwrap(
                             NSApp.windows
-                                .first { $0.isVisible && $0.title == "OmniWM Settings" }
+                                .first { $0.isVisible && $0.title == "OmniSpaces Settings" }
                         )
                         let content = try XCTUnwrap(window.contentView)
                         let scroll = try XCTUnwrap(scrollViews(in: content).first { view in
@@ -445,7 +445,7 @@ import XCTest
             )
             let window = NSWindow(contentViewController: hostingController)
             window.styleMask = [.titled, .closable, .resizable]
-            window.title = "OmniWM Settings"
+            window.title = "OmniSpaces Settings"
             window.animationBehavior = .none
             window.hasShadow = false
             window.setContentSize(windowClass.size)

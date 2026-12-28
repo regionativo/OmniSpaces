@@ -51,6 +51,12 @@ cp "$CLI_EXECUTABLE" "$APP_DIR/Contents/MacOS/omniwmctl"
 cp "$ROOT_DIR/Info.plist" "$APP_DIR/Contents/Info.plist"
 if command -v plutil >/dev/null 2>&1; then
   plutil -replace OMNIWMGitHash -string "$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo SNAPSHOT)" "$APP_DIR/Contents/Info.plist"
+  # The newest OmniSpaces tag, such as 0.9.7-spaces.1, plus the commits since then: 0.9.7-spaces.1+4.
+  SPACES_VERSION="$(git -C "$ROOT_DIR" describe --tags --long --match 'v*-spaces.*' 2>/dev/null \
+    | sed -E 's/^v//; s/-0-g[0-9a-f]+$//; s/-([0-9]+)-g[0-9a-f]+$/+\1/' || true)"
+  if [[ -n "$SPACES_VERSION" ]]; then
+    plutil -replace OMNISPACESVersion -string "$SPACES_VERSION" "$APP_DIR/Contents/Info.plist"
+  fi
   if [[ -n "$CANARY_TAG" ]]; then
     plutil -replace OMNIWMCanaryTag -string "$CANARY_TAG" "$APP_DIR/Contents/Info.plist"
   fi

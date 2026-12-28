@@ -9,6 +9,7 @@ extension Bundle {
     }
 
     var appDisplayVersion: String? {
+        if let version = infoDictionary?["OMNISPACESVersion"] as? String { return version }
         guard let version = appVersion else { return nil }
         guard let tag = canaryReleaseTag else { return version }
         let date = tag.split(separator: "-")[1]

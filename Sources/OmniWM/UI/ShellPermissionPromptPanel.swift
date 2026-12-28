@@ -50,7 +50,7 @@ final class ShellPermissionPromptPanel {
             answer(allowed)
         }
         let content = NSHostingView(rootView: view)
-        panel.title = "OmniWM"
+        panel.title = "OmniSpaces"
         panel.contentView = content
         panel.setContentSize(content.fittingSize)
         panel.isReleasedWhenClosed = false

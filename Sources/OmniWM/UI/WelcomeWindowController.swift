@@ -165,7 +165,7 @@ final class WelcomeWindowController {
         }
         let styleMask: NSWindow.StyleMask = [.titled, .closable, .resizable]
         presenter.present(
-            title: "Welcome to OmniWM",
+            title: "Welcome to OmniSpaces",
             styleMask: styleMask,
             contentSize: WelcomeView.minimumSize,
             minSize: NSWindow.frameRect(
@@ -252,7 +252,7 @@ struct WelcomeView: View {
         switch step {
         case .system: "Check Your Mac"
         case .setup: "Choose a starting setup"
-        case .tour: "Try OmniWM"
+        case .tour: "Try OmniSpaces"
         }
     }
 
@@ -375,7 +375,7 @@ struct WelcomeView: View {
                 onOpenSettings: onOpenSettings
             )
         }
-        Text("Reopen Welcome from Help & Links in the OmniWM menu or from the Command Palette.")
+        Text("Reopen Welcome from Help & Links in the OmniSpaces menu or from the Command Palette.")
             .font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)

@@ -16,11 +16,11 @@ struct StatusMenuSettingsTab: View {
                     .disabled(!settings.statusMenu.showControls)
                     .settingsField(.statusMenuShowControlHelp)
                     .id("Show Control Help")
-                Toggle("Show OmniWM Items", isOn: Bindable(settings.statusMenu).showMenuItems)
+                Toggle("Show OmniSpaces Items", isOn: Bindable(settings.statusMenu).showMenuItems)
                     .settingsField(.statusMenuShowMenuItems)
-                    .id("Show OmniWM Items")
+                    .id("Show OmniSpaces Items")
                 SettingsCaption(
-                    "Show Controls is the master switch for the controls grid. OmniWM Items are Settings, App Rules, updates, and the Advanced, Diagnostics, and Help pages; Quit always stays available."
+                    "Show Controls is the master switch for the controls grid. OmniSpaces Items are Settings, App Rules, updates, and the Advanced, Diagnostics, and Help pages; Quit always stays available."
                 )
             }
             Section("Controls") {
@@ -36,7 +36,7 @@ struct StatusMenuSettingsTab: View {
                     "Turn off a control to remove its tile from the status menu. The underlying feature keeps its current state."
                 )
             }
-            Section("OmniWM Items") {
+            Section("OmniSpaces Items") {
                 ForEach(StatusMenuItem.allCases.filter { $0 != .checkForUpdates }) { item in
                     Toggle(isOn: menuItemVisibilityBinding(for: item)) {
                         Label(item.title, systemImage: item.icon)
@@ -46,7 +46,7 @@ struct StatusMenuSettingsTab: View {
                     .id("Show \(item.title)")
                 }
                 SettingsCaption(
-                    "Hide individual OmniWM items from the status menu. Turn off Show OmniWM Items to hide the whole group at once."
+                    "Hide individual OmniSpaces items from the status menu. Turn off Show OmniSpaces Items to hide the whole group at once."
                 )
             }
         }

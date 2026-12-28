@@ -100,7 +100,7 @@ struct DiagnosticsSettingsTab: View {
     private var crashBannerSection: some View {
         if let crash = controller.pendingCrashReport {
             Section {
-                Label("OmniWM recovered from a crash", systemImage: "exclamationmark.triangle.fill")
+                Label("OmniSpaces recovered from a crash", systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                 Text(crash.reason)
                     .font(.callout)
