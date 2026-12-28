@@ -26,7 +26,7 @@ struct ShellDrawerEditorForm: View {
                         .disabled(editor.drawerCandidates(nil).isEmpty)
                     if !editor.drawersLoad {
                         SettingsCaption(
-                            "Drawers load only while the Workspace Bar or Dynamic Island is on."
+                            "Drawers load only while the Desktop Bar or Dynamic Island is on."
                         )
                     }
                 }

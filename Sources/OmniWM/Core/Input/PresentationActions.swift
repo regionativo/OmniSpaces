@@ -12,7 +12,7 @@ extension IPCPresentationCommand {
         case .overview: "Toggle Overview"
         case .systemStats: "Toggle System Stats"
         case .quakeTerminal: "Toggle Quake Terminal"
-        case .workspaceBar: "Toggle Workspace Bar"
+        case .workspaceBar: "Toggle Desktop Bar"
         case .hiddenBar: "Toggle Hidden Icons Panel"
         }
     }
@@ -36,7 +36,7 @@ extension IPCPresentationCommand {
             binding = KeyBinding(keyCode: UInt32(kVK_ANSI_Grave), modifiers: UInt32(optionKey))
         case .workspaceBar:
             id = "toggleWorkspaceBarVisibility"
-            keywords = ["workspace bar", "bar"]
+            keywords = ["desktop bar", "workspace bar", "bar"]
             binding = .unassigned
         case .hiddenBar:
             id = "toggleHiddenBarPanel"

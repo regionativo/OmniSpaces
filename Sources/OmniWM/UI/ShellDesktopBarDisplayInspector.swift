@@ -58,7 +58,7 @@ struct ShellDesktopBarDisplayInspector: View {
         }
         Section("Screen Placement") {
             toggle(
-                "Reserve Space for Workspace Bar",
+                "Reserve Space for Desktop Bar",
                 setting: ("reserveLayoutSpace", \.reserveLayoutSpace),
                 fallback: inherited.reserveLayoutSpace
             )
@@ -142,13 +142,13 @@ struct ShellDesktopBarDisplayInspector: View {
                 setting: ("transparentBackground", \.transparentBackground),
                 fallback: inherited.transparentBackground
             )
-            .help("Hide the workspace bar material, tint, and border while keeping its contents interactive.")
+            .help("Hide the Desktop Bar material, tint, and border while keeping its contents interactive.")
             toggle(
                 "Solid Black Background",
                 setting: ("solidBlackBackground", \.solidBlackBackground),
                 fallback: inherited.solidBlackBackground
             )
-            .help("Fill the workspace bar with fully opaque black, overriding the tint, material, and border.")
+            .help("Fill the Desktop Bar with fully opaque black, overriding the tint, material, and border.")
             toggle(
                 "Show Item Backgrounds",
                 setting: ("showItemBackgrounds", \.showItemBackgrounds),
@@ -162,14 +162,14 @@ struct ShellDesktopBarDisplayInspector: View {
             )
             .help("Show the focused-workspace outline and focused-icon accent glow.")
         }
-        Section("Workspace Bar Behavior") {
+        Section("Desktop Bar Behavior") {
             toggle(
-                "Enable Workspace Bar",
+                "Enable Desktop Bar",
                 setting: ("enabled", \.enabled),
                 fallback: inherited.enabled
             )
             if !editor.barEnabled {
-                SettingsCaption("Display settings are saved while the global Workspace Bar is off.")
+                SettingsCaption("Display settings are saved while the global Desktop Bar is off.")
             }
             toggle(
                 "Show Workspace Labels",
@@ -193,7 +193,7 @@ struct ShellDesktopBarDisplayInspector: View {
                 fallback: inherited.hideEmptyWorkspaces
             )
             toggle(
-                "Automatically hide and show the workspace bar",
+                "Automatically hide and show the Desktop Bar",
                 setting: ("autoHide", \.autoHide),
                 fallback: inherited.autoHide
             )

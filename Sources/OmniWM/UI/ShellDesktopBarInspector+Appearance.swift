@@ -39,7 +39,7 @@ extension ShellDesktopBarInspector {
             Toggle("Transparent Background", isOn: binding(
                 "transparentBackground", value: style?.settings.transparentBackground ?? bar.transparentBackground
             ))
-            .help("Hide the workspace bar material, tint, and border while keeping its contents interactive.")
+            .help("Hide the Desktop Bar material, tint, and border while keeping its contents interactive.")
             Toggle("Show Item Backgrounds", isOn: binding(
                 "showItemBackgrounds", value: style?.settings.showItemBackgrounds ?? bar.showItemBackgrounds
             ))
@@ -47,7 +47,7 @@ extension ShellDesktopBarInspector {
             Toggle("Solid Black Background", isOn: binding(
                 "solidBlackBackground", value: style?.settings.solidBlackBackground ?? bar.solidBlackBackground
             ))
-            .help("Fill the workspace bar with fully opaque black, overriding the tint, material, and border.")
+            .help("Fill the Desktop Bar with fully opaque black, overriding the tint, material, and border.")
             Toggle("Show Accent Highlights", isOn: binding(
                 "showAccentHighlights", value: style?.settings.showAccentHighlights ?? bar.showAccentHighlights
             ))
@@ -131,7 +131,7 @@ struct ShellDesktopAllStyles: View {
     var body: some View {
         Section("All styles") {
             SettingsCaption("These controls apply to every style, including the active style.")
-            Toggle("Enable Workspace Bar", isOn: Binding(get: { editor.barEnabled }, set: editor.setBarEnabled))
+            Toggle("Enable Desktop Bar", isOn: Binding(get: { editor.barEnabled }, set: editor.setBarEnabled))
                 .settingsField(.workspaceBarEnabled)
             Toggle("Show Dynamic Island", isOn: Binding(get: { editor.islandEnabled }, set: editor.setIslandEnabled))
                 .disabled(editor.islandToggleDisabled)

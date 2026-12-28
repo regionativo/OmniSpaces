@@ -134,7 +134,7 @@ private struct PresentationExpectation {
                 ipc: .workspaceBar,
                 command: .presentation(.workspaceBar),
                 id: "toggleWorkspaceBarVisibility",
-                title: "Toggle Workspace Bar",
+                title: "Toggle Desktop Bar",
                 binding: .unassigned
             ),
             PresentationExpectation(

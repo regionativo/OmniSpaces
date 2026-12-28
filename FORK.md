@@ -73,10 +73,10 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   and startup logo are its own, drawn by `Scripts/generate-omnispaces-icon.py`. Menus, window
   titles, buttons and startup messages say OmniSpaces, and the menu shows its own version, such as
   `0.9.7-spaces.1`, or `0.9.7-spaces.1+4` four commits later. Help texts and messages say OmniSpaces
-  too, and say Desktop where "workspace" would mislead. App identifiers, settings folders,
-  `omniwmctl`, diagnostics reports, the hidden updater's texts, and version requirements of styles and
-  packages keep OmniWM's name. Styles and scripts still see OmniWM's version number. After taking a
-  release, check its new texts for OmniWM's name.
+  too, and say Desktop where "workspace" would mislead. The Workspace Bar is the Desktop Bar. App
+  identifiers, settings folders, `omniwmctl`, diagnostics reports, the hidden updater's texts, and
+  version requirements of styles and packages keep OmniWM's name. Styles and scripts still see
+  OmniWM's version number. After taking a release, check its new texts for OmniWM's name.
 
 ## Taking a new OmniWM release
 

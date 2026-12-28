@@ -68,7 +68,7 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
         case .bordersEnabled:
             "Borders"
         case .workspaceBarEnabled:
-            "Workspace Bar"
+            "Desktop Bar"
         case .preventSleepEnabled:
             "Keep Awake"
         case .focusFollowsMouse:
@@ -95,7 +95,7 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
         case .bordersEnabled:
             "Window Borders"
         case .workspaceBarEnabled:
-            "Workspace Bar"
+            "Desktop Bar"
         case .preventSleepEnabled:
             "Keep Awake"
         case .focusFollowsMouse:
@@ -126,7 +126,7 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
         case .bordersEnabled:
             "Shows a colored outline around the currently focused managed window. Customize its appearance in Settings."
         case .workspaceBarEnabled:
-            "Shows workspaces and their windows in a clickable bar on each display. Per-display overrides can change an individual bar."
+            "Shows Desktops and their windows in a clickable bar on each display. Per-display overrides can change an individual bar."
         case .preventSleepEnabled:
             "Prevents idle display sleep while your user session is active. Manual sleep and closing the laptop lid still work."
         case .focusFollowsMouse:

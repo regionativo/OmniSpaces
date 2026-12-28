@@ -38,7 +38,7 @@ struct WorkspaceBarExcludedAppsSection: View {
         Section("Excluded Apps — All Monitors") {
             SettingsCaption("Shared by all styles")
             SettingsCaption(
-                "Excluded apps stay running and fully managed by OmniSpaces. Only their workspace-bar representation is removed on every monitor."
+                "Excluded apps stay running and fully managed by OmniSpaces. Only their Desktop Bar representation is removed on every monitor."
             )
 
             if candidates.isEmpty {

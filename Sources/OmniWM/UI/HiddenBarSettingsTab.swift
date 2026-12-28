@@ -151,7 +151,7 @@ struct HiddenBarSettingsTab: View {
     private var panelSection: some View {
         Section("Hidden Icons Bar") {
             SettingsCaption(
-                "Right-click or Option-click the OmniSpaces menu-bar icon to show the hidden icons below the workspace bar. Click an icon to open its menu."
+                "Right-click or Option-click the OmniSpaces menu-bar icon to show the hidden icons below the Desktop Bar. Click an icon to open its menu."
             )
             SettingsSliderRow(
                 label: "Rehide Delay",

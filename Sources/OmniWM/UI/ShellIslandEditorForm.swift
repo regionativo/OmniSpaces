@@ -64,7 +64,7 @@ struct ShellIslandEditorForm: View {
                 ShellCalendarPicker(editor: editor)
                 if !editor.islandEnabled, editor.island != nil {
                     SettingsCaption(
-                        "Configure your island before turning it on. The Workspace Bar has its own switch."
+                        "Configure your island before turning it on. The Desktop Bar has its own switch."
                     )
                 }
             }

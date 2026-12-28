@@ -465,7 +465,7 @@ extension SettingsSearchIndex {
                 "theme",
                 "wallpaper",
                 "custom bar",
-                "workspace bar",
+                "workspace bar", "desktop bar",
                 "widgets",
                 "widget",
                 "clock",

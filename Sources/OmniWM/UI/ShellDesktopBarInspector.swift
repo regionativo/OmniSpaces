@@ -108,7 +108,7 @@ struct ShellDesktopBarInspector: View {
 
     private var placementSection: some View {
         Section("Screen Placement") {
-            Toggle("Reserve Space for Workspace Bar", isOn: binding(
+            Toggle("Reserve Space for Desktop Bar", isOn: binding(
                 "reserveLayoutSpace", value: style?.settings.reserveLayoutSpace ?? bar.reserveLayoutSpace
             ))
             .help(
@@ -179,7 +179,7 @@ struct ShellDesktopBarInspector: View {
     }
 
     private var behaviorSection: some View {
-        Section("Workspace Bar Behavior") {
+        Section("Desktop Bar Behavior") {
             Toggle("Window Hover Previews", isOn: binding(
                 "hoverPreviewsEnabled", value: style?.hoverPreviewsEnabled ?? bar.hoverPreviewsEnabled
             ))
@@ -213,7 +213,7 @@ struct ShellDesktopBarInspector: View {
             Toggle("Hide Empty Workspaces", isOn: binding(
                 "hideEmptyWorkspaces", value: style?.settings.hideEmptyWorkspaces ?? bar.hideEmptyWorkspaces
             ))
-            Toggle("Automatically hide and show the workspace bar", isOn: binding(
+            Toggle("Automatically hide and show the Desktop Bar", isOn: binding(
                 "autoHide", value: style?.settings.autoHide ?? bar.autoHide
             ))
             .help(
@@ -246,7 +246,7 @@ struct ShellDesktopBarInspector: View {
             )) {
                 ForEach(ModifierChord.allCases, id: \.self) { Text($0.localizedDisplayName).tag($0) }
             }
-            .help("Reveal the workspace bar while holding these modifiers. Can be combined with automatic hiding.")
+            .help("Reveal the Desktop Bar while holding these modifiers. Can be combined with automatic hiding.")
             if bar.resolvedRevealModifier != .off {
                 slider(
                     "Reveal Hold Delay",
@@ -268,7 +268,7 @@ struct ShellDesktopBarInspector: View {
                 },
                 set: editor.setSystemStats
             ))
-            .help("Show a small workspace bar button that opens a system stats popup")
+            .help("Show a small Desktop Bar button that opens a system stats popup")
         }
     }
 }

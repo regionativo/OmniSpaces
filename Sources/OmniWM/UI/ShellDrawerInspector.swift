@@ -115,7 +115,7 @@ struct ShellDrawerInspector: View {
                 SettingsCaption("Drawer names with spaces can't have a shortcut.")
             case .needsHost:
                 SettingsCaption(
-                    "Enable the Workspace Bar or Dynamic Island to load this drawer and register its shortcut."
+                    "Enable the Desktop Bar or Dynamic Island to load this drawer and register its shortcut."
                 )
             }
         }
