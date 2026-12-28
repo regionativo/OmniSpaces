@@ -57,7 +57,7 @@ struct GeneralSettingsTab: View {
                     .settingsField(.generalUpdateChecksEnabled)
 
                 SettingsCaption(
-                    "Checks GitHub for updates to your community styles on launch, at most once a day. OmniSpaces itself is updated by building it."
+                    "Checks GitHub for updates to your community styles on launch, at most once a day. Homebrew updates OmniSpaces itself."
                 )
             }
             .id("Updates")
