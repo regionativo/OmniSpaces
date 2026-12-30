@@ -115,14 +115,16 @@ final class StatusMenuHost {
         presentation.notePointerUse()
         presentation.rootFocusRequest = nil
         model.menuWillOpen()
-        let hosted = self.hosted ?? makeMenu()
-        self.hosted = hosted
         isVisible = true
-        hosted.panel.appearance = NSApp.appearance
-        updateContent(for: .root, in: hosted.root)
-        register(hosted.panel)
         focusPolicyEngine.beginLease(owner: .statusPanel, reason: "status_panel", duration: nil)
-        hosted.panel.makeKeyAndOrderFront(nil)
+        var hosted = present(self.hosted ?? makeMenu())
+        // OmniSpaces: once, after two days of use, the panel stayed tied to Desktop 1 although it
+        // joins all Spaces, and opened nowhere else. A new panel shows on the Desktop in use.
+        if !hosted.panel.isOnActiveSpace {
+            NativeSpaceWorkspaceLink.log.notice("status menu was held to another Desktop: made a new one")
+            hosted.panel.orderOut(nil)
+            hosted = present(makeMenu())
+        }
         dismissalMonitor.start(
             panels: [hosted.panel],
             isExemptWindow: { [weak self] in self?.isExemptWindow($0) == true },
@@ -245,6 +247,15 @@ final class StatusMenuHost {
         hoverTask?.cancel()
         hoverTask = nil
         pendingHoverPage = nil
+    }
+
+    private func present(_ hosted: HostedMenu) -> HostedMenu {
+        self.hosted = hosted
+        hosted.panel.appearance = NSApp.appearance
+        updateContent(for: .root, in: hosted.root)
+        register(hosted.panel)
+        hosted.panel.makeKeyAndOrderFront(nil)
+        return hosted
     }
 
     private func makeMenu() -> HostedMenu {
