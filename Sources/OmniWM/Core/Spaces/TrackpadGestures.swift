@@ -114,6 +114,7 @@ extension TrackpadGestures.System {
             ]
             do {
                 try process.run()
+                DockReservationCheck.scheduleAfterRestart()
             } catch {
                 NativeSpaceWorkspaceLink.log.error("could not apply gestures: \(error.localizedDescription)")
             }

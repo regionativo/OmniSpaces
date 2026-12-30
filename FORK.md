@@ -75,7 +75,9 @@ improvements as they come, and may one day drop what it does not use (see "A pos
 - **Trackpad gestures for on and off.** What System Settings has is read just before OmniSpaces
   turns on, and comes back when it is paused or quit. What it has while OmniSpaces is on is kept
   too, and comes back on resume or launch. The Dock restarts only if the two differ. The code is
-  `Core/Spaces/TrackpadGestures.swift`.
+  `Core/Spaces/TrackpadGestures.swift`. macOS sometimes goes on reserving an auto-hidden Dock's
+  edge after that restart, so windows leave a strip free; a few seconds later OmniSpaces looks, and
+  restarts the Dock once more if so (`Core/Spaces/DockReservationCheck.swift`).
 - **No OmniWM update offers.** The app does not check for OmniWM releases, and "Check for Updates..."
   is gone from the menu and Settings: installing one would replace OmniSpaces with OmniWM. The
   automatic check in Settings now covers community styles only.
