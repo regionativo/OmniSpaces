@@ -163,6 +163,7 @@ final class ServiceLifecycleManager {
         controller.syncWorkspaceBarRevealMonitor()
         MenuBarPeek.start(controller)
         monitorConfiguration.startObserving()
+        monitorConfiguration.sampleDisplaysNow()
         workspaceObservation.setupAppActivationObserver()
         workspaceObservation.setupAppDeactivationObserver()
         workspaceObservation.setupAppHideObservers()

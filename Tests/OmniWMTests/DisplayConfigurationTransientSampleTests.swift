@@ -110,6 +110,7 @@ final class DisplayConfigurationTransientSampleTests: XCTestCase {
         }
 
         lifecycle.monitorConfiguration.startObserving()
+        lifecycle.monitorConfiguration.sampleDisplaysNow()
         controller.eventIntake.drainNow()
 
         let monitor = try XCTUnwrap(controller.workspaceManager.monitors.first)
@@ -119,6 +120,27 @@ final class DisplayConfigurationTransientSampleTests: XCTestCase {
             .frame(fittingLength: 100, monitor: monitor, resolved: resolved)
         XCTAssertEqual(barFrame.height, withoutMenuBar.frame.height)
         XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 1).workingFrame.maxY, withoutMenuBar.frame.maxY)
+    }
+
+    // OmniSpaces: resuming from Pause starts watching the displays again. Its first sample finds
+    // them unchanged, and that callback reads this handler: it must not run inside the change that
+    // starts the watching, or Swift stops the app (simultaneous access).
+    func testAnUnchangedFirstSampleReadsTheHandlerSafely() {
+        let controller = WindowAdmissionTestSupport.controller(prefix: "DisplayConfigurationTransientSampleTests")
+        let lifecycle = controller.serviceLifecycleManager
+        let monitor = makeMonitor(displayId: 1, name: "Only", originX: 0, width: 1440)
+        controller.workspaceManager.applyMonitorConfigurationChange([monitor])
+        lifecycle.monitorConfiguration.currentMonitorsProvider = { [monitor] }
+        var offers = 0
+        lifecycle.offerDisplayArrangement = { _ in offers += 1 }
+        defer {
+            lifecycle.monitorConfiguration.stopObserving()
+            controller.layoutRefreshController.resetState()
+        }
+        lifecycle.monitorConfiguration.startObserving()
+        XCTAssertEqual(offers, 0)
+        lifecycle.monitorConfiguration.sampleDisplaysNow()
+        XCTAssertEqual(offers, 1)
     }
 
     func testTransientUnusableResampleDoesNotTearDownPresentMonitor() throws {

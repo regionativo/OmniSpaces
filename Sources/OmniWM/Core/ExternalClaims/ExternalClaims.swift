@@ -221,6 +221,7 @@ final class ExternalClaims {
             self?.sampleMonitors() ?? Monitor.current()
         }
         lifecycle.monitorConfiguration.startObserving()
+        lifecycle.monitorConfiguration.sampleDisplaysNow()
     }
 
     private func restoreRoutes(_ controller: WMController) {
@@ -245,6 +246,7 @@ final class ExternalClaims {
             if controller.hasStartedServices {
                 lifecycle.monitorConfiguration.applyExternalTopology(originalMonitorProvider())
                 lifecycle.monitorConfiguration.startObserving()
+                lifecycle.monitorConfiguration.sampleDisplaysNow()
                 return
             }
         }

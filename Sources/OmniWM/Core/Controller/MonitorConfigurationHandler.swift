@@ -33,7 +33,13 @@ struct MonitorConfigurationHandler {
             controller?.serviceLifecycleManager.reconcileDisplayArrangement()
         }
         displayObserver = observer
-        observer.sampleNow()
+    }
+
+    // OmniSpaces: apart from startObserving, so the first sample runs once that change to this
+    // handler is done. Its callbacks read the handler again, and a sample inside the change made
+    // Swift stop the app on resume from Pause.
+    func sampleDisplaysNow() {
+        displayObserver?.sampleNow()
     }
 
     @discardableResult
