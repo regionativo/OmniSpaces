@@ -117,7 +117,7 @@ struct TourPins: View {
         ZStack {
             HStack(spacing: 9) {
                 ForEach([Color.red, .yellow, .green], id: \.self) { Circle().fill($0).frame(width: 14, height: 14) }
-                Text("OmniWM Settings").font(.system(size: 15, weight: .semibold)).opacity(0.5).padding(.leading, 20)
+                Text("OmniSpaces Settings").font(.system(size: 15, weight: .semibold)).opacity(0.5).padding(.leading, 20)
                 Spacer(minLength: 0)
                 if content.isEditing {
                     Text("Done").font(.system(size: 14, weight: .semibold)).frame(width: 68, height: 34)

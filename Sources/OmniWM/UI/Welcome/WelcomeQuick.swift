@@ -15,7 +15,7 @@ struct WelcomeQuick: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("What do you know already?").font(.system(size: 26, weight: .bold))
                 .accessibilityAddTraits(.isHeader)
-            Text("Pick a starting point. OmniWM sets the layout and skips the practice.")
+            Text("Pick a starting point. OmniSpaces sets the layout and skips the practice.")
                 .font(.system(size: 14))
                 .foregroundStyle(.secondary).padding(.top, 4)
             VStack(spacing: 10) {
@@ -23,7 +23,7 @@ struct WelcomeQuick: View {
             }
             .padding(.top, 20)
             VStack(spacing: 0) {
-                row("Show OmniWM’s bar instead of the menu bar", \.showBar)
+                row("Show OmniSpaces’ bar instead of the menu bar", \.showBar)
                 Divider().padding(.leading, 14)
                 row("Move windows smoothly", \.animations)
             }

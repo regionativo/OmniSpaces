@@ -59,7 +59,7 @@ final class ExploreWindowController {
         let area = screen?.visibleFrame ?? CGRect(origin: .zero, size: TourPage.size)
         let size = TourPage.size.fitting(in: area)
         presenter.present(
-            title: "Explore OmniWM",
+            title: "Explore OmniSpaces",
             styleMask: [.titled, .closable, .fullSizeContentView],
             contentSize: size,
             minSize: size,

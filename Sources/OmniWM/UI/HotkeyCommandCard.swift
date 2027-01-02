@@ -220,7 +220,7 @@ extension HotkeyCommandCard {
         case .systemReserved:
             return "Failed to register: this key combination may be reserved by the system"
         case .eventTapUnavailable:
-            return "OmniWM couldn’t capture input. Retry in Troubleshooting."
+            return "OmniSpaces couldn’t capture input. Retry in Troubleshooting."
         }
     }
 

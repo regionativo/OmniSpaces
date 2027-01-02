@@ -28,7 +28,7 @@ struct WelcomePointer: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            Text(pointsUp ? "OmniWM lives up here" : "OmniWM lives down here")
+            Text(pointsUp ? "OmniSpaces lives up here" : "OmniSpaces lives down here")
                 .font(.system(size: 14, weight: .bold))
             Text("Click it for switches, Settings and more.").font(.system(size: 12)).opacity(0.9)
         }

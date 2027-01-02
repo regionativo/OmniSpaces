@@ -485,7 +485,7 @@ final class TourTests: XCTestCase {
         fixture.explore.show(fixture.controller)
         XCTAssertNil(fixture.explore.session)
         XCTAssertNil(session.trial)
-        XCTAssertEqual(fixture.shown.last?.title, "Welcome to OmniWM")
+        XCTAssertEqual(fixture.shown.last?.title, "Welcome to OmniSpaces")
         XCTAssertEqual(flow.step, .tour)
     }
 
@@ -514,7 +514,7 @@ final class TourTests: XCTestCase {
         defer { fixture.cleanup() }
         for _ in 0 ..< 2 {
             fixture.explore.show(fixture.controller)
-            XCTAssertEqual(fixture.shown.last?.title, "Explore OmniWM")
+            XCTAssertEqual(fixture.shown.last?.title, "Explore OmniSpaces")
             let tour = try XCTUnwrap(fixture.explore.session?.tour)
             XCTAssertFalse(tour.isRequired)
             XCTAssertEqual(tour.part, .find)

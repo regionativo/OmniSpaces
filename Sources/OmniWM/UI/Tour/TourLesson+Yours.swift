@@ -51,17 +51,17 @@ extension TourCourse {
         }
         let (text, control): (String, TourLesson.Control) = if !settings.statusBar.enabled {
             (
-                "This menu opens from OmniWM’s icon in the menu bar. The icon is turned off, turn it on here.",
+                "This menu opens from OmniSpaces’ icon in the menu bar. The icon is turned off, turn it on here.",
                 .settings(.statusItem)
             )
         } else if !settings.statusMenu.showControls {
             (
-                "Click OmniWM’s icon in the menu bar. Its tiles are turned off. Turn them on to choose yours.",
+                "Click OmniSpaces’ icon in the menu bar. Its tiles are turned off. Turn them on to choose yours.",
                 .settings(.menuControls)
             )
         } else {
             (
-                "Click OmniWM’s icon in the menu bar. Edit Tiles adds tiles, takes them away and moves them. Or choose yours here.",
+                "Click OmniSpaces’ icon in the menu bar. Edit Tiles adds tiles, takes them away and moves them. Or choose yours here.",
                 .tiles
             )
         }
@@ -184,9 +184,9 @@ extension TourCourse {
         let isOn = settings.workspaceBar.enabled
         return TourLesson(
             text: isOn
-                ? "The clock and the weather are widgets, and you decide which ones are there and where. Right-click the bar, or choose Edit Bar in OmniWM’s menu."
+                ? "The clock and the weather are widgets, and you decide which ones are there and where. Right-click the bar, or choose Edit Bar in OmniSpaces’ menu."
                 :
-                "The clock and the weather on OmniWM’s bar are widgets, and you decide which ones are there and where. Your bar is turned off, turn it on here.",
+                "The clock and the weather on OmniSpaces’ bar are widgets, and you decide which ones are there and where. Your bar is turned off, turn it on here.",
             rows: [
                 .init(icon: "hand.draw", text: "Drag a widget to its new place"),
                 .init(icon: "plus.circle.fill", text: "Add one from the panel"),
@@ -234,7 +234,7 @@ extension TourCourse {
             $0.pointer = nil
         }
         return TourLesson(
-            text: "Our sponsors help keep OmniWM free for everyone. Choose a name to read our thank-you letter to them. In OmniWM’s menu, it’s under More.",
+            text: "Our sponsors help keep OmniSpaces free for everyone. Choose a name to read our thank-you letter to them. In OmniSpaces’ menu, it’s under More.",
             control: .open("Open Omni Sponsors…", .sponsors), film: film
         )
     }

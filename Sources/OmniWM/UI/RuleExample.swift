@@ -136,8 +136,8 @@ struct RuleExample: View {
         switch window.disposition {
         case .managed: effect("Tile", source.layout, manual: window.source == .manualOverride)
         case .floating: effect("Float", source.layout, manual: window.source == .manualOverride)
-        case .unmanaged: Text("OmniWM leaves this window alone.")
-        case .undecided: Text("OmniWM hasn’t decided how to handle this window yet.")
+        case .unmanaged: Text("OmniSpaces leaves this window alone.")
+        case .undecided: Text("OmniSpaces hasn’t decided how to handle this window yet.")
         }
         if let name = window.workspaceName { effect("Assign to workspace \(name)", source.workspace) }
         if let slot = window.scratchpad { effect("Scratchpad \(slot)", source.scratchpad) }

@@ -146,8 +146,8 @@ struct SponsorGuestBook: View {
             .layoutPriority(1)
             Spacer(minLength: 0)
             ViewThatFits(in: .horizontal) {
-                ask("Sponsor OmniWM on GitHub")
-                ask("Sponsor OmniWM")
+                ask("Sponsor OmniSpaces on GitHub")
+                ask("Sponsor OmniSpaces")
             }
         }
     }

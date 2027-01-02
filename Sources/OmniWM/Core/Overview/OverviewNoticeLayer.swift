@@ -7,7 +7,7 @@ struct OverviewNotice: Equatable {
     enum Button: String {
         case undo = "Undo"
         case pictures = "Show Pictures…"
-        case restart = "Restart OmniWM"
+        case restart = "Restart OmniSpaces"
         case notNow = "Not Now"
     }
 
@@ -15,7 +15,7 @@ struct OverviewNotice: Equatable {
         text: "You see app icons because pictures of your windows are off.", buttons: [.pictures, .notNow], stays: true
     )
     static let picturesAfterRestart = OverviewNotice(
-        text: "Pictures of your windows start after a restart of OmniWM.", buttons: [.restart, .notNow], stays: true
+        text: "Pictures of your windows start after a restart of OmniSpaces.", buttons: [.restart, .notNow], stays: true
     )
 
     static func aboutPictures(

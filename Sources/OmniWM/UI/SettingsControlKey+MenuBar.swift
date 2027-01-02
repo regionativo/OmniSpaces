@@ -6,9 +6,9 @@ import SwiftUI
 extension SettingsControlKey {
     static let menuBar: [Self: Info] = [
         .statusItem: Info(
-            title: "OmniWM in the menu bar", short: "Menu bar item", icon: "menubar.arrow.up.rectangle",
+            title: "OmniSpaces in the menu bar", short: "Menu bar item", icon: "menubar.arrow.up.rectangle",
             undo: "Menu Bar",
-            anchors: ["Show OmniWM in Menu Bar", "Status Bar"], words: ["status item", "icon"], section: .menuBar,
+            anchors: ["Show OmniSpaces in Menu Bar", "Status Bar"], words: ["status item", "icon"], section: .menuBar,
             tint: .blue
         ),
         .statusShows: Info(
@@ -33,10 +33,10 @@ extension SettingsControlKey {
         ),
         .statusLayout: Info(
             title: "The layout", short: "Menu bar: layout", icon: "rectangle.split.2x1", undo: "Menu Bar",
-            anchors: ["Show Layout"], caption: "Also on the OmniWM button of your bars.", section: .menuBar, tint: .blue
+            anchors: ["Show Layout"], caption: "Also on the OmniSpaces button of your bars.", section: .menuBar, tint: .blue
         ),
         .statusIcon: Info(
-            title: "The OmniWM icon", short: "Menu bar icon", icon: "app", undo: "Menu Bar",
+            title: "The OmniSpaces icon", short: "Menu bar icon", icon: "app", undo: "Menu Bar",
             anchors: ["Show Menu Bar Icon"], section: .menuBar, tint: .blue
         ),
         .menuControls: Info(
@@ -50,7 +50,7 @@ extension SettingsControlKey {
         ),
         .menuItems: Info(
             title: "Settings, updates and help", short: "Entries in the menu", icon: "list.bullet", undo: "Menu",
-            anchors: ["Show OmniWM Items", "Status Menu Items"], section: .menuBar, tint: .purple
+            anchors: ["Show OmniSpaces Items", "Status Menu Items"], section: .menuBar, tint: .purple
         )
     ]
 }

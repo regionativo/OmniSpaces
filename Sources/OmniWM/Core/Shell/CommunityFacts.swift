@@ -40,12 +40,12 @@ extension CommunityListing {
             let guest = author.flatMap { $0 == ours ? nil : $0 }
             return CommunityFact(
                 symbol: "checkmark.seal.fill",
-                text: guest.map { "Made by \($0), checked by OmniWM." } ?? "Made by OmniWM.", tone: .quiet
+                text: guest.map { "Made by \($0), checked by OmniSpaces." } ?? "Made by OmniSpaces.", tone: .quiet
             )
         }
         guard owner != ours else {
             return CommunityFact(
-                symbol: "person.fill", text: "From \(ours), who also makes OmniWM. It wasn’t checked separately.",
+                symbol: "person.fill", text: "From \(ours), who also makes OmniSpaces. It wasn’t checked separately.",
                 tone: .notice
             )
         }

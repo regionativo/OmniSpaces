@@ -29,22 +29,22 @@ extension FeatureAccess {
     var use: String {
         switch self {
         case .previews: "Overview and the window switcher show real pictures instead of app icons."
-        case .appVolume: "Click the speaker in OmniWM’s bar and turn a single app down. Sound visualizers use this too."
-        case .wifiName: "Click the Wi-Fi sign in OmniWM’s bar to see the name of your network."
-        case .events: "Click the clock in OmniWM’s bar to see today’s events from your calendars."
-        case .bluetooth: "OmniWM’s Control Center shows how many devices are connected. The Bluetooth widget also shows their batteries."
-        case .notifications: "Click the bell in OmniWM’s bar to read and clear them. OmniWM can also hide menu bar icons then."
+        case .appVolume: "Click the speaker in OmniSpaces’ bar and turn a single app down. Sound visualizers use this too."
+        case .wifiName: "Click the Wi-Fi sign in OmniSpaces’ bar to see the name of your network."
+        case .events: "Click the clock in OmniSpaces’ bar to see today’s events from your calendars."
+        case .bluetooth: "OmniSpaces’ Control Center shows how many devices are connected. The Bluetooth widget also shows their batteries."
+        case .notifications: "Click the bell in OmniSpaces’ bar to read and clear them. OmniSpaces can also hide menu bar icons then."
         }
     }
 
     var cost: String {
         switch self {
-        case .previews: "macOS allows this together with recording the screen and its sound, and may ask once more at the first picture. OmniWM keeps the pictures in memory and doesn’t save a video."
-        case .appVolume: "macOS calls it recording, because OmniWM has to pass the sound on. It doesn’t use the microphone."
+        case .previews: "macOS allows this together with recording the screen and its sound, and may ask once more at the first picture. OmniSpaces keeps the pictures in memory and doesn’t save a video."
+        case .appVolume: "macOS calls it recording, because OmniSpaces has to pass the sound on. It doesn’t use the microphone."
         case .wifiName: "A network’s name can reveal where you are, so macOS asks for your location."
-        case .events: "When OmniWM may read your events, macOS also lets it change them. OmniWM only reads them."
-        case .bluetooth: "OmniWM shows the devices you’ve paired."
-        case .notifications: "Full Disk Access also opens other protected files, like your mail, to OmniWM. That’s why macOS shows its strongest warning."
+        case .events: "When OmniSpaces may read your events, macOS also lets it change them. OmniSpaces only reads them."
+        case .bluetooth: "OmniSpaces shows the devices you’ve paired."
+        case .notifications: "Full Disk Access also opens other protected files, like your mail, to OmniSpaces. That’s why macOS shows its strongest warning."
         }
     }
 

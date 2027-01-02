@@ -57,7 +57,7 @@ struct WelcomeRead: View {
                             Text("Your macOS permissions stay as they are.").foregroundStyle(.secondary)
                         }
                     }
-                    Text("You find the tour again in OmniWM’s menu, under More.").foregroundStyle(.secondary)
+                    Text("You find the tour again in OmniSpaces’ menu, under More.").foregroundStyle(.secondary)
                 }
                 .font(.system(size: 12))
                 Spacer(minLength: 12)

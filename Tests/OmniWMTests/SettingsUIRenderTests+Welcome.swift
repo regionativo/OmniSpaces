@@ -46,7 +46,7 @@ import XCTest
                     try await render(
                         TourPage(tour: tour, open: { _ in }, canTry: { _ in true }, tryOut: { _ in }),
                         fixture: fixture, windowClass: WindowClass(size: TourPage.size, dark: dark),
-                        name: "tour-\(dark)", requiredText: ["Explore OmniWM", "Try It Yourself", "Next"] + titles
+                        name: "tour-\(dark)", requiredText: ["Explore OmniSpaces", "Try It Yourself", "Next"] + titles
                     )
                     try await renderPermissions(fixture: fixture, dark: dark)
                 }

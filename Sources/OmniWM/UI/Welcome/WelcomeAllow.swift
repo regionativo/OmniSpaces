@@ -26,7 +26,7 @@ struct WelcomeAllow: View {
                 KeyboardLegendsReader(content: ready)
             } else if flow.stage.isBesideSettings {
                 WelcomeSettingsHelper(
-                    guide: PrivacyGuide(for: flow.stage), wayOut: "Quit OmniWM", leave: quit,
+                    guide: PrivacyGuide(for: flow.stage), wayOut: "Quit OmniSpaces", leave: quit,
                     check: flow.permissionsChanged, open: flow.openSettings, restart: flow.restart
                 )
             } else {
@@ -55,16 +55,16 @@ struct WelcomeAllow: View {
         WelcomePictured(profile: flow.layout, parts: flow.parts, current: .permission) {
             Label("Needed to start", systemImage: "lock.shield").foregroundStyle(.tint)
         } content: {
-            Text("Let OmniWM arrange your windows").font(.system(size: 25, weight: .bold))
+            Text("Let OmniSpaces arrange your windows").font(.system(size: 25, weight: .bold))
                 .accessibilityAddTraits(.isHeader)
             Text(
-                "OmniWM moves the windows of every app and listens for its shortcuts. macOS calls that “\(PrivacyPage.windowControl.name)”."
+                "OmniSpaces moves the windows of every app and listens for its shortcuts. macOS calls that “\(PrivacyPage.windowControl.name)”."
             )
             .font(.system(size: 14))
             VStack(alignment: .leading, spacing: 5) {
                 Text("This is broad access").fontWeight(.semibold)
                 Text(
-                    "OmniWM can see what’s in other apps and act for you. A report you record about a problem can include shortcuts you pressed."
+                    "OmniSpaces can see what’s in other apps and act for you. A report you record about a problem can include shortcuts you pressed."
                 )
                 .foregroundStyle(.secondary)
             }
@@ -73,7 +73,7 @@ struct WelcomeAllow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .settingsPanel(cornerRadius: 14)
         } footer: {
-            Text("If macOS asks, choose Open System Settings. OmniWM shows you what to click there.")
+            Text("If macOS asks, choose Open System Settings. OmniSpaces shows you what to click there.")
             Spacer(minLength: 16)
             WelcomeMainButton(title: "Continue…", action: flow.ask)
         }
@@ -85,10 +85,10 @@ struct WelcomeAllow: View {
         return WelcomePictured(
             profile: flow.layout, parts: flow.parts, current: flow.parts.last ?? .permission, steering: steering
         ) {
-            Label("That’s all OmniWM needs", systemImage: "checkmark.circle.fill")
+            Label("That’s all OmniSpaces needs", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(SettingsTint.mint.color)
         } content: {
-            Text(isClear ? "OmniWM is ready" : "Almost ready").font(.system(size: 25, weight: .bold))
+            Text(isClear ? "OmniSpaces is ready" : "Almost ready").font(.system(size: 25, weight: .bold))
                 .accessibilityAddTraits(.isHeader)
             Text(readyDetail).font(.system(size: 14))
             ForEach(flow.obstacles) { obstacle in
@@ -106,7 +106,7 @@ struct WelcomeAllow: View {
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if flow.mustLogOutFirst, flow.start != nil {
-                    Text("OmniWM goes on from here when you open it again.")
+                    Text("OmniSpaces goes on from here when you open it again.")
                 }
                 if let set = steering {
                     Button("See all shortcuts…") { showsShortcuts = true }
@@ -118,7 +118,7 @@ struct WelcomeAllow: View {
             if isClear {
                 WelcomeMainButton(title: "Arrange My Windows", action: flow.arrangeWindows)
             } else if flow.mustLogOutFirst {
-                Button("Quit OmniWM", action: quit).buttonBorderShape(.capsule).controlSize(.large)
+                Button("Quit OmniSpaces", action: quit).buttonBorderShape(.capsule).controlSize(.large)
             } else {
                 Button("Continue Anyway", action: flow.arrangeWindows)
                     .buttonBorderShape(.capsule).controlSize(.large)
@@ -142,9 +142,9 @@ extension WelcomeAllow {
             let moves = "Your open windows move into place now. All of them stay open."
                 + (flow.shortcuts == nil ? " Your shortcuts stay as they are." : "")
             return flow.parts.contains(.practice) ? moves + " Then you try a few things with them." : moves
-        case 1: return "One thing still gets in OmniWM’s way."
-        case 2: return "Two things still get in OmniWM’s way."
-        default: return "A few things still get in OmniWM’s way."
+        case 1: return "One thing still gets in OmniSpaces’ way."
+        case 2: return "Two things still get in OmniSpaces’ way."
+        default: return "A few things still get in OmniSpaces’ way."
         }
     }
 }

@@ -327,7 +327,7 @@ private struct SettingsWorkspaceCard: View {
         case let .specificDisplay(output):
             if let monitor = output.resolveMonitor(in: displays.monitors) {
                 if !displays.isManaged(monitor) {
-                    "OmniWM leaves this display alone. The workspace stays on another display."
+                    "OmniSpaces leaves this display alone. The workspace stays on another display."
                 } else if monitor.displayUUID == nil {
                     "macOS can only identify this display for the current session."
                 } else {

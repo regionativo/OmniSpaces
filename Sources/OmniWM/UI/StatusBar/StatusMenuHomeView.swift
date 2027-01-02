@@ -123,7 +123,7 @@ struct StatusMenuHomeView: View {
 
     private func footer(canEdit: Bool) -> some View {
         HStack(spacing: 0) {
-            StatusMenuSmallButton(title: "Quit", item: .action("Quit OmniWM")) { dismissMenu { model.quit() } }
+            StatusMenuSmallButton(title: "Quit", item: .action("Quit OmniSpaces")) { dismissMenu { model.quit() } }
             Spacer(minLength: 0)
             if canEdit {
                 StatusMenuSmallButton(

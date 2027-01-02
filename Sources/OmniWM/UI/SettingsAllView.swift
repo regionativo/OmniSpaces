@@ -23,7 +23,7 @@ struct SettingsAllView: View {
         Row("Windows\u{00A0}& displays", [.windows, .border, .movement, .workspaces]),
         Row("Input\u{00A0}& apps", [.input, .apps]),
         Row("Tools", [.tools]),
-        Row("Bar & OmniWM", [.bar, .app])
+        Row("Bar & OmniSpaces", [.bar, .app])
     ]
 
     var body: some View {

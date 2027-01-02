@@ -79,7 +79,7 @@ struct PermissionsSettingsPage: View {
 
     private func problems(_ policy: ShellManagedPolicy) -> [String] {
         let names = policy.invalidKeys.map(\.rawValue).formatted(.list(type: .and))
-        let policyError = "Your organization’s policy for OmniWM has invalid values for \(names). OmniWM applies the most restrictive setting until the policy is fixed."
+        let policyError = "Your organization’s policy for OmniSpaces has invalid values for \(names). OmniSpaces applies the most restrictive setting until the policy is fixed."
         return [
             configuration.metadataError, settings.shellPermissions.localApprovalError,
             policy.invalidKeys.isEmpty ? nil : policyError
@@ -93,7 +93,7 @@ struct PermissionsSettingsPage: View {
 
     @ViewBuilder private func links(_ links: [NetworkPermissionsPage.Link]) -> some View {
         SettingsCaption(
-            "Widgets and styles from Community or GitHub can open a page when you click them. For anything else, OmniWM asks first."
+            "Widgets and styles from Community or GitHub can open a page when you click them. For anything else, OmniSpaces asks first."
         )
         ForEach(links) { PermissionLinkRow(row: $0, permissions: settings.shellPermissions) }
     }
@@ -105,7 +105,7 @@ struct PermissionsSettingsPage: View {
             SettingsCaption(
                 page.widgets.isEmpty && configuration.metadataError == nil
                     ? "None of your widgets goes online by itself."
-                    : "Only the servers it names, and OmniWM asks the first time. A change counts from the next request."
+                    : "Only the servers it names, and OmniSpaces asks the first time. A change counts from the next request."
             )
         }
         ForEach(page.widgets) { widget in
@@ -119,7 +119,7 @@ struct PermissionsSettingsPage: View {
         SettingsCaption(
             page.programs.isEmpty && isLoaded && configuration.metadataError == nil
                 ? "None of your widgets brings one along."
-                : "A program can do whatever you can on this Mac. OmniWM asks before it runs the first time and after every change."
+                : "A program can do whatever you can on this Mac. OmniSpaces asks before it runs the first time and after every change."
         )
         ForEach(page.programs) { program in
             Divider()

@@ -73,7 +73,7 @@ struct MonitorSetupDisplaysStep: View {
                     .settingsField(.monitorsArrangeAutomatically)
 
                     Text(
-                        "Side by side on your desk, corner to corner while OmniWM runs. Windows that scroll off one display then never show up on the next. macOS puts your displays back when OmniWM quits."
+                        "Side by side on your desk, corner to corner while OmniSpaces runs. Windows that scroll off one display then never show up on the next. macOS puts your displays back when OmniSpaces quits."
                     )
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -98,6 +98,6 @@ struct MonitorSetupDisplaysStep: View {
     private var hint: String? {
         if monitors.count < 2 { return "Connect at least two displays to continue." }
         guard MonitorSetupDraft.touchOnlyAtCorners(monitors) else { return nil }
-        return "Here they touch only at their corners. If you built that staircase by hand, arrange them the way they really stand. OmniWM does the staircase for you."
+        return "Here they touch only at their corners. If you built that staircase by hand, arrange them the way they really stand. OmniSpaces does the staircase for you."
     }
 }

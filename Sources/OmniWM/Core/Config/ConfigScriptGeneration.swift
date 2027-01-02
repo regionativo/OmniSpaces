@@ -58,7 +58,7 @@ struct ConfigScriptDispatch: Sendable {
     func refusalMessage(_ outcome: ExternalCommandResult) -> String {
         if case .native(.namedKeyMode) = operation, outcome == .ignoredDisabled {
             return "Key mode: keys can't be captured now. A key mode doesn't start while shortcuts are paused, "
-                + "Secure Input is on or macOS blocks OmniWM's shortcuts."
+                + "Secure Input is on or macOS blocks OmniSpaces' shortcuts."
         }
         switch operation {
         case .shell,

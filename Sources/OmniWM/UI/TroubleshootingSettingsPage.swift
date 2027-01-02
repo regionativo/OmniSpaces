@@ -72,7 +72,7 @@ struct TroubleshootingSettingsPage: View {
 
     @ViewBuilder private var health: some View {
         if let crash = controller.pendingCrashReport {
-            Label("OmniWM recovered from a crash", systemImage: "exclamationmark.triangle.fill")
+            Label("OmniSpaces recovered from a crash", systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
             Text(crash.reason).font(.callout)
             HStack {
@@ -94,7 +94,7 @@ struct TroubleshootingSettingsPage: View {
         let isThis = status.profile == profile
         SettingsCaption(
             isProblem
-                ? "Start, let the problem happen once, then stop and attach the file to your report. It holds app and window details and slows OmniWM a little."
+                ? "Start, let the problem happen once, then stop and attach the file to your report. It holds app and window details and slows OmniSpaces a little."
                 : "Counts what OmniWM does and the energy it uses, without details. For the energy macOS spends on windows, use Instruments."
         )
         switch status.phase {
@@ -130,7 +130,7 @@ struct TroubleshootingSettingsPage: View {
 
     @ViewBuilder private var probe: some View {
         SettingsCaption(
-            "Tries every private macOS function OmniWM uses on this Mac. One open window jumps a few pixels and back. The result goes into your next report."
+            "Tries every private macOS function OmniSpaces uses on this Mac. One open window jumps a few pixels and back. The result goes into your next report."
         )
         HStack {
             Button("Run the Test", action: runProbe).disabled(isProbing)

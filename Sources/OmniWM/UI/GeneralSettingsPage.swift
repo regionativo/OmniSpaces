@@ -90,7 +90,7 @@ struct GeneralSettingsPage: View {
 
     @ViewBuilder private var login: some View {
         HStack {
-            Text("Start OmniWM at login")
+            Text("Start OmniSpaces at login")
             Spacer()
             SettingsLoginSwitch(loginItems: loginItems)
         }

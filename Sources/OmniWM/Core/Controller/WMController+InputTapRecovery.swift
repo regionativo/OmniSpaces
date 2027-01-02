@@ -21,7 +21,7 @@ struct InputTapFailure: Equatable {
 
     var remediation: String {
         if let missingPermission {
-            return "Turn on OmniWM in System Settings under Privacy & Security › \(missingPermission.name), then try again."
+            return "Turn on OmniSpaces in System Settings under Privacy & Security › \(missingPermission.name), then try again."
         }
         return "Permissions appear enabled. Try again or restart OmniSpaces."
     }

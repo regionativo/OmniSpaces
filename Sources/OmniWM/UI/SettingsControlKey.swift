@@ -75,7 +75,7 @@ enum SettingsControlKey: String, CaseIterable, Codable, Sendable {
                 title: "Keep the margins in full screen", short: "Margins in full screen",
                 icon: "arrow.up.left.and.arrow.down.right.rectangle", undo: "Margins",
                 anchors: ["Keep Outer Margins in Full Screen"], words: ["spacing"],
-                caption: "For OmniWM’s own full screen and a single window that fills the screen."
+                caption: "For OmniSpaces’ own full screen and a single window that fills the screen."
             )
         case .visibleColumns: Info(
                 title: "Visible columns", icon: "rectangle.split.3x1", undo: "Columns",
@@ -160,7 +160,7 @@ enum SettingsControlKey: String, CaseIterable, Codable, Sendable {
                 title: "Windows that are already open", short: "Keep sizes of open windows",
                 icon: "macwindow.on.rectangle",
                 undo: "Kept Sizes", anchors: ["Keep Existing Window Sizes", "Kept Sizes"],
-                caption: "When OmniWM arranges them for the first time."
+                caption: "When OmniSpaces arranges them for the first time."
             )
         case .keepPulledSizes: Info(
                 title: "Windows pulled out or gathered", short: "Keep sizes when pulled out",

@@ -141,7 +141,7 @@ final class SponsorsTests: XCTestCase {
         list[1].placeIsUnsure = true
         let model = try model(list)
         model.choose(1)
-        XCTAssertEqual(model.letter.thanks.first, "Thank you for sponsoring OmniWM.")
+        XCTAssertEqual(model.letter.thanks.first, "Thank you for sponsoring OmniSpaces.")
         XCTAssertFalse(model.letter.thanks.joined().contains("2nd"))
     }
 

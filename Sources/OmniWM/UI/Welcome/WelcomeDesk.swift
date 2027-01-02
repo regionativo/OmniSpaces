@@ -152,8 +152,8 @@ struct WelcomeDesk {
 
     private var bar: WelcomeWord {
         let shows = settings.workspaceBar.enabled
-        return word("bar", shows ? "OmniWM’s bar shows where you are" : "the macOS menu bar stays", [
-            choice("OmniWM’s bar", isOn: shows) { $0.workspaceBar.enabled = true },
+        return word("bar", shows ? "OmniSpaces’ bar shows where you are" : "the macOS menu bar stays", [
+            choice("OmniSpaces’ bar", isOn: shows) { $0.workspaceBar.enabled = true },
             choice("The macOS menu bar", isOn: !shows) { $0.workspaceBar.enabled = false }
         ])
     }

@@ -122,7 +122,7 @@ struct WelcomeTitleBar<Trailing: View>: View {
             Image(nsImage: OmniWMBrandMark.statusItemImage(pointSize: 24)).renderingMode(.template)
                 .foregroundStyle(SettingsTint.coral.color)
                 .accessibilityHidden(true)
-            Text("Welcome to OmniWM").font(.system(size: 14, weight: .semibold))
+            Text("Welcome to OmniSpaces").font(.system(size: 14, weight: .semibold))
             Spacer()
             trailing
         }

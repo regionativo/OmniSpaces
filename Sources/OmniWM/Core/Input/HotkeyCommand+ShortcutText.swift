@@ -120,7 +120,7 @@ extension HotkeyCommand {
         case .dwindle(.preselect):
             "Splits: use this side of the focused tile for the next window only."
         case .dwindle(.preselectClear):
-            "Splits: let OmniWM choose the place of the next window again."
+            "Splits: let OmniSpaces choose the place of the next window again."
         case .dwindle(.resizeFocusedWindow):
             "Splits only. Resizes the focused tile and all its tabs."
         case .dwindle(.resizeAlongAxis(.horizontal, _)):
@@ -162,7 +162,7 @@ extension SizingAction {
         case .setVisibleContainers(0):
             "Columns and rows keep their own sizes. Splits stay as they are."
         case .setVisibleContainers:
-            "Sets how many columns or rows OmniWM tries to fit on screen, even if you run this in splits."
+            "Sets how many columns or rows OmniSpaces tries to fit on screen, even if you run this in splits."
         default: nil
         }
     }

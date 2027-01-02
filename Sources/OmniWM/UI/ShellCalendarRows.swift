@@ -21,7 +21,7 @@ struct ShellCalendarRows: View {
             case .fullAccess: calendars(choices?.calendars ?? [])
             case .notDetermined where PrivacyAccess.questionsAreBlocked: note(FeatureAccess.outOfReach)
             case .notDetermined:
-                note("OmniWM can show your events once macOS lets it.")
+                note("OmniSpaces can show your events once macOS lets it.")
                 Button("Set Up Calendar Events…") {
                     choices = nil
                     Task {
@@ -31,7 +31,7 @@ struct ShellCalendarRows: View {
                 }
                 .buttonStyle(BarButtonStyle())
             default:
-                note("macOS keeps your calendars from OmniWM.")
+                note("macOS keeps your calendars from OmniSpaces.")
                 Button("Open System Settings…") { controller.perform(ShellCalendarCommand.settings) }
                     .buttonStyle(BarButtonStyle())
             }

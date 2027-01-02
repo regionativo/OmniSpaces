@@ -46,8 +46,8 @@ struct WelcomeExtras: View {
                 .accessibilityAddTraits(.isHeader)
             Text(
                 parts.contains(.practice)
-                    ? "OmniWM has all it needs, so these are optional. The pictures already help in the practice that comes next."
-                    : "OmniWM has all it needs, so these are optional. You find them again in Settings under Permissions."
+                    ? "OmniSpaces has all it needs, so these are optional. The pictures already help in the practice that comes next."
+                    : "OmniSpaces has all it needs, so these are optional. You find them again in Settings under Permissions."
             )
             .font(.system(size: 14)).foregroundStyle(.secondary).padding(.top, 4)
             HStack(alignment: .top, spacing: 18) {
@@ -135,7 +135,7 @@ struct WelcomeExtras: View {
             ForEach([
                 ("Reminders", "when you add a widget with your tasks."),
                 ("Automation", "when you run a command in your terminal, or log out from the bar."),
-                ("Microphone", "when a program in OmniWM’s terminal wants to record.")
+                ("Microphone", "when a program in OmniSpaces’ terminal wants to record.")
             ], id: \.0) { name, reason in
                 Text("**\(name)** \(reason)")
             }

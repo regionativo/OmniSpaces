@@ -202,7 +202,7 @@ final class ShellImageLibrary {
         }
         let url = Self.resolve(path, in: folders)
         guard ShellImageFrames.extensions.contains((path as NSString).pathExtension.lowercased()) else {
-            return url == nil ? nil : "\"\(path)\" is not a kind of picture OmniWM can draw."
+            return url == nil ? nil : "\"\(path)\" is not a kind of picture OmniSpaces can draw."
         }
         guard let url else { return "There is no picture \"\(path)\"." }
         return entries[url]?.frames == nil ? "The picture \"\(path)\" could not be read." : nil

@@ -51,7 +51,7 @@ struct AppThemingSettingsPage: View {
             extra: { group in
                 if group == Self.palette {
                     HStack {
-                        SettingsCaption("Apps follow as soon as OmniWM’s colors or macOS light and dark change.")
+                        SettingsCaption("Apps follow as soon as OmniSpaces’ colors or macOS light and dark change.")
                         Spacer(minLength: 12)
                         if service?.isRunning == true { ProgressView().controlSize(.small) }
                         Button("Apply Now") { service?.applyNow() }.disabled(service?.palette == nil)
@@ -68,7 +68,7 @@ struct AppThemingSettingsPage: View {
             after: { group in
                 if group == Self.groups.last {
                     SettingsCaption(
-                        "OmniWM only writes the files shown here, and asks before it changes an app’s own file."
+                        "OmniSpaces only writes the files shown here, and asks before it changes an app’s own file."
                     )
                     .padding(.horizontal, 16)
                 }
@@ -148,9 +148,9 @@ struct AppThemingSettingsPage: View {
     @ViewBuilder private func builtIn(_ app: AppThemeBuiltIn, preview: AppThemePreview) -> some View {
         let target = preview.target(for: app)
         HStack {
-            Text("Give it OmniWM’s colors")
+            Text("Give it OmniSpaces’ colors")
             Spacer()
-            Toggle("Give it OmniWM’s colors", isOn: enabledBinding(app)).settingsSwitch()
+            Toggle("Give it OmniSpaces’ colors", isOn: enabledBinding(app)).settingsSwitch()
         }
         .settingsField(app.enabledField)
         SettingsCaption(reloadDescription(app))

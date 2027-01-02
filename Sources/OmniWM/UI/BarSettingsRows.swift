@@ -186,7 +186,7 @@ struct BarAppRows: View {
         )
         VStack(alignment: .leading, spacing: 10) {
             SettingsCaption(
-                "An app you turn off keeps running, and OmniWM still manages its windows. Counts for all styles."
+                "An app you turn off keeps running, and OmniSpaces still manages its windows. Counts for all styles."
             )
             ForEach(candidates) { row($0) }
             Button("Another App…", action: addApp)

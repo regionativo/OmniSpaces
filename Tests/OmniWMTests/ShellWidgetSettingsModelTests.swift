@@ -14,7 +14,7 @@ final class ShellWidgetSettingsModelTests: XCTestCase {
         ] {
             XCTAssertEqual(ShellWidgetSettingsModel.title(value), title, value)
         }
-        XCTAssertEqual(ShellWidgetSettingsModel.title("menu", for: "clickMode"), "OmniWM’s menu")
+        XCTAssertEqual(ShellWidgetSettingsModel.title("menu", for: "clickMode"), "OmniSpaces’ menu")
         XCTAssertEqual(ShellWidgetSettingsModel.title("native", for: "clickMode"), "Its own menu")
     }
 

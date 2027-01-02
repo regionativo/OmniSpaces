@@ -26,7 +26,7 @@ enum WelcomeObstacle: Hashable, Identifiable {
     var detail: String {
         switch self {
         case .sharedSpaces: "Turn on “Displays have separate Spaces” in Desktop & Dock, then log out once."
-        case .stageManager: "Turn it off in Desktop & Dock, or it moves the windows OmniWM arranges."
+        case .stageManager: "Turn it off in Desktop & Dock, or it moves the windows OmniSpaces arranges."
         case .sameKeys: "It uses the same keys. Quit it, or hold Option alone below."
         }
     }

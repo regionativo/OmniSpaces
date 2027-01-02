@@ -44,11 +44,11 @@ extension TourCourse {
                         : [.init(0.4, .story), .init(0.2, .mail), .init(0.4, .photo)],
                     focus: .mail, runsAcross: across
                 )
-                $0.caption = "Everything OmniWM can do is in there"
+                $0.caption = "Everything OmniSpaces can do is in there"
             }
         }
         return TourLesson(
-            text: "One field finds every window, every app and everything OmniWM can do. A window from another workspace can come to you.",
+            text: "One field finds every window, every app and everything OmniSpaces can do. A window from another workspace can come to you.",
             rows: [
                 .init(keys: keys(.openCommandPalette), text: "Open it"),
                 .init(

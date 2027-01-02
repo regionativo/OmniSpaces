@@ -58,19 +58,19 @@ struct WelcomeSettingsHelper: View {
 
     private var missing: String {
         guard let recent = PrivacyPage.text(.recentlyRequested) else {
-            return "Click the plus sign at the list and choose OmniWM."
+            return "Click the plus sign at the list and choose OmniSpaces."
         }
-        return "Click the plus sign at the list and look under “\(recent)”, or choose OmniWM from your apps."
+        return "Click the plus sign at the list and look under “\(recent)”, or choose OmniSpaces from your apps."
     }
 
     private var help: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("OmniWM isn’t in the list?").fontWeight(.semibold)
+            Text("OmniSpaces isn’t in the list?").fontWeight(.semibold)
             Text(missing).foregroundStyle(.secondary)
-            Button("Show OmniWM in Finder") { NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL]) }
+            Button("Show OmniSpaces in Finder") { NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL]) }
             Text("It’s on, but this page keeps waiting?").fontWeight(.semibold)
             Text(
-                "Turn it off and on again. If that doesn’t help, quit OmniWM and open it again. Your choices are kept."
+                "Turn it off and on again. If that doesn’t help, quit OmniSpaces and open it again. Your choices are kept."
             )
             .foregroundStyle(.secondary)
             Button("Check Again") {
@@ -86,9 +86,9 @@ struct WelcomeSettingsHelper: View {
 }
 
 struct PrivacyGuide {
-    static let restartTitle = "Restart OmniWM"
-    private static let turnOn = "In System Settings, turn on **OmniWM** under"
-    private static let restart = "If macOS wants to quit and reopen OmniWM, let it. It keeps your choices and goes on from here."
+    static let restartTitle = "Restart OmniSpaces"
+    private static let turnOn = "In System Settings, turn on **OmniSpaces** under"
+    private static let restart = "If macOS wants to quit and reopen OmniSpaces, let it. It keeps your choices and goes on from here."
 
     let eyebrow: String
     let title: String
@@ -99,8 +99,8 @@ struct PrivacyGuide {
     private init(restartFor page: PrivacyPage, eyebrow: String) {
         self.eyebrow = eyebrow
         title = "One restart and it’s on"
-        reason = "“\(page.name)” is on now. macOS only hands it to OmniWM when OmniWM starts again."
-        steps = ["OmniWM keeps your choices and goes on from here."]
+        reason = "“\(page.name)” is on now. macOS only hands it to OmniSpaces when OmniSpaces starts again."
+        steps = ["OmniSpaces keeps your choices and goes on from here."]
         needsRestart = true
     }
 
@@ -117,9 +117,9 @@ struct PrivacyGuide {
 
     private init(turningOn feature: FeatureAccess, questionsBlocked: Bool) {
         eyebrow = feature.title
-        title = "Turn on OmniWM"
+        title = "Turn on OmniSpaces"
         let page = feature.page.name
-        let plus = "lick the **plus sign** and choose **OmniWM** from your apps. If it’s already listed, turn it on."
+        let plus = "lick the **plus sign** and choose **OmniSpaces** from your apps. If it’s already listed, turn it on."
         guard feature == .notifications else {
             let hasPlus = questionsBlocked && feature.way(questionsBlocked: true) == .settings
             steps = [
@@ -136,7 +136,7 @@ struct PrivacyGuide {
         steps = [
             "In System Settings, click **\(page)** in the list.", "C\(plus)",
             "Choose **\(bypass)**, click **\(confirm)** beside each point, then **\(allow)**.",
-            "If macOS wants to reopen OmniWM, let it."
+            "If macOS wants to reopen OmniSpaces, let it."
         ]
     }
 
@@ -153,17 +153,17 @@ struct PrivacyGuide {
         switch stage {
         case .someApps:
             title = "Only some apps are allowed"
-            reason = "OmniWM arranges the windows of all your apps, so it needs every one of them."
+            reason = "OmniSpaces arranges the windows of all your apps, so it needs every one of them."
             steps = [
-                "In System Settings, click **ⓘ** beside OmniWM.",
+                "In System Settings, click **ⓘ** beside OmniSpaces.",
                 "Turn on **\(PrivacyPage.text(.entireMac) ?? "Control Your Entire Mac and All Apps")**."
             ]
         case .shortcutsBlocked:
             title = "Shortcuts are still blocked"
-            reason = "OmniWM can move windows now, but macOS keeps it from hearing your keys."
+            reason = "OmniSpaces can move windows now, but macOS keeps it from hearing your keys."
             steps = ["\(Self.turnOn) **\(PrivacyPage.inputMonitoring.name)**."]
         default:
-            title = "Turn on OmniWM"
+            title = "Turn on OmniSpaces"
             let first = "\(Self.turnOn) **\(PrivacyPage.windowControl.name)**."
             guard let all = PrivacyPage.text(.overrideProtections), let some = PrivacyPage.text(.chooseApps),
                   let review = Self.review(PrivacyPage.text(.allowOverride))
@@ -172,7 +172,7 @@ struct PrivacyGuide {
                 return
             }
             steps = [
-                first, "If macOS asks, choose **\(all)**. With **\(some)**, OmniWM can’t arrange the others.", review
+                first, "If macOS asks, choose **\(all)**. With **\(some)**, OmniSpaces can’t arrange the others.", review
             ]
         }
     }

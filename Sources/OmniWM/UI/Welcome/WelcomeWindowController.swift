@@ -258,7 +258,7 @@ final class WelcomeWindowController: NSObject, NSWindowDelegate {
             contentRect: NSRect(origin: .zero, size: WelcomeView.size(of: flow.step, in: flow, extras: extras)),
             styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false
         )
-        window.title = "Welcome to OmniWM"
+        window.title = "Welcome to OmniSpaces"
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true

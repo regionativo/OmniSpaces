@@ -79,7 +79,7 @@ struct WelcomePracticeCard: View {
 
     private var detail: String {
         if let problem = model.problem { return problem }
-        let openOne = "Any app will do. OmniWM makes room for it by itself."
+        let openOne = "Any app will do. OmniSpaces makes room for it by itself."
         switch flow.step {
         case .focus:
             if let reached = model.reached { return "You’re in \(reached) now." }

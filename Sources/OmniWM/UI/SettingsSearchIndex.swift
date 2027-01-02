@@ -68,7 +68,7 @@ extension SettingsSearchIndex {
             words: ["Hidden Bar", "Apps to Hide", "Hidden Icons Bar", "Rehide Delay", "Full Disk Access", "bartender"]
         ),
         setting(
-            "What’s in OmniWM’s menu", section: .menuBar, anchor: "Status Menu", words: [
+            "What’s in OmniSpaces’ menu", section: .menuBar, anchor: "Status Menu", words: [
                 "Status Menu",
                 "controls",
                 "entries",

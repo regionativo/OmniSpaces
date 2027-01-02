@@ -51,7 +51,7 @@ struct MacPermissionRows: View {
                 }
             }
             if !settings.workspaceBar.enabled {
-                SettingsCaption("OmniWM’s bar is off. Turn it on to see its widgets.")
+                SettingsCaption("OmniSpaces’ bar is off. Turn it on to see its widgets.")
             }
             Divider()
             SettingsCaption(

@@ -406,7 +406,7 @@ function popout(ctx)
         return presentation.panel(ctx, { w = WIDTH, pad = 12, gap = 10, center = false,
             presentation.text{ text = "Notifications", style = "bold" },
             presentation.text{ text = if value.state == "accessDenied"
-                then "To show notifications here, OmniWM needs Full Disk Access. Click it in System Settings, then add OmniWM with the plus sign."
+                then "To show notifications here, OmniSpaces needs Full Disk Access. Click it in System Settings, then add OmniSpaces with the plus sign."
                 else "Notifications can’t be read right now. Check that OmniWM has Full Disk Access.",
                 maxWidth = WIDTH - 24, lines = 3, color = "secondaryForeground" },
             ui.row{ w = WIDTH - 24, gap = 8,

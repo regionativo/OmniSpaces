@@ -83,8 +83,8 @@ enum FeatureAccess: String, Codable, CaseIterable, Identifiable {
             try AppSelfUpdater().relaunch()
         } catch {
             let alert = NSAlert()
-            alert.messageText = "OmniWM couldn’t restart by itself"
-            alert.informativeText = "Quit OmniWM and open it again. Your choices are kept."
+            alert.messageText = "OmniSpaces couldn’t restart by itself"
+            alert.informativeText = "Quit OmniSpaces and open it again. Your choices are kept."
             alert.window.level = .floating
             NSApplication.shared.activate()
             alert.runModal()

@@ -29,7 +29,7 @@ struct TourPage: View {
         let course = tour.course
         return VStack(alignment: .leading, spacing: 3) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Explore OmniWM").font(.system(size: 15, weight: .bold))
+                Text("Explore OmniSpaces").font(.system(size: 15, weight: .bold))
                 Text(hint).font(.system(size: 11.5)).foregroundStyle(.secondary)
             }
             .padding(EdgeInsets(top: 0, leading: 9, bottom: 10, trailing: 0))
@@ -119,7 +119,7 @@ struct TourPage: View {
         VStack(spacing: 10) {
             Image(systemName: "checkmark.circle.fill").font(.system(size: 60)).foregroundStyle(.green)
             Text("That’s the tour").font(.system(size: 24, weight: .bold)).accessibilityAddTraits(.isHeader)
-            Text("Play any part again whenever you like.\nExplore OmniWM is in the menu, under More.")
+            Text("Play any part again whenever you like.\nExplore OmniSpaces is in the menu, under More.")
                 .font(.system(size: 14)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             WelcomeMainButton(title: "Done", action: tour.leave).padding(.top, 10)
         }

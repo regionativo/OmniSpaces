@@ -183,11 +183,11 @@ extension SettingsControlKey {
             title: "Let tools borrow windows and displays", short: "Tools may borrow windows",
             icon: "macwindow.badge.plus", undo: "Other Tools", anchors: ["External Claims", "External Tools"],
             words: ["agent screen"],
-            caption: "Such as Agent Screen. OmniWM leaves them alone until the tool gives them back.",
+            caption: "Such as Agent Screen. OmniSpaces leaves them alone until the tool gives them back.",
             section: .general, tint: .purple
         ),
         .automation: Info(
-            title: "Let scripts control OmniWM", short: "Scripts and omniwmctl", icon: "applescript",
+            title: "Let scripts control OmniSpaces", short: "Scripts and omniwmctl", icon: "applescript",
             undo: "Other Tools", anchors: ["Automation", "Enable IPC"], words: ["ipc", "omniwmctl", "command line"],
             caption: "For omniwmctl and your own scripts (IPC).", section: .general, tint: .purple
         ),

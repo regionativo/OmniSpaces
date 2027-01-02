@@ -106,7 +106,7 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
         case .pause:
             "Turns OmniSpaces off without quitting it. Your windows come back on screen, and the menu bar and trackpad gestures go back to how you had them. Resume it here."
         case .focusFollowsMouse:
-            "The window under the pointer gets the focus, no click needed. In Settings you choose whether OmniWM also raises it. Hold Focus Lock to cross windows without changing the focus."
+            "The window under the pointer gets the focus, no click needed. In Settings you choose whether OmniSpaces also raises it. Hold Focus Lock to cross windows without changing the focus."
         case .focusCrossesMonitorAtEdge:
             "At the last window left, right, up or down, moving the focus further takes you to the display next to it."
         case .moveMouseToFocusedWindow:
@@ -116,9 +116,9 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
         case .moveCrossesMonitorAtEdge:
             "At the edge of a Desktop, moving a window left, right, up or down sends it on to the next display, and you follow it."
         case .mouseWarpEnabled:
-            "The pointer crosses from display to display the way they stand on your desk or in your Custom Map. It stays on while OmniWM arranges your displays."
+            "The pointer crosses from display to display the way they stand on your desk or in your Custom Map. It stays on while OmniSpaces arranges your displays."
         case .hiddenBarEnabled:
-            "Hides the menu bar icons you picked in Settings. Right-click or Option-click OmniWM’s icon to see them."
+            "Hides the menu bar icons you picked in Settings. Right-click or Option-click OmniSpaces’ icon to see them."
         case .inactiveDimmingEnabled:
             "Dims every window except the one you’re in. How much, and on which displays, is in Settings."
         }

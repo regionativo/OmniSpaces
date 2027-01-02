@@ -73,7 +73,7 @@ struct DisplayArrangementNoticeView: View {
     let dismiss: () -> Void
 
     var message: String {
-        let offer = "OmniWM hides windows that would stick out onto the display beside them, so you see empty space. It can keep your displays corner to corner while it runs. macOS puts them back when OmniWM quits."
+        let offer = "OmniSpaces hides windows that would stick out onto the display beside them, so you see empty space. It can keep your displays corner to corner while it runs. macOS puts them back when OmniSpaces quits."
         return turnsMouseWarpOn ? "\(offer) Mouse Warp comes with it, so the pointer still crosses between them." :
             offer
     }

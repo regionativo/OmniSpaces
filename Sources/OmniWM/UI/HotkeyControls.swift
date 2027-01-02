@@ -274,10 +274,10 @@ struct HotkeyOptions: View {
         VStack(alignment: .leading, spacing: 8) {
             if !hearsKeys {
                 Divider()
-                LabeledContent("macOS blocks OmniWM’s shortcuts") {
+                LabeledContent("macOS blocks OmniSpaces’ shortcuts") {
                     Button("Open System Settings", action: PrivacyPage.inputMonitoring.open)
                 }
-                SettingsCaption("Turn on OmniWM under \(PrivacyPage.inputMonitoring.name).")
+                SettingsCaption("Turn on OmniSpaces under \(PrivacyPage.inputMonitoring.name).")
             }
         }
         .onAppear(perform: listenAgain)

@@ -36,7 +36,7 @@ extension SettingsControlKey {
         .arrangeDisplays: Info(
             title: "Keep hidden windows out of sight", short: "Arrange displays", icon: "display.2",
             undo: "Arrangement", anchors: ["Arrange Displays Automatically"], words: ["corner", "park"],
-            caption: "macOS shows a strip of a hidden window on the display next to it. While OmniWM runs, your displays touch only at a corner. Everything still follows your desk, and macOS puts them back when OmniWM quits.",
+            caption: "macOS shows a strip of a hidden window on the display next to it. While OmniSpaces runs, your displays touch only at a corner. Everything still follows your desk, and macOS puts them back when OmniSpaces quits.",
             section: .monitors, tint: .blue
         ),
         .focusAcross: Info(
@@ -59,7 +59,7 @@ extension SettingsControlKey {
         .mouseWarp: Info(
             title: "The pointer crosses like on your desk", short: "Mouse Warp",
             icon: "cursorarrow.and.square.on.square.dashed",
-            undo: "Mouse Warp", anchors: ["Mouse Warp"], caption: "Always on while OmniWM arranges your displays.",
+            undo: "Mouse Warp", anchors: ["Mouse Warp"], caption: "Always on while OmniSpaces arranges your displays.",
             section: .monitors, tint: .orange
         ),
         .lineUp: Info(
@@ -79,7 +79,7 @@ extension SettingsControlKey {
         .customMap: Info(
             title: "Use your own map", short: "Your own display map", icon: "map", undo: "Map",
             anchors: ["Custom Map", "Use a Custom Map"],
-            caption: "For directions that differ from your desk. OmniWM keeps one map for each set of connected displays.",
+            caption: "For directions that differ from your desk. OmniSpaces keeps one map for each set of connected displays.",
             section: .monitors, tint: .pink
         )
     ]

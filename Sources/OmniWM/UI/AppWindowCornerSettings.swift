@@ -33,7 +33,7 @@ struct AppWindowCornerSettings: View {
         statusContent
 
         SettingsCaption(
-            "Also for windows OmniWM leaves alone. Quit and reopen an app to see it. Apps that draw their own frame may ignore it."
+            "Also for windows OmniSpaces leaves alone. Quit and reopen an app to see it. Apps that draw their own frame may ignore it."
         )
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             preferences.refresh()

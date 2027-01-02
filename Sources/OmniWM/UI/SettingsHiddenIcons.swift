@@ -61,11 +61,11 @@ struct SettingsHiddenIcons: View {
             }
             if isAvailable {
                 SettingsCaption(
-                    "Right-click or Option-click the OmniWM icon to see them below your bar. A click opens their menu."
+                    "Right-click or Option-click the OmniSpaces icon to see them below your bar. A click opens their menu."
                 )
             } else {
                 SettingsCaption(
-                    "OmniWM can’t read the menu bar’s settings. In System Settings, open \(PrivacyPage.fullDiskAccess.name) and add OmniWM with the plus sign. Then quit OmniWM and open it again."
+                    "OmniSpaces can’t read the menu bar’s settings. In System Settings, open \(PrivacyPage.fullDiskAccess.name) and add OmniSpaces with the plus sign. Then quit OmniSpaces and open it again."
                 )
                 Button("Open System Settings", action: PrivacyPage.fullDiskAccess.open)
             }
@@ -119,7 +119,7 @@ struct SettingsHiddenIcons: View {
             Spacer(minLength: 12)
             if isHidden {
                 Menu {
-                    Button("A click opens OmniWM’s menu") { setNativeMenu(false, for: row) }
+                    Button("A click opens OmniSpaces’ menu") { setNativeMenu(false, for: row) }
                     Button("A click opens its own menu") { setNativeMenu(true, for: row) }
                 } label: { SettingsMenuLabel(text: opensNative ? "Its own menu" : "OmniWM’s menu") }
                     .buttonStyle(.plain)

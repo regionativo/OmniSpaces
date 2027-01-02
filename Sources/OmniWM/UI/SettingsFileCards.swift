@@ -34,7 +34,7 @@ struct SettingsWidgetSources: View {
         let names = Set(configuration.config.directories.flatMap {
             ShellConfig.widgetFolders(in: $0).map(\.lastPathComponent)
         }).sorted()
-        SettingsCaption("Opens your own copy of a widget in your editor. OmniWM uses it as soon as you save.")
+        SettingsCaption("Opens your own copy of a widget in your editor. OmniSpaces uses it as soon as you save.")
         HStack {
             Menu("Edit a Widget") {
                 ForEach(names, id: \.self) { name in
