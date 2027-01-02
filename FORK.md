@@ -34,14 +34,19 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   default `OmniSpacesDesktopLayouts`), so it stays when Desktops are reordered and works for any
   number of them. Other Desktops use Default Layout; layouts in the settings' workspace list are not
   used.
-- **Settings show Desktops.** The Workspaces page is the Desktops page: the Desktops macOS has now,
-  with display, layout and whether "Switch to Desktop N" is on. It also has a switch for the wheel
-  direction, and Menu Bar has one for the menu bar peek. What macOS has taken over is hidden in
-  Settings, its search, the Command Palette and the bar's menus, not deleted: Overview, the Hidden
-  Bar, workspace swipes and slides, the border fade after a slide, names, and moving a workspace to
-  another display. The rules are in `UI/DesktopSettings.swift`. The display setup guide skips its
-  workspace step.
+- **Settings show Desktops.** The Workspaces page is the Desktops page (`DesktopsSettingsPage`): a
+  card with the Desktops macOS has now, with display, layout and whether "Switch to Desktop N" is
+  on, then OmniWM's cards for all of them, with the wheel direction. General has a Pause card and
+  Menu Bar one for the menu bar peek. What macOS has taken over is hidden in Settings, its search,
+  the Command Palette and the bar's menus, not deleted: Overview, the Hidden Bar, workspace swipes
+  and slides, the border fade after a slide, names, homes, and moving a workspace to another
+  display. Single controls go through the controls' own `isRelevant`. The rules are in
+  `UI/DesktopSettings.swift`. The display setup guide skips its workspace step, and the tour leaves
+  out "Set up workspaces".
 - **Mission Control instead of Overview.** Overview never opens. Its saved settings are left alone.
+  OmniSpaces knows Mission Control is open from the window server's event 1508, which OmniWM 0.9.8
+  stopped listening to (it is not an app switch: the cursor sends it too). `CGSEventObserver` still
+  registers it for OmniSpaces, as `missionControlSignal`.
 - **Scratchpads stay on their Desktop.** OmniWM can't move a window to another Desktop, so a shown
   scratchpad no longer follows a workspace switch (bringing it to the front only made macOS switch
   back to its Desktop). A shown scratchpad window moved to another Desktop by hand stays a
@@ -51,8 +56,10 @@ improvements as they come, and may one day drop what it does not use (see "A pos
   nothing. Option can be let go once it is open; it closes when the pointer leaves the menu bar
   with no menu open. A switch in Settings → Menu Bar turns it off.
 - **Per-display bar widgets.** A `shell.luau` profile can give a display its own lanes
-  (`displays = { { monitorName = "...", trailing = { ... } } }`), and Settings → Styles edits them
-  through its Display picker.
+  (`displays = { { monitorName = "...", trailing = { ... } } }`). Edit Bar and the bar's right-click
+  menu change the widgets of the display they are on when it has its own, and the style's otherwise.
+  Since 0.9.8 there is no way in the app to give a display its own widgets or to drop them; that
+  is done in `shell.luau`.
 - **Visible containers per display, by hotkey.** `visibleContainers.more` and
   `visibleContainers.fewer` step the focused display's Visible Containers count between 1 and 5.
   They write that display's override, as Settings → Monitors does, so the count is saved. Upstream's
