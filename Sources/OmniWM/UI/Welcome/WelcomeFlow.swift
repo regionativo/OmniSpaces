@@ -97,7 +97,9 @@ final class WelcomeFlow {
     }
 
     var practiceSteps: [WelcomeStep] {
-        [.focus, .move] + (setup?.settings.overview.enabled == false ? [] : [.overview])
+        // OmniSpaces: Overview never opens with native Desktops.
+        let showsOverview = setup?.settings.overview.enabled != false && !NativeSpaceWorkspaceLink.isEnabledAnywhere
+        return [.focus, .move] + (showsOverview ? [.overview] : [])
     }
 
     var quickPreset: WelcomePreset {

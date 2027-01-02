@@ -138,7 +138,7 @@ struct StatusMenuHomeView: View {
         .overlay {
             HStack(spacing: 5) {
                 Image(nsImage: OmniWMBrandMark.statusItemImage(pointSize: 14)).renderingMode(.template)
-                Text("OmniWM \(Bundle.main.appVersion ?? "")").font(.system(size: 11, weight: .medium))
+                Text("OmniSpaces \(Bundle.main.appDisplayVersion ?? "")").font(.system(size: 11, weight: .medium))
             }
             .foregroundStyle(.secondary)
             .allowsHitTesting(false)

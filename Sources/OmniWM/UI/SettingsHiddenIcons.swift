@@ -121,7 +121,7 @@ struct SettingsHiddenIcons: View {
                 Menu {
                     Button("A click opens OmniSpaces’ menu") { setNativeMenu(false, for: row) }
                     Button("A click opens its own menu") { setNativeMenu(true, for: row) }
-                } label: { SettingsMenuLabel(text: opensNative ? "Its own menu" : "OmniWM’s menu") }
+                } label: { SettingsMenuLabel(text: opensNative ? "Its own menu" : "OmniSpaces’ menu") }
                     .buttonStyle(.plain)
                     .menuIndicator(.hidden)
                     .fixedSize()

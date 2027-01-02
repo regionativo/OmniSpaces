@@ -57,7 +57,7 @@ extension TourCourse {
                 ),
                 .init(keys: keys(inPalette: .alternate), text: "Bring it beside your window")
             ] + (findsCommands ? [
-                searchesAll ? .init(icon: "command", text: "Or type what OmniWM should do")
+                searchesAll ? .init(icon: "command", text: "Or type what OmniSpaces should do")
                     : .init(keys: keys(inPalette: .mode(.commands)), text: "Or find a command the same way")
             ] : []),
             control: finds(.windows) ? nil : .open(

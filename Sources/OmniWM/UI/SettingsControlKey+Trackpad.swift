@@ -42,7 +42,7 @@ extension SettingsControlKey {
         .naturalDirection: Info(
             title: "Windows follow your fingers", short: "Natural direction", icon: "hand.draw", undo: "Direction",
             anchors: ["Invert Direction (Natural)"], words: ["natural", "invert"],
-            caption: "For scrolling columns and switching workspaces.", section: .mouseTrackpad, tab: "trackpad",
+            caption: "For scrolling columns and switching Desktops.", section: .mouseTrackpad, tab: "trackpad",
             tint: .coral
         )
     ]

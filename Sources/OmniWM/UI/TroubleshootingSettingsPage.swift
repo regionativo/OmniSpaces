@@ -95,7 +95,7 @@ struct TroubleshootingSettingsPage: View {
         SettingsCaption(
             isProblem
                 ? "Start, let the problem happen once, then stop and attach the file to your report. It holds app and window details and slows OmniSpaces a little."
-                : "Counts what OmniWM does and the energy it uses, without details. For the energy macOS spends on windows, use Instruments."
+                : "Counts what OmniSpaces does and the energy it uses, without details. For the energy macOS spends on windows, use Instruments."
         )
         switch status.phase {
         case .idle:
