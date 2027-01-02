@@ -57,8 +57,8 @@ final class OmniSpacesWorkspaceMenuTests: XCTestCase {
     private func titles(_ items: [WorkspaceBarMenuItem]) -> [String] {
         items.compactMap {
             switch $0 {
-            case let .action(title, _, _, _),
-                 let .submenu(title, _, _): title
+            case let .action(title, _, _, _, _),
+                 let .submenu(title, _, _, _): title
             default: nil
             }
         }

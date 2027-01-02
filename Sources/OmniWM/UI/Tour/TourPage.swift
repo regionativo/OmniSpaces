@@ -47,7 +47,7 @@ struct TourPage: View {
     }
 
     private var hint: String {
-        tour.isRequired ? "\(TourPart.allCases.count) short examples, one by one." : "Pick what you’d like to see."
+        tour.isRequired ? "\(TourPart.shown.count) short examples, one by one." : "Pick what you’d like to see."
     }
 
     private func entry(_ part: TourPart, titled title: String) -> some View {
@@ -105,7 +105,7 @@ struct TourPage: View {
     private var footer: some View {
         HStack(spacing: 12) {
             if !tour.isRequired { Button("Done", action: tour.leave).buttonStyle(.link) }
-            Text("\(tour.part.rawValue + 1) of \(TourPart.allCases.count)").font(.system(size: 12))
+            Text("\(tour.part.position + 1) of \(TourPart.shown.count)").font(.system(size: 12))
                 .foregroundStyle(.secondary)
             Spacer(minLength: 12)
             if canTry(tour.part) {

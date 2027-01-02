@@ -112,7 +112,7 @@ extension HotkeyCommand {
         case .column(.toggleTabbed):
             "Columns: show all windows of this column or row together, or one tab at a time."
         case .dwindle(.moveToRoot):
-            "Splits: give this tile one side of the workspace and put all other tiles on the other side."
+            "Splits: give this tile one side of the Desktop and put all other tiles on the other side."
         case .dwindle(.toggleSplit):
             "Splits: switch the nearest divider between horizontal and vertical."
         case .dwindle(.swapSplit):

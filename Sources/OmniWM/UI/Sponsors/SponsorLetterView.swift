@@ -44,7 +44,7 @@ struct SponsorLetterView: View {
             }
             Text("With love,").font(.custom("SnellRoundhand-Bold", fixedSize: 36 * scale))
                 .foregroundStyle(palette.accent).offset(y: 136 * scale)
-            line("The OmniSpaces team", at: 170, size: 16.2) { $0.weight(.semibold) }
+            line("The OmniWM team", at: 170, size: 16.2) { $0.weight(.semibold) }
         }
         .foregroundStyle(palette.ink)
         .allowsHitTesting(false)

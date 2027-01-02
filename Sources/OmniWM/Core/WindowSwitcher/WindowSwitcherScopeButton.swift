@@ -32,9 +32,9 @@ final class WindowSwitcherScopeButton: NSButton {
         contentTintColor = style.text
         image = style.keyCap("S")
         title = switch scope {
-        case .activeWorkspace: "This Workspace"
+        case .activeWorkspace: "This Desktop"
         case .visibleWorkspaces: "What’s on Screen"
-        case .allWorkspaces: "All Workspaces"
+        case .allWorkspaces: "All Desktops"
         }
         setFrameSize(CGSize(
             width: (intrinsicContentSize.width + Self.padding).rounded(.up), height: Self.height

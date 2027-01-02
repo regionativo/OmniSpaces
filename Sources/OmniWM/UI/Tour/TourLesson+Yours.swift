@@ -234,7 +234,7 @@ extension TourCourse {
             $0.pointer = nil
         }
         return TourLesson(
-            text: "Our sponsors help keep OmniSpaces free for everyone. Choose a name to read our thank-you letter to them. In OmniSpaces’ menu, it’s under More.",
+            text: "OmniWM’s sponsors help keep it free for everyone, and OmniSpaces is built on it. Choose a name to read the OmniWM team’s thank-you letter to them. In OmniSpaces’ menu, it’s under More.",
             control: .open("Open Omni Sponsors…", .sponsors), film: film
         )
     }

@@ -228,13 +228,13 @@ private struct WindowsSettingsList: View {
         let names = workspaces.configurations
             .filter { (workspaces.layoutType(for: $0.name) == .dwindle ? .dwindle : .niri) == layout }
             .map(\.effectiveDisplayName)
-        guard !names.isEmpty else { return "No workspace uses this" }
+        guard !names.isEmpty else { return "No Desktop uses this" }
         return names.count == workspaces.configurations.count
-            ? "Used by all workspaces" : "Used by " + names.formatted(.list(type: .and))
+            ? "Used by all Desktops" : "Used by " + names.formatted(.list(type: .and))
     }
 
     @ViewBuilder private var historyRows: some View {
-        SettingsCaption("Takes back the last move, stack or resize in a workspace, and brings it back.")
+        SettingsCaption("Takes back the last move, stack or resize on a Desktop, and brings it back.")
         ForEach(WindowsSettingsPage.history.otherAnchors, id: \.self) { key in
             LayoutHistoryHotkeyRow(
                 actionId: key.lowercased(), anchor: key, settings: context.settings, controller: context.controller

@@ -201,7 +201,9 @@ private struct SettingsTerminalNotes: View {
                 "Kitty’s quick-access-terminal.conf decides about tabs, splits, fonts and everything you don’t change below."
             )
             if settings.quakeTerminal.kitty.placement == nil {
-                SettingsCaption("OmniSpaces keeps space for the bar on top. More lines in Kitty’s file give you more rows.")
+                SettingsCaption(
+                    "OmniSpaces keeps space for the bar on top. More lines in Kitty’s file give you more rows."
+                )
             }
             if let problem = controller.kittyQuickAccessTerminal.problem, problem != .opacityNeedsRestart {
                 SettingsCaption(problem.message)

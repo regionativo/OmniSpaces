@@ -9,7 +9,7 @@ extension SettingsControlKey {
     private static let barPlace: [Self: Info] = [
         .barOn: Info(
             title: "Show the bar", short: "Bar", icon: "menubar.rectangle", undo: "Bar",
-            anchors: ["Enable Workspace Bar", "Workspace Bar"], words: ["omnishell", "workspace bar"],
+            anchors: ["Enable Desktop Bar", "Desktop Bar"], words: ["omnishell", "workspace bar"],
             section: .styles, tint: .blue
         ),
         .barPosition: Info(
@@ -34,7 +34,7 @@ extension SettingsControlKey {
         .barReserve: Info(
             title: "Keep windows clear of the bar", short: "Windows clear of bar",
             icon: "rectangle.bottomhalf.inset.filled", undo: "Bar Space",
-            anchors: ["Reserve Space for Workspace Bar", "Screen Placement"], words: ["reserve", "overlap"],
+            anchors: ["Reserve Space for Desktop Bar", "Screen Placement"], words: ["reserve", "overlap"],
             section: .styles, tint: .mint
         ),
         .barLevel: Info(
@@ -58,7 +58,7 @@ extension SettingsControlKey {
             tint: .mint
         ),
         .barNotchZone: Info(
-            title: "Width for the workspace you’re in", short: "Width at the notch", icon: "arrow.left.and.right",
+            title: "Width for the Desktop you’re in", short: "Width at the notch", icon: "arrow.left.and.right",
             undo: "Notch", anchors: ["Active Zone Width"], caption: "When the bar is split by the notch.",
             section: .styles, tint: .mint
         ),
@@ -69,7 +69,7 @@ extension SettingsControlKey {
         ),
         .barAutoHide: Info(
             title: "Hide the bar until you need it", short: "Hide the bar", icon: "eye.slash", undo: "Hiding",
-            anchors: ["Automatically hide and show the workspace bar", "Workspace Bar Behavior"],
+            anchors: ["Automatically hide and show the Desktop Bar", "Desktop Bar Behavior"],
             words: ["auto-hide", "autohide", "automatically hide"], section: .styles, tint: .purple
         ),
         .barEdge: Info(
@@ -131,13 +131,13 @@ extension SettingsControlKey {
             anchors: ["Text Color", "Custom Text Color"], section: .styles, tint: .orange
         ),
         .barLabels: Info(
-            title: "Workspace names", short: "Names on the bar", icon: "textformat.abc", undo: "Names",
-            anchors: ["Show Workspace Labels"], words: ["label"], section: .styles, tint: .pink
+            title: "Desktop names", short: "Names on the bar", icon: "textformat.abc", undo: "Names",
+            anchors: ["Show Desktop Labels"], words: ["label"], section: .styles, tint: .pink
         ),
         .barHideEmpty: Info(
-            title: "Hide empty workspaces", short: "Hide empty workspaces", icon: "rectangle.dashed",
+            title: "Hide empty Desktops", short: "Hide empty Desktops", icon: "rectangle.dashed",
             undo: "Workspaces",
-            anchors: ["Hide Empty Workspaces"], section: .styles, tint: .pink
+            anchors: ["Hide Empty Desktops"], section: .styles, tint: .pink
         ),
         .barFloating: Info(
             title: "Floating windows", short: "Floating windows on bar", icon: "macwindow.on.rectangle",

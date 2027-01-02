@@ -6,31 +6,31 @@ import SwiftUI
 extension SettingsControlKey {
     static let places: [Self: Info] = [
         .workspaceLayout: Info(
-            title: "Usual layout", short: "Usual workspace layout", icon: "rectangle.split.2x1", undo: "Usual Layout",
+            title: "Usual layout", short: "Usual Desktop layout", icon: "rectangle.split.2x1", undo: "Usual Layout",
             anchors: ["Layout Algorithm", "Default Layout"], words: ["niri", "dwindle", "columns", "splits"],
             section: .workspaces, tint: .mint
         ),
         .workspaceWrap: Info(
-            title: "After the last one comes the first", short: "Workspaces go around",
+            title: "After the last one comes the first", short: "Desktops go around",
             icon: "arrow.triangle.2.circlepath",
             undo: "Switching", anchors: ["Wrap Around"], section: .workspaces, tint: .mint
         ),
         .workspaceBack: Info(
             title: "The same shortcut again goes back", short: "Same shortcut goes back", icon: "arrow.uturn.backward",
             undo: "Switching", anchors: ["Go Back When Switching to the Current Workspace"],
-            caption: "To the workspace you were on before.", section: .workspaces, tint: .mint
+            caption: "To the Desktop you were on before.", section: .workspaces, tint: .mint
         ),
         .restoreWindows: Info(
             title: "Reopened apps get their place back", short: "Reopened apps return",
             icon: "clock.arrow.circlepath", undo: "Reopened Apps", anchors: ["Restore Windows of Reopened Apps"],
             words: ["restore"],
-            caption: "Within two minutes, windows return to their workspace and width, even if a rule says otherwise.",
+            caption: "Within two minutes, windows return to their Desktop and width, even if a rule says otherwise.",
             section: .workspaces, tint: .blue
         ),
         .scratchpadHide: Info(
             title: "Put scratchpads away when you go elsewhere", short: "Scratchpads hide", icon: "tray",
             undo: "Scratchpads", anchors: ["Hide Scratchpad When I Focus Another Window"],
-            caption: "Hovering, scrolling and switching workspaces leave them open.", section: .workspaces,
+            caption: "Hovering, scrolling and switching Desktops leave them open.", section: .workspaces,
             tint: .orange
         ),
         .arrangeDisplays: Info(
@@ -51,7 +51,7 @@ extension SettingsControlKey {
             section: .monitors, tint: .purple
         ),
         .followWindow: Info(
-            title: "Follow a window you send to another workspace", short: "Follow sent windows", icon: "figure.walk",
+            title: "Follow a window you send to another Desktop", short: "Follow sent windows", icon: "figure.walk",
             undo: "Displays", anchors: ["Follow Window to Monitor"],
             caption: "On any display. You always follow a window that moves at the edge.", section: .monitors,
             tint: .purple

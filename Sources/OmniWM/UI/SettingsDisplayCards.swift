@@ -61,7 +61,7 @@ struct SettingsDisplayCard: View {
             Text(
                 monitor.isMain
                     ? "Always, on the display with the menu bar."
-                    : "When off: no workspaces, no bar and no tiling here. Its windows move to your other displays."
+                    : "When off: no Desktops, no bar and no tiling here. Its windows move to your other displays."
             )
             .font(.caption)
             .foregroundStyle(.secondary)

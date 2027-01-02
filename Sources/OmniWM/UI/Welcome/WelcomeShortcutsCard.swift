@@ -21,7 +21,7 @@ struct WelcomeShortcutsCard: View {
                 example("Go to the window on the right", "focus.right")
                 example("Move the window to the right", "move.right")
                 Divider()
-                Text("With 1 to 9 you go to a workspace. Add Shift to send the window there.")
+                Text("With 1 to 9 you go to a Desktop. Add Shift to send the window there.")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
             } else {
                 Text("You click and drag. Turn shortcuts on later in Settings under Shortcuts.")
@@ -71,10 +71,10 @@ struct WelcomeAllShortcuts: View {
             shifted: directions.map { "move.\($0)" }, shiftedTitle: "Move it, or join two"
         ),
         Line(
-            ids: numbers.map { "switchWorkspace.\($0)" }, title: "Go to a workspace",
+            ids: numbers.map { "switchWorkspace.\($0)" }, title: "Go to a Desktop",
             shifted: numbers.map { "moveToWorkspace.\($0)" }, shiftedTitle: "Send the window there"
         ),
-        Line(ids: ["workspaceBackAndForth"], title: "Back to the last workspace"),
+        Line(ids: ["workspaceBackAndForth"], title: "Back to the last Desktop"),
         Line(
             ids: ["toggleFullscreen"], title: "Full screen",
             shifted: ["toggleContainerFullPrimarySpan"], shiftedTitle: "Full width (Columns)"

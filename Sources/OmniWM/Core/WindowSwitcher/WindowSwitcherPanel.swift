@@ -48,7 +48,7 @@ final class WindowSwitcherPanel: NSPanel {
     let header = WindowSwitcherHeader()
     let footer = WindowSwitcherFooter()
     let scopeButton = WindowSwitcherScopeButton()
-    private let message = NSTextField(wrappingLabelWithString: "No windows in this workspace")
+    private let message = NSTextField(wrappingLabelWithString: "No windows on this Desktop")
     private let scrollView = NSScrollView()
     private let grid = WindowSwitcherGrid()
     private(set) var tiles: [WindowSwitcherTile] = []

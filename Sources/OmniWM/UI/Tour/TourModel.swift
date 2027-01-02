@@ -59,11 +59,11 @@ final class TourModel {
     }
 
     var isLast: Bool {
-        part == TourPart.allCases.last
+        part == TourPart.shown.last
     }
 
     func isOpen(_ part: TourPart) -> Bool {
-        !isRequired || part.rawValue <= reached.rawValue
+        !isRequired || part.position <= reached.position
     }
 
     func show(_ part: TourPart) {
@@ -75,12 +75,12 @@ final class TourModel {
 
     func next() {
         seen.insert(part)
-        guard let next = TourPart(rawValue: part.rawValue + 1) else {
+        guard let next = TourPart.shown.dropFirst(part.position + 1).first else {
             stop()
             if isRequired { finish() } else { isComplete = true }
             return
         }
-        if next.rawValue > reached.rawValue { reached = next }
+        if next.position > reached.position { reached = next }
         show(next)
     }
 

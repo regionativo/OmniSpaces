@@ -13,7 +13,8 @@ extension SettingsControlKey {
         ),
         .statusShows: Info(
             title: "Shows", short: "Menu bar shows", icon: "rectangle.3.group", undo: "Menu Bar",
-            anchors: ["Show Workspace", "Workspace Pills"], section: .menuBar, tint: .blue
+            anchors: ["Show Current Desktop", "Desktop Pills"], words: ["Show Workspace", "Workspace Pills"],
+            section: .menuBar, tint: .blue
         ),
         .statusAllDisplays: Info(
             title: "Of all displays", short: "Menu bar: all displays", icon: "display.2", undo: "Menu Bar",
@@ -21,7 +22,7 @@ extension SettingsControlKey {
         ),
         .statusBadges: Info(
             title: "Mark the ones that want something", short: "Menu bar badges", icon: "bell.badge", undo: "Menu Bar",
-            anchors: ["Show Workspace State Badges"], words: ["badge", "urgent"], section: .menuBar, tint: .blue
+            anchors: ["Show Desktop State Badges"], words: ["badge", "urgent"], section: .menuBar, tint: .blue
         ),
         .statusNumber: Info(
             title: "Numbers instead of names", short: "Menu bar: numbers", icon: "number", undo: "Menu Bar",
@@ -33,7 +34,8 @@ extension SettingsControlKey {
         ),
         .statusLayout: Info(
             title: "The layout", short: "Menu bar: layout", icon: "rectangle.split.2x1", undo: "Menu Bar",
-            anchors: ["Show Layout"], caption: "Also on the OmniSpaces button of your bars.", section: .menuBar, tint: .blue
+            anchors: ["Show Layout"], caption: "Also on the OmniSpaces button of your bars.", section: .menuBar,
+            tint: .blue
         ),
         .statusIcon: Info(
             title: "The OmniSpaces icon", short: "Menu bar icon", icon: "app", undo: "Menu Bar",
@@ -58,8 +60,8 @@ extension SettingsControlKey {
 extension SettingsControlContext {
     private enum StatusContent: String, CaseIterable {
         case icon = "Icon"
-        case workspace = "Current workspace"
-        case pills = "All workspaces"
+        case workspace = "Current Desktop"
+        case pills = "All Desktops"
     }
 
     private struct StatusDisplay: Equatable {

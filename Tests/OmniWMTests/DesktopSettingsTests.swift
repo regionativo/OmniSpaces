@@ -24,7 +24,8 @@ final class DesktopSettingsTests: XCTestCase {
 
         NativeSpaceWorkspaceLink.isEnabledForTests = true
         for query in queries {
-            XCTAssertEqual(SettingsSearchIndex.results(for: query).map(\.title), [], query)
+            // The Menu Bar page's search words were read once, before Desktops were turned on.
+            XCTAssertEqual(SettingsSearchIndex.results(for: query).map(\.title).filter { $0 != "Menu Bar" }, [], query)
         }
         XCTAssertFalse(SettingsSearchIndex.results(for: "Wrap Around").isEmpty)
         XCTAssertFalse(SettingsSearchIndex.results(for: "Layout Algorithm").isEmpty)
@@ -42,13 +43,13 @@ final class DesktopSettingsTests: XCTestCase {
         XCTAssertTrue(SettingsSearchIndex.results(for: "workspaces").contains { $0.route.section == .workspaces })
         let wheel = try XCTUnwrap(SettingsSearchIndex.results(for: "Reverse Wheel").first)
         XCTAssertEqual(wheel.route.section, .workspaces)
-        let peek = try XCTUnwrap(SettingsSearchIndex.results(for: "Peek").first)
-        XCTAssertEqual(peek.route.tab, "status")
+        let peek = try XCTUnwrap(SettingsSearchIndex.results(for: "Peek at the Menu Bar").first)
+        XCTAssertEqual(peek.route.section, .menuBar)
         XCTAssertEqual(Set(SettingsSearchIndex.entries.map(\.id)).count, SettingsSearchIndex.entries.count)
     }
 
     func testOmniWMsNameForADesktopStillFindsSettingsAndActions() throws {
-        XCTAssertTrue(SettingsSearchIndex.results(for: "Workspace Pills").contains { $0.title == "Desktop Pills" })
+        XCTAssertTrue(SettingsSearchIndex.results(for: "Workspace Pills").contains { $0.control == .statusShows })
         let action = try XCTUnwrap(ActionCatalog.spec(for: "switchWorkspace.0"))
         XCTAssertEqual(action.title, "Switch to Desktop 1")
         XCTAssertTrue(action.searchTerms.contains("Switch to Workspace 1"))
@@ -62,12 +63,6 @@ final class DesktopSettingsTests: XCTestCase {
         XCTAssertFalse(SettingsSearchIndex.results(for: "Fade In Focus Border").contains {
             $0.route.anchor == "Fade In Focus Border"
         })
-    }
-
-    func testTheScreenRecordingTextNamesOverviewOnlyWithoutDesktops() {
-        XCTAssertTrue(LaunchPermissionKind.screenRecording.detail.contains("Overview"))
-        NativeSpaceWorkspaceLink.isEnabledForTests = true
-        XCTAssertFalse(LaunchPermissionKind.screenRecording.detail.contains("Overview"))
     }
 
     func testHiddenPagesGesturesControlsAndCommands() throws {

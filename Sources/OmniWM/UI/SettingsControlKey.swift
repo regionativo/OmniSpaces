@@ -168,8 +168,8 @@ enum SettingsControlKey: String, CaseIterable, Codable, Sendable {
                 anchors: ["Keep Size When Pulling Out or Gathering"], caption: "Out of a stack, or into a new column."
             )
         case .keepMovedSizes: Info(
-                title: "Workspaces moved to another display", short: "Keep sizes on another display", icon: "display.2",
-                undo: "Kept Sizes", anchors: ["Keep Sizes When Moving a Workspace to Another Display"]
+                title: "Desktops moved to another display", short: "Keep sizes on another display", icon: "display.2",
+                undo: "Kept Sizes", anchors: ["Keep Sizes When Moving a Desktop to Another Display"]
             )
         case .keepChangedSizes: Info(
                 title: "When these settings change", short: "Keep sizes when settings change", icon: "lock.rectangle",

@@ -13,10 +13,10 @@ struct IslandContentRows: View {
         case .composed: IslandWidgetList(desktop: desktop, context: context, navigation: navigation)
         case .focusRibbon:
             note(
-                "It shows the app you’re in, its workspace and its windows by itself, and opens up when you switch. "
+                "It shows the app you’re in, its Desktop and its windows by itself, and opens up when you switch. "
                     + "Click it to keep it open."
             )
-            BarPartLink(title: "Workspaces and their names") {
+            BarPartLink(title: "Desktops and their names") {
                 navigation.request(SettingsRoute(section: .workspaces))
             }
         case .styleDefined: note("The style decides what’s in it.")

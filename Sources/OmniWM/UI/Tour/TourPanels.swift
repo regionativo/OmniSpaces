@@ -11,7 +11,7 @@ extension Color {
 
 struct TourPalette: View {
     private static let windows: [(TourScene.Window, String)] = [
-        (.mail, "Workspace 2"), (.calendar, "Workspace 2"), (.notes, "Workspace 3"), (.music, "Workspace 3")
+        (.mail, "Desktop 2"), (.calendar, "Desktop 2"), (.notes, "Desktop 3"), (.music, "Desktop 3")
     ]
     private static let commands = [
         ("Make Window Larger", "plus.rectangle"), ("Make Window Smaller", "minus.rectangle"),
@@ -65,7 +65,7 @@ struct TourPalette: View {
                 ForEach(hits, id: \.0) { window, place in
                     row(
                         "\(window.app) · \(window.title)",
-                        detail: here.contains(window) ? "Workspace 1" : place,
+                        detail: here.contains(window) ? "Desktop 1" : place,
                         isChosen: window == hits[0].0
                     ) {
                         TourAppIcon(window: window, size: 22)

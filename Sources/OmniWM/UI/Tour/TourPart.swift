@@ -7,10 +7,21 @@ enum TourPart: Int, CaseIterable, Identifiable {
     case find, together, columns, workspaces, switcher, terminal
     case menu, pins, widgets, community, sponsors
 
-    static let groups = [
-        ("Your windows", allCases.filter { $0.rawValue < menu.rawValue }),
-        ("Make it yours", allCases.filter { $0.rawValue >= menu.rawValue })
-    ]
+    // OmniSpaces: macOS names, adds and places Desktops, so there are no workspaces to set up.
+    static var shown: [Self] {
+        allCases.filter { $0 != .workspaces || !NativeSpaceWorkspaceLink.isEnabledAnywhere }
+    }
+
+    static var groups: [(String, [Self])] {
+        [
+            ("Your windows", shown.filter { $0.rawValue < menu.rawValue }),
+            ("Make it yours", shown.filter { $0.rawValue >= menu.rawValue })
+        ]
+    }
+
+    var position: Int {
+        Self.shown.firstIndex(of: self) ?? rawValue
+    }
 
     var id: Self {
         self

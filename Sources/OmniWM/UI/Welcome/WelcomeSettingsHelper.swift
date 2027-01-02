@@ -67,7 +67,9 @@ struct WelcomeSettingsHelper: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("OmniSpaces isn’t in the list?").fontWeight(.semibold)
             Text(missing).foregroundStyle(.secondary)
-            Button("Show OmniSpaces in Finder") { NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL]) }
+            Button("Show OmniSpaces in Finder") {
+                NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+            }
             Text("It’s on, but this page keeps waiting?").fontWeight(.semibold)
             Text(
                 "Turn it off and on again. If that doesn’t help, quit OmniSpaces and open it again. Your choices are kept."
@@ -172,7 +174,8 @@ struct PrivacyGuide {
                 return
             }
             steps = [
-                first, "If macOS asks, choose **\(all)**. With **\(some)**, OmniSpaces can’t arrange the others.", review
+                first, "If macOS asks, choose **\(all)**. With **\(some)**, OmniSpaces can’t arrange the others.",
+                review
             ]
         }
     }

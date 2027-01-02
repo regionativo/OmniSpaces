@@ -310,7 +310,7 @@ extension SettingsSearchIndex {
                 "widgets", "widget", "clock", "calendar", "weather", "media", "volume", "drawer", "dynamic island",
                 "focus ribbon", "components"
             ]
-        case .menuBar: ["status bar", "hidden bar", "menu bar", "icons", "status menu", "controls"]
+        case .menuBar: DesktopSettings.menuBarAliases
         case .network: [
                 "permissions",
                 "network",

@@ -316,9 +316,9 @@ extension SettingsField where Value == Double {
 extension WindowSwitcherShortcutScope {
     var label: String {
         switch self {
-        case .activeWorkspace: "This workspace"
+        case .activeWorkspace: "This Desktop"
         case .visibleWorkspaces: "What’s on screen"
-        case .allWorkspaces: "All workspaces"
+        case .allWorkspaces: "All Desktops"
         case .remembered: "What you chose last"
         case .disabled: "Off"
         }
@@ -328,9 +328,9 @@ extension WindowSwitcherShortcutScope {
 extension WindowSwitcherScope {
     var label: String {
         switch self {
-        case .activeWorkspace: "This workspace"
+        case .activeWorkspace: "This Desktop"
         case .visibleWorkspaces: "What’s on screen"
-        case .allWorkspaces: "All workspaces"
+        case .allWorkspaces: "All Desktops"
         }
     }
 }

@@ -55,11 +55,11 @@ final class ShellWidgetMenuTests: XCTestCase {
         XCTAssertEqual(WorkspaceBarManager.widgetMenuItems(
             for: "omniwm", layout: layout, vertical: false, permissions: true
         ), [
-            .action("Edit OmniWM…", .editBar(.widget("omniwm"), nil), icon: "slider.horizontal.3"),
+            .action("Edit OmniSpaces…", .editBar(.widget("omniwm"), nil), icon: "slider.horizontal.3"),
             .action(
-                "Add Widget Before OmniWM…", .editBar(.widgets, BarPlace(lane: .leading, index: 0)), icon: "plus"
+                "Add Widget Before OmniSpaces…", .editBar(.widgets, BarPlace(lane: .leading, index: 0)), icon: "plus"
             ),
-            .submenu("Move OmniWM", [
+            .submenu("Move OmniSpaces", [
                 .action("Left", .editShellWidget("omniwm", .earlier), isEnabled: false),
                 .action("Right", .editShellWidget("omniwm", .later)),
                 .separator,

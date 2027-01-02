@@ -17,7 +17,7 @@ struct MovementSettingsPage: View {
         SettingsGroup(title: "Animations", icon: "waveform.path", tint: .purple, toggle: .animations),
         SettingsGroup(title: "Sliding", icon: "rectangle.split.3x1", tint: .blue, keys: [.slidePictures]),
         SettingsGroup(
-            title: "Switching workspaces", icon: "square.on.square", tint: .mint,
+            title: "Switching Desktops", icon: "square.on.square", tint: .mint,
             keys: [.slideWorkspaces, .slideDirection]
         ),
         SettingsGroup(

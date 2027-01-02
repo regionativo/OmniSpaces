@@ -5,7 +5,7 @@ import Foundation
 
 struct SponsorLetter: Equatable {
     static let promise = [
-        "For as long as OmniSpaces lives, at least half",
+        "For as long as OmniWM lives, at least half",
         "of each month’s sponsorship money goes",
         "to that month’s contributors and maintainers."
     ]
@@ -15,7 +15,7 @@ struct SponsorLetter: Equatable {
 
     @MainActor
     init(to person: SponsorsModel.Person?, of count: Int) {
-        let everyone = ["Thank you for keeping OmniSpaces free", "for everyone, with no hidden paywalls."]
+        let everyone = ["Thank you for keeping OmniWM free", "for everyone, with no hidden paywalls."]
         guard let person else {
             greeting = "Dear friends,"
             thanks = everyone
@@ -29,8 +29,8 @@ struct SponsorLetter: Equatable {
         greeting = "Dear \(name),"
         thanks = [
             person.sponsor.placeIsUnsure == true
-                ? "Thank you for sponsoring OmniSpaces."
-                : "You were the \(Self.ordinal(person.id + 1)) person to sponsor OmniSpaces.",
+                ? "Thank you for sponsoring OmniWM."
+                : "You were the \(Self.ordinal(person.id + 1)) person to sponsor OmniWM.",
             person.id + 1 == count
                 ? "Without you, this ring wouldn’t be complete."
                 : "Without you, the rings after yours wouldn’t be there.",

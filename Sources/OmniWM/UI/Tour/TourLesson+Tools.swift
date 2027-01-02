@@ -27,7 +27,7 @@ extension TourCourse {
                     : [.init(0.34, .story), .init(0.32, .mail), .init(0.34, .photo)],
                 focus: .mail, runsAcross: across
             )
-            scene.caption = "Mail came to you. You’re still on workspace 1."
+            scene.caption = "Mail came to you. You’re still on Desktop 1."
         }
         let findsCommands = finds(.commands)
         if findsCommands {
@@ -48,7 +48,7 @@ extension TourCourse {
             }
         }
         return TourLesson(
-            text: "One field finds every window, every app and everything OmniSpaces can do. A window from another workspace can come to you.",
+            text: "One field finds every window, every app and everything OmniSpaces can do. A window from another Desktop can come to you.",
             rows: [
                 .init(keys: keys(.openCommandPalette), text: "Open it"),
                 .init(
@@ -140,7 +140,7 @@ extension TourCourse {
             film.cut(row: 2, hold: .milliseconds(1_500), isPeak: true) {
                 $0.changeWorkspace(to: 1, focus: .calendar, runsAcross: across)
                 $0.panel = job(8)
-                $0.caption = "Or change workspace"
+                $0.caption = "Or change Desktop"
             }
         }
         film.cut(hold: .milliseconds(900), isPeak: !stays) { $0.panel = job(10, staysOnTop: stays) }
@@ -151,7 +151,7 @@ extension TourCourse {
         let text = if !quake.enabled {
             "Turn on the terminal here to open it over your windows."
         } else if stays {
-            "It opens over your windows and stays on top, even when you scroll or change workspace. What runs in it keeps running while it’s hidden."
+            "It opens over your windows and stays on top, even when you scroll or change Desktop. What runs in it keeps running while it’s hidden."
         } else if isOurs {
             "It opens over your windows and hides when you go elsewhere. Turn that off, and it stays on top."
         } else {
@@ -165,7 +165,7 @@ extension TourCourse {
                     keys: keys(.focus(across ? .right : .up)),
                     text: isColumns ? "Go to the next \(line)" : "Go to the window beside it"
                 ),
-                .init(keys: keys(.workspace(.switchTo(1))), text: "Go to workspace 2")
+                .init(keys: keys(.workspace(.switchTo(1))), text: "Go to Desktop 2")
             ],
             control: .settings(quake.enabled ? .quakeAutoHide : .quakeOn), film: film
         )

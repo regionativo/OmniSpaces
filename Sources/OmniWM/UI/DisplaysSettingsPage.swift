@@ -104,7 +104,7 @@ private struct SettingsDesk: View {
                 }
                 .help("Move them the way they stand in macOS")
                 Button(action: setUp) { Text("Set Up Displays…").settingsHeaderButton() }
-                    .help("Step by step: how they stand and where your workspaces live")
+                    .help("Step by step: how they stand and where your Desktops live")
             }
             .buttonStyle(.plain)
             GeometryReader { geometry in

@@ -146,7 +146,7 @@ struct SettingsSearchResults: View {
                     Text(result.title)
                     let isUnused = result.isOnly(for: navigation.unusedLayout)
                     if !result.context.isEmpty {
-                        Text(result.context + (isUnused ? " · No workspace uses it" : ""))
+                        Text(result.context + (isUnused ? " · No Desktop uses it" : ""))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

@@ -122,7 +122,7 @@ extension BarSettingsPage {
         ),
         room, look, effect,
         SettingsGroup(
-            title: "Workspaces and windows", icon: "rectangle.split.3x1", tint: .pink,
+            title: "Desktops and windows", icon: "rectangle.split.3x1", tint: .pink,
             keys: [
                 .barLabels, .barHideEmpty, .barFloating, .barGroupApps, .barPreviews, .barBadges, .barBadgeTime,
                 .barStats

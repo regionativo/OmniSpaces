@@ -139,7 +139,7 @@ struct RuleExample: View {
         case .unmanaged: Text("OmniSpaces leaves this window alone.")
         case .undecided: Text("OmniSpaces hasn’t decided how to handle this window yet.")
         }
-        if let name = window.workspaceName { effect("Assign to workspace \(name)", source.workspace) }
+        if let name = window.workspaceName { effect("Assign to Desktop \(name)", source.workspace) }
         if let slot = window.scratchpad { effect("Scratchpad \(slot)", source.scratchpad) }
         if let width = window.minWidth { effect("Minimum width \(width.formatted()) px", source.minWidth) }
         if let height = window.minHeight { effect("Minimum height \(height.formatted()) px", source.minHeight) }

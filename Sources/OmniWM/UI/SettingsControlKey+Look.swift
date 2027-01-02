@@ -20,7 +20,7 @@ extension SettingsControlKey {
         .speed: Info(
             title: "Speed", icon: "gauge.with.dots.needle.67percent", undo: "Speed", anchors: ["Speed"],
             words: ["Tiling Animation Speed", "general.animationSpeed"],
-            caption: "For windows, workspaces, widgets, popouts and drawers.", section: .appearance, tab: "app",
+            caption: "For windows, Desktops, widgets, popouts and drawers.", section: .appearance, tab: "app",
             tint: .purple
         ),
         .slidePictures: Info(

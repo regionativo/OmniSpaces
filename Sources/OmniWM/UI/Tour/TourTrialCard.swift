@@ -82,7 +82,7 @@ struct TourTrialCard: View {
         switch trial.step {
         case .needWindow: "Open one more window to try this."
         case .focusHere: "Click a tiled window on this display."
-        case .needColumns: "Switch to a workspace with Scrolling Columns."
+        case .needColumns: "Switch to a Desktop with Scrolling Columns."
         case .noRoom: "These windows won’t fit together. Try another pair."
         case let .join(direction):
             if trial.display.isScrolling {

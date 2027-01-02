@@ -26,7 +26,12 @@ enum NativeSpaceWorkspaceLink {
             && UserDefaults.standard.object(forKey: "OmniSpacesNativeSpaces") as? Bool ?? true
     }
 
-    static var isEnabledForTests: Bool?
+    nonisolated(unsafe) static var isEnabledForTests: Bool?
+
+    // For what is read off the main actor, such as Settings page titles.
+    nonisolated static var isEnabledAnywhere: Bool {
+        isEnabledForTests ?? isOnInSettings
+    }
 
     // The window server's Spaces per display; tests replace it.
     static var managedSpaces: () -> [ManagedDisplaySpaces] = { SkyLight.shared.managedSpaces() }

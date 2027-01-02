@@ -30,7 +30,7 @@ enum DesktopSettings {
 
     // Page and topic titles are read off the main actor, so these go by the setting alone.
     nonisolated static func hides(_ page: SettingsTopic.Page) -> Bool {
-        NativeSpaceWorkspaceLink.isOnInSettings && page.section == .overview
+        NativeSpaceWorkspaceLink.isEnabledAnywhere && page.section == .overview
     }
 
     // Groups of controls on a page, by their anchors: the hidden bar's icons.
@@ -46,7 +46,13 @@ enum DesktopSettings {
     static func hides(_ entry: SettingsSearchEntry) -> Bool {
         guard isActive else { return false }
         return hides(entry.route) || entry.control.map(hides) == true
+            || entry.route.section == .workspaces && hiddenWorkspaceEntries.contains(entry.title)
     }
+
+    // What the Desktops page has no place for: macOS names, adds and places Desktops.
+    private static let hiddenWorkspaceEntries: Set = [
+        "Workspace name", "Home display of a workspace", "Add or delete a workspace"
+    ]
 
     private static let hiddenBarAnchors: Set = [
         "Hidden Bar", "Enable Hidden Bar", "Open Full Disk Access Settings", "Apps to Hide", "Hidden Icons Bar",
@@ -55,7 +61,7 @@ enum DesktopSettings {
 
     // Titles that say Desktop instead of workspace. The same title without native Spaces.
     nonisolated static func title(_ title: String) -> String {
-        guard NativeSpaceWorkspaceLink.isOnInSettings else { return title }
+        guard NativeSpaceWorkspaceLink.isEnabledAnywhere else { return title }
         return switch title {
         case "Workspaces": "Desktops"
         case "Workspaces and Displays": "Desktops and Displays"
@@ -90,8 +96,9 @@ enum DesktopSettings {
         item == .checkForUpdates || isActive && item == .hiddenIcons
     }
 
-    static var menuBarAliases: [String] {
-        ["status bar", "menu bar", "icons", "status menu", "controls"] + (isActive ? [] : ["hidden bar"])
+    nonisolated static var menuBarAliases: [String] {
+        ["status bar", "menu bar", "icons", "status menu", "controls"]
+            + (NativeSpaceWorkspaceLink.isEnabledAnywhere ? [] : ["hidden bar"])
     }
 
     // Help texts that say "Desktop" instead of "workspace". Nil without native Spaces.
@@ -127,6 +134,10 @@ enum DesktopSettings {
             )
         }
         return pause + [
+            SettingsSearchEntry(
+                title: "Desktops", route: SettingsRoute(section: .workspaces),
+                keywords: ["workspaces", "spaces", "mission control"]
+            ),
             SettingsSearchEntry(
                 title: "Desktop Layouts and Shortcuts",
                 route: SettingsRoute(section: .workspaces, anchor: DesktopsSettingsSection.anchor),

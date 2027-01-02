@@ -13,7 +13,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     }
 
     var displayName: String {
-        presentation.title
+        DesktopSettings.title(presentation.title)
     }
 
     var icon: String {
