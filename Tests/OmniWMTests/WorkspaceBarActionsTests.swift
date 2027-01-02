@@ -731,7 +731,7 @@ final class WorkspaceBarActionsTests: XCTestCase {
         bars.prepareShell(for: WorldView(controller: controller).barSurfaces(), settings: settings)
         let host = try XCTUnwrap(bars.shellHost)
         await waitForWidgetReport(of: host, "the Workspaces widget renders") {
-            host.slots(for: fixture.mainMonitor.id).contains { $0.id == "workspaces" && $0.failure == nil }
+            host.failures.isEmpty && host.slots(for: fixture.mainMonitor.id).contains { $0.id == "workspaces" }
         }
         XCTAssertFalse(host.demandsBarWindowLayout)
         let (demandChanges, demandChanged) = boundedChanges()
@@ -890,7 +890,9 @@ final class WorkspaceBarActionsTests: XCTestCase {
             )
         }
 
-        let defaultHost = try await startBars { !$0.slots(for: fixture.mainMonitor.id).isEmpty }
+        let defaultHost = try await startBars { host in
+            !host.widgets.isEmpty && host.widgets.values.allSatisfy { $0.package != nil }
+        }
         XCTAssertFalse(defaultHost.demandsVisibleContainers)
         XCTAssertTrue(controller.setVisibleContainerCount(counts.upperBound - 1))
         var data = try barData()

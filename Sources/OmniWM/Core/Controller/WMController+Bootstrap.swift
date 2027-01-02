@@ -9,6 +9,7 @@ extension WMController {
     func configureInputRouting() {
         configureInputTapRecovery(hotkeys.tapRecovery)
         presentationShortcutCache.layoutObserver.observe { [weak self] in
+            KeyboardLegends.followCurrentLayout()
             self?.presentationShortcutLayoutDidChange(KeyboardLayoutKeyCode.charactersByKeyCode())
         }
         axManager.isWindowParked = { [workspaceManager] windowId in
@@ -30,6 +31,7 @@ extension WMController {
                 _ = CommandHandler.handleHotkeyInvocation(invocation, controller: self)
             }
         }
+        hotkeys.onDragEscape = { [weak self] in self?.mouseEventHandler.cancelDragWithEscape() }
         hotkeys.onKeyboardModeChange = { [weak self] kind in
             self?.keyboardModeDidChange(kind)
         }
@@ -58,6 +60,9 @@ extension WMController {
         settings.onSlideWorkspaceSwitchesChanged = { [weak self] in
             self?.layoutRefreshController.workspaceSwipe.syncAvailability()
         }
+        settings.onPicturesWhileSlidingChanged = { [weak self] _ in
+            self?.syncPicturesWhileSliding()
+        }
         settings.workspaces.onFocusBorderFadeDisabled = { [weak self] in
             self?.surfaceReconciler.cancelWorkspaceBorderFade()
         }
@@ -66,6 +71,8 @@ extension WMController {
             if !motionPolicy.animationsEnabled { surfaceReconciler.cancelWorkspaceBorderFade() }
             layoutRefreshController.workspaceSwipe.syncAvailability()
             workspaceBarManager.refreshShellShaders()
+            shellAppWindowManager.refreshMotion()
+            commandPaletteController.presentation.refreshMotion()
         }
     }
 
@@ -137,8 +144,10 @@ extension WMController {
             self?.windowMarkRegistry.retire(entry.token)
             self?.windowActionHandlerStorage?.handleOverviewWindowRemoved(entry)
             self?.layoutRefreshController.workspaceSwipe.windowRemoved(entry.token)
+            self?.layoutRefreshController.slidePictures?.windowRemoved(entry.token)
             self?.niriEdgePictures.remove(entry.token)
             PreviewCaptureCoordinator.shared.windowRemoved(entry.token)
+            self?.windowSwitcherControllerStorage?.refreshWindows()
         }
         workspaceManager.onDeferredWorkspaceMonitorMove = { [weak self] outcome in
             self?.layoutRefreshController.commitWorkspaceMonitorTransition(outcome)
@@ -193,6 +202,10 @@ extension WMController {
             self?.mouseWarpHandler.noteProgrammaticCursorMove(to: point)
         }
         ownedWindowRegistry.onWindowWillClose = { [weak self] in
+            self?.releaseStaleOwnedSurfaceFocus()
+        }
+        AppPresence.shared.hiddenChanged = { [weak self] window, isHidden in
+            self?.shellAppWindowManager.setMinimized(isHidden, window: window)
             self?.releaseStaleOwnedSurfaceFocus()
         }
     }
@@ -263,6 +276,7 @@ extension WMController {
         )
         keyboardModeIndicator.commandLabels = resolved?.commandLabels ?? [:]
         mouseEventHandler.syncTapFilterSnapshot()
+        layoutRefreshController.slidePictures?.setShortcuts(enabledBindings)
         if scriptResolution == nil {
             configScript?.publishDiagnostics(overrides: resolved?.overrides)
         }

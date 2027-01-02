@@ -26,12 +26,14 @@ final class SettingsStore {
     private let autosaveEnabled: Bool
     private(set) var isApplyingExport = false
     @ObservationIgnored private var restoringFormulaDraft = false
+    @ObservationIgnored var hasGroupedEdit: Bool?
     private var isApplyingRuntimeState = false
     @ObservationIgnored private var lastEffectiveTrackpadAvailability: Bool?
     @ObservationIgnored private(set) var layoutConfigurationRevision: UInt64 = 0
 
     var onIPCEnabledChanged: (@MainActor (Bool) -> Void)?
     var onSlideWorkspaceSwitchesChanged: (@MainActor () -> Void)?
+    @ObservationIgnored var onPicturesWhileSlidingChanged: (@MainActor (Bool) -> Void)?
     var onShowSecureInputExplanationChanged: (@MainActor (Bool) -> Void)?
     var onExternalSettingsReloaded: (@MainActor () -> Void)?
     var onConfirmedSettingsEdit: (@MainActor () -> Void)?
@@ -62,6 +64,13 @@ final class SettingsStore {
     let appTheming = AppThemingSettings()
 
     var hotkeyBindings = SettingsStore.defaultExport.hotkeyBindings {
+        didSet {
+            forgetTriggersThatLeftHyper()
+            scheduleSave()
+        }
+    }
+
+    var hotkeySet: HotkeySet? {
         didSet { scheduleSave() }
     }
 
@@ -69,19 +78,12 @@ final class SettingsStore {
         didSet { scheduleSave() }
     }
 
-    private var hyperKeyModifiersStorage = SettingsStore.defaultExport.hyperKeyModifiers
+    var hyperKeyModifiersStorage = SettingsStore.defaultExport.hyperKeyModifiers
+    @ObservationIgnored var triggersFollowingHyper: [String: HotkeyTrigger] = [:]
 
     var hyperKeyModifiers: HyperKeyModifiers {
         get { hyperKeyModifiersStorage }
         set { applyHyperKeyModifiers(newValue) }
-    }
-
-    private func applyHyperKeyModifiers(_ newValue: HyperKeyModifiers) {
-        guard newValue != hyperKeyModifiersStorage else { return }
-        let retargeted = HotkeyBindingRegistry.retargetingHyperChords(hotkeyBindings, to: newValue)
-        hyperKeyModifiersStorage = newValue
-        hotkeyBindings = retargeted
-        scheduleSave()
     }
 
     private(set) var scratchpadLabels = SettingsStore.normalizedScratchpadLabels(
@@ -149,6 +151,10 @@ final class SettingsStore {
 
     var animationsEnabled = SettingsStore.defaultExport.animationsEnabled {
         didSet { scheduleSave() }
+    }
+
+    var animationFeel = SettingsStore.defaultExport.animationFeel {
+        didSet { if animationFeel != oldValue { scheduleSave() } }
     }
 
     var animationSpeed = SettingsStore.defaultExport.animationSpeed {
@@ -267,7 +273,7 @@ final class SettingsStore {
         pointer.onChange = { [weak self] in self?.pointerSettingsDidChange() }
         monitors.onChange = { [weak self] in self?.scheduleSave() }
         gaps.onChange = { [weak self] in self?.layoutConfigurationDidChange() }
-        niri.onChange = { [weak self] in self?.scheduleSave() }
+        observeNiriSettings()
         dwindle.onChange = { [weak self] in self?.scheduleSave() }
         gestures.onChange = { [weak self] in
             self?.pointerSettingsDidChange()
@@ -394,8 +400,17 @@ extension SettingsStore {
         if self[keyPath: setting] == enabled, !restoringFormulaDraft { onChange(enabled) }
     }
 
+    private func observeNiriSettings() {
+        niri.onChange = { [weak self] in self?.scheduleSave() }
+        niri.onPicturesWhileSlidingEdit = { [weak self] oldValue in
+            guard let self else { return }
+            saveChange(\.niri.picturesWhileSliding, from: oldValue) { onPicturesWhileSlidingChanged?($0) }
+        }
+    }
+
     func scheduleSave() {
         guard autosaveEnabled, !isApplyingExport else { return }
+        guard hasGroupedEdit == nil else { return hasGroupedEdit = true }
         persistence.scheduleSave(toExport())
     }
 }
@@ -426,6 +441,8 @@ extension SettingsStore {
         monitors.routingMode = export.routing.mode
         monitors.arrangements = export.routing.arrangements
         monitors.ranking = MonitorRanking.normalized(export.monitorRanking)
+        monitors.unmanaged = MonitorRanking.normalized(export.unmanagedMonitors)
+        monitors.arrangesAutomatically = export.arrangesMonitorsAutomatically
         gaps.apply(export.gaps)
 
         niri.apply(export.niri, baseline: SettingsStore.defaultExport.niri)
@@ -442,6 +459,7 @@ extension SettingsStore {
 
         hyperKeyModifiersStorage = export.hyperKeyModifiers
         KeySymbolMapper.setHyperKeyModifiers(export.hyperKeyModifiers)
+        hotkeySet = export.hotkeySet
         hotkeyBindings = withDynamicHotkeys(export.hotkeyBindings)
         systemHyperTrigger = export.systemHyperTrigger
 

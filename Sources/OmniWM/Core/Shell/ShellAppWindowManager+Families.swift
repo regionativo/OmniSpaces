@@ -8,6 +8,7 @@ extension ShellAppWindowManager {
     func restoreFamilyIfMinimized(for token: WindowToken) -> Bool {
         guard let parent = controller.workspaceManager.hostedFamilyRoot(for: token), let window = windows[parent]
         else { return false }
+        AppPresence.shared.restore(window)
         if window.isMiniaturized { window.deminiaturize(nil) }
         return !window.isMiniaturized
     }
@@ -40,6 +41,7 @@ extension ShellAppWindowManager {
         for entry in manager.entries(in: workspace) {
             guard let role = entry.target.hostedMetadata?.role, let parent = role.parent,
                   let parentWindow = windows[parent], parentWindow.isVisible, !parentWindow.isMiniaturized,
+                  !controller.axManager.isNativeTitleBarDragActive(for: parent),
                   manager.hiddenState(for: parent) == nil, let window = windows[entry.token] else { continue }
             switch role {
             case .main:

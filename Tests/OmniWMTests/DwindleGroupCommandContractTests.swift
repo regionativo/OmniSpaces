@@ -150,15 +150,15 @@ final class DwindleGroupCommandContractTests: XCTestCase {
                     modifiers: UInt32(optionKey | controlKey | shiftKey)
                 )
             ),
-            (.up, .dwindle, .unassigned),
-            (.down, .dwindle, .unassigned)
+            (.up, .shared, .unassigned),
+            (.down, .shared, .unassigned)
         ]
 
         for (direction, compatibility, binding) in cases {
             let spec = try XCTUnwrap(ActionCatalog.spec(for: .moveColumn(direction)))
 
             XCTAssertEqual(spec.id, "moveColumn.\(direction.rawValue)")
-            XCTAssertEqual(spec.title, "Move Container \(direction.displayName)")
+            XCTAssertEqual(spec.title, "Swap Places \(direction.displayName)")
             XCTAssertEqual(spec.layoutCompatibility, compatibility)
             XCTAssertEqual(spec.visibility, .advanced)
             XCTAssertEqual(spec.defaultBinding, binding)

@@ -34,8 +34,15 @@ extension WorkspaceBarManager {
     }
 
     func shellSnapshot(for bar: DesiredBarSurface) -> WorkspaceBarSnapshot {
-        var snapshot = bar.snapshot.replacingShellWidgets(shellHost?.slots(for: bar.monitor.id) ?? [])
+        let slots: [WorkspaceBarShellWidget]
+        if let barEditLayer, barEditLayer.monitor == bar.monitor.id, let shellHost {
+            slots = barEditLayer.editingSlots(bar, host: shellHost)
+        } else {
+            slots = shellHost?.slots(for: bar.monitor.id) ?? []
+        }
+        var snapshot = bar.snapshot.replacingShellWidgets(slots)
         snapshot.barShader = shellHost?.config.barShader
+        snapshot.shellFailures = shellHost?.failures ?? []
         return snapshot
     }
 
@@ -55,7 +62,9 @@ extension WorkspaceBarManager {
     func shellConfigurationSaved(_ config: ShellConfig) {
         guard !shellConfiguration.packageAdmissionHeld else { return }
         if let shellHost {
-            shellHost.applyConfig(config, problems: shellConfiguration.configProblems)
+            shellHost.applyConfig(
+                config, problems: shellConfiguration.configProblems, versions: shellConfiguration.configVersions
+            )
         } else {
             applyShellProfile(config)
             commandPaletteConfigCache = nil
@@ -96,6 +105,7 @@ extension WorkspaceBarManager {
         let host = shellHost
         shellHost = nil
         lastBars = []
+        shellBarContents = [:]
         lastIslands = []
         notificationBadges.onLabelsChange = nil
         host?.stop()
@@ -231,7 +241,10 @@ extension WorkspaceBarManager {
     }
 
     func makeShellResources() -> ShellResources {
-        ShellResources(
+        controller?.calendarController.explainBlockedQuestion = { [weak self] in
+            self?.controller?.statusBarController?.openSettings(section: .network, anchor: MacPermissionRows.anchor)
+        }
+        return ShellResources(
             motion: motionPolicy,
             appVolumes: controller?.appVolumeMixer,
             media: controller?.mediaController,
@@ -248,6 +261,7 @@ extension WorkspaceBarManager {
     }
 
     private func observeShellHost(_ host: ShellWidgetHost) {
+        shellConfiguration.onLoad = { [weak host] in await host?.adopt($0) }
         host.onToggleNamesChange = { [weak self] in
             self?.controller?.settings.reconcileDynamicHotkeys()
         }
@@ -315,14 +329,10 @@ extension WorkspaceBarManager {
                 resolved, settings: settings, snapshot: bar.snapshot, menuBarHidden: menuBarHiddenByShellBars
             )
             style.dark = usesDarkPalette(resolved, on: bar.monitor)
-            var data = ShellBarData(
-                monitor: bar.monitor,
-                snapshot: bar.snapshot,
-                style: style,
-                sessionToken: shellSessionToken,
-                badges: notificationBadges,
-                icons: &icons
-            )
+            let contents = shellBarContents(of: bar)
+            if icons.isEmpty { icons = contents.icons } else { icons.merge(contents.icons) { current, _ in current } }
+            var data = contents.data
+            data.style = style
             data.drag = ShellBarDrag(shellDrag, snapshot: bar.snapshot, sessionToken: shellSessionToken)
             if showsLayout, let workspaceId = controller.workspaceManager.visibleWorkspaceId(on: bar.monitor.id) {
                 data.layout = controller.workspaceManager.activeLayoutKind(for: workspaceId)
@@ -349,6 +359,9 @@ extension WorkspaceBarManager {
             }
         }
         shellItemIcons = icons
+        if shellBarContents.count > lastBars.count {
+            shellBarContents = shellBarContents.filter { id, _ in lastBars.contains { $0.monitor.id == id } }
+        }
         return result
     }
 
@@ -371,7 +384,8 @@ extension WorkspaceBarManager {
             icons: shellHost.config.scratchpadIcons
         )
         for index in data.scratchpads.indices {
-            data.scratchpads[index].compact = compact.contains(data.scratchpads[index].id)
+            let isCompact = compact.contains(data.scratchpads[index].id)
+            if data.scratchpads[index].compact != isCompact { data.scratchpads[index].compact = isCompact }
         }
         shellCompactedScratchpads[bar.monitor.id] = compact
     }
@@ -411,11 +425,7 @@ extension WorkspaceBarManager {
 extension WorkspaceBarManager {
     func appTheme() -> ShellTheme {
         guard let shellHost else { return appThemeFallbackTheme() }
-        return ShellWidgetHost.paletteTheme(
-            config: shellHost.config,
-            accent: shellHost.barColors.accent,
-            foreground: shellHost.barColors.foreground
-        )
+        return ShellWidgetHost.paletteTheme(config: shellHost.config, accent: shellHost.barColors.accent)
     }
 
     func offerAppTheme(to service: AppThemeService) {
@@ -435,9 +445,7 @@ extension WorkspaceBarManager {
 
     func appThemeFallbackTheme() -> ShellTheme {
         ShellWidgetHost.paletteTheme(
-            config: commandPaletteConfig,
-            accent: controller?.settings.workspaceBar.accentColor,
-            foreground: controller?.settings.workspaceBar.textColor
+            config: commandPaletteConfig, accent: controller?.settings.workspaceBar.accentColor
         )
     }
 

@@ -22,9 +22,9 @@ local function secondaryHasContent(bar: Bar): boolean
 end
 
 function render(ctx: Context)
-    local bar = ctx.data.bar
-    local style = bar.style
-    if not style.statsButton or (bar.island ~= "all" and (bar.island == "secondary") ~= secondaryHasContent(bar)) then
+    local island = ctx.select("bar", "island")
+    if not ctx.select("bar", "style", "statsButton")
+        or (island ~= "all" and (island == "secondary") ~= secondaryHasContent(ctx.data.bar)) then
         return ui.row{}
     end
     local behaviour = { onClick = ui.popout, help = "Show system stats" }
@@ -140,8 +140,10 @@ local function model(ctx: Context)
         end
         local disk = system.disk
         m.disk.value = fraction(disk.used, disk.total)
-        m.disk.detail = ctx.format.bytes(disk.used, "file") .. " / " .. ctx.format.bytes(disk.total, "file")
-            .. " · " .. ctx.format.bytes(rounded(math.max(disk.total - disk.used, 0)), "file") .. " free"
+        m.disk.detail = if disk.total > 0
+            then ctx.format.bytes(disk.used, "file") .. " / " .. ctx.format.bytes(disk.total, "file")
+                .. " · " .. ctx.format.bytes(rounded(math.max(disk.total - disk.used, 0)), "file") .. " free"
+            else "Unavailable"
         m.host = { name = system.host.name, chip = system.host.chip, model = system.host.model, os = system.host.os,
             uptime = uptime(system.uptime) }
         m.displays = {}

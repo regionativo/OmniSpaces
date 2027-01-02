@@ -36,7 +36,8 @@ extension WorkspaceNavigationHandler {
         token: WindowToken,
         from sourceWsId: WorkspaceDescriptor.ID?,
         to targetWsId: WorkspaceDescriptor.ID,
-        placement: NiriColumnPlacement?
+        placement: NiriColumnPlacement?,
+        dwindlePlacement: DwindleTransferPlacement
     ) -> WindowTransferResult {
         guard let controller else { return WindowTransferResult(succeeded: false, newSourceFocusToken: nil) }
         let transfer = WindowEngineTransfer(
@@ -56,11 +57,14 @@ extension WorkspaceNavigationHandler {
             return WindowTransferResult(succeeded: true, newSourceFocusToken: nil)
         }
         if transfer.sourceIsDwindle, transfer.targetIsDwindle, let sourceWsId {
-            return transferDwindleWindow(token, from: sourceWsId, to: targetWsId, controller: controller)
+            return transferDwindleWindow(
+                token, from: sourceWsId, to: targetWsId, placement: dwindlePlacement, controller: controller
+            )
         }
         if transfer.sourceIsDwindle != transfer.targetIsDwindle, let sourceWsId {
             return transferMixedWindow(
-                token, from: sourceWsId, to: targetWsId, placement: placement, controller: controller
+                token, from: sourceWsId, to: targetWsId, placement: placement,
+                dwindlePlacement: dwindlePlacement, controller: controller
             )
         }
         transferNiriWindow(transfer, controller: controller, progress: &progress)
@@ -165,6 +169,7 @@ extension WorkspaceNavigationHandler {
         handle: WindowHandle,
         toWorkspaceId targetWsId: WorkspaceDescriptor.ID,
         placement: NiriColumnPlacement? = nil,
+        dwindlePlacement: DwindleTransferPlacement = .defaultPlacement,
         alreadyMovedByMacOS: Bool = false
     ) -> StructuralMutationOutcome {
         guard let controller,
@@ -191,7 +196,8 @@ extension WorkspaceNavigationHandler {
             token: token,
             from: currentWorkspaceId,
             to: targetWsId,
-            placement: placement
+            placement: placement,
+            dwindlePlacement: dwindlePlacement
         )
         guard transferResult.succeeded else { return .unchanged }
 

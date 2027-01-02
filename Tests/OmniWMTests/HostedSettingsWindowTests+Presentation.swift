@@ -39,6 +39,22 @@ extension HostedSettingsWindowTests {
         XCTAssertEqual(entry.target.hostedMetadata?.minimumSize, window.minSize)
     }
 
+    func testANewWindowStartsOnTheBoardAndALinkOpensItsPage() throws {
+        let fixture = try HostedSettingsWindowFixture()
+        defer { fixture.close() }
+        let controller = fixture.controller
+        let settings = fixture.makeSettingsController()
+        settings.show(settings: controller.settings, controller: controller, section: .layouts)
+        let page = SettingsTopic.windows.title
+        XCTAssertEqual(settings.window?.title, page)
+        settings.show(settings: controller.settings, controller: controller)
+        XCTAssertEqual(settings.window?.title, page)
+        settings.window?.close()
+        XCTAssertNil(settings.window)
+        settings.show(settings: controller.settings, controller: controller)
+        XCTAssertEqual(settings.window?.title, HostedWindowMetadata.settingsTitle)
+    }
+
     func testReshowingAnAdmittedSettingsWindowFocusesItWithoutASecondEntry() async throws {
         let fixture = try HostedSettingsWindowFixture()
         defer { fixture.close() }
@@ -132,6 +148,42 @@ extension HostedSettingsWindowTests {
         }
     }
 
+    func testHiddenSettingsStayAwayUntilTheyAreOpenedAgain() async throws {
+        for (layout, isTiled) in [(LayoutType.niri, false), (.niri, true), (.dwindle, false), (.dwindle, true)] {
+            let fixture = try HostedSettingsWindowFixture(layout: layout)
+            defer { fixture.close() }
+            let controller = fixture.controller
+            controller.settings.tileSettingsWindow = isTiled
+            let settings = fixture.makeSettingsController()
+            settings.show(settings: controller.settings, controller: controller)
+            await WindowAdmissionTestSupport.drainLayoutRefreshes(controller)
+            let window = try XCTUnwrap(settings.window)
+            let token = WindowToken(ownWindow: window)
+            XCTAssertEqual(controller.workspaceManager.windowMode(for: token), isTiled ? .tiling : .floating)
+            for opensFromMenu in [true, false] {
+                AppPresence.shared.hide()
+                await WindowAdmissionTestSupport.drainLayoutRefreshes(controller)
+                await fixture.activate(fixture.second)
+                await fixture.activate(fixture.first)
+                fixture.manager.restoreForManagementStop(fixture.manager.prepareManagementStop())
+                fixture.manager.reconcileManagementResume()
+                await WindowAdmissionTestSupport.drainLayoutRefreshes(controller)
+                XCTAssertTrue(controller.workspaceManager.isWindowSuppressedByMacOS(token))
+                XCTAssertFalse(window.isVisible)
+
+                if opensFromMenu {
+                    settings.show(settings: controller.settings, controller: controller)
+                } else {
+                    XCTAssertTrue(fixture.manager.restoreFamilyIfMinimized(for: token))
+                }
+                await WindowAdmissionTestSupport.drainLayoutRefreshes(controller)
+                XCTAssertFalse(controller.workspaceManager.isWindowSuppressedByMacOS(token))
+                XCTAssertTrue(settings.window === window)
+                XCTAssertTrue(window.isVisible)
+            }
+        }
+    }
+
     func testReturningToTheSettingsWorkspaceFrontsSettingsThroughNativeFocus() async throws {
         for layout in [LayoutType.niri, .dwindle] {
             let fixture = try HostedSettingsWindowFixture(layout: layout)
@@ -188,7 +240,7 @@ extension HostedSettingsWindowTests {
             XCTAssertTrue(controller.workspaceManager.setActiveWorkspace(fixture.second, on: fixture.monitor.id))
             let window = fixture.makeWindow(reportsKey: true)
             window.orderFront(nil)
-            XCTAssertFalse(fixture.manager.showSettingsWindow(window, shouldClose: { true }))
+            XCTAssertFalse(fixture.manager.showSettingsWindow(window))
             XCTAssertTrue(controller.workspaceManager.setActiveWorkspace(fixture.first, on: fixture.monitor.id))
 
             controller.hasStartedServices = true
@@ -214,7 +266,7 @@ extension HostedSettingsWindowTests {
         let window = fixture.makeWindow()
         let token = WindowToken(ownWindow: window)
         controller.hasStartedServices = false
-        XCTAssertFalse(fixture.manager.showSettingsWindow(window, shouldClose: { true }))
+        XCTAssertFalse(fixture.manager.showSettingsWindow(window))
         window.reportsMiniaturized = true
 
         controller.hasStartedServices = true

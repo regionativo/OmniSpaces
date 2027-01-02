@@ -1590,10 +1590,12 @@ final class CommandPaletteFocusFixture {
     let pointer = PalettePointerProbe()
     let registry = OwnedWindowRegistry(surfaceCoordinator: SurfaceCoordinator())
     private(set) var panel: NSPanel?
+    private var keyboardMonitor: Any?
 
     init(
         initialMode: CommandPaletteMode = .windows,
         animationsEnabled: Bool = false,
+        keepsKeyboard: Bool = true,
         configureEnvironment: ((inout CommandPaletteEnvironment) -> Void)? = nil
     ) {
         _ = NSApplication.shared
@@ -1607,6 +1609,7 @@ final class CommandPaletteFocusFixture {
             autosaveEnabled: false
         )
         settings.commandPaletteLastMode = initialMode
+        settings.commandPalette.unifiedSearch = false
         controller = WMController(
             settings: settings,
             clipboardHistoryDirectory: root.appendingPathComponent("clipboard"),
@@ -1648,15 +1651,25 @@ final class CommandPaletteFocusFixture {
                 hideUntilMoved: { [pointer] in pointer.hideRequests += 1 }
             )
         )
+        if keepsKeyboard { keepKeyboardFromOtherProcesses() }
     }
 
     func show(mode: CommandPaletteMode? = nil) throws -> NSPanel {
         palette.show(wmController: controller, mode: mode)
         let panel = try XCTUnwrap(NSApp.windows.first { $0.delegate === palette } as? NSPanel)
         panel.isReleasedWhenClosed = false
+        panel.ignoresMouseEvents = true
         self.panel = panel
         layout()
         return panel
+    }
+
+    private func keepKeyboardFromOtherProcesses() {
+        keyboardMonitor = NSEvent.addLocalMonitorForEvents(
+            matching: NSEvent.EventTypeMask(rawValue: 1 << UInt64(CommandPaletteController.processNotification))
+        ) { event in
+            event.subtype.rawValue == CommandPaletteController.keyboardLoss ? nil : event
+        }
     }
 
     func layout() {
@@ -1676,6 +1689,8 @@ final class CommandPaletteFocusFixture {
     }
 
     func cleanup() {
+        if let keyboardMonitor { NSEvent.removeMonitor(keyboardMonitor) }
+        keyboardMonitor = nil
         if palette.isVisible {
             palette.toggle(wmController: controller)
         }

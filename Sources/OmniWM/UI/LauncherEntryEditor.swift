@@ -78,7 +78,7 @@ struct LauncherEntryEditor: View {
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("launcher-entry-advanced")
                 }
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.bordered)
                 .padding(.trailing, 2)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -268,10 +268,10 @@ struct LauncherEntryEditor: View {
 
     static func choosePath(application: Bool = false, directory: Bool = false) -> String? {
         let panel = NSOpenPanel()
+        if application { panel.allowedContentTypes = [.applicationBundle] }
         panel.canChooseFiles = !directory
         panel.canChooseDirectories = directory
         panel.allowsMultipleSelection = false
-        if application { panel.allowedContentTypes = [.applicationBundle] }
         return panel.runModal() == .OK ? panel.url?.path : nil
     }
 }

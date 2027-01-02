@@ -91,15 +91,13 @@ local function field(ctx, m, width)
     input.size = 30
     input.weight = "light"
     local row = { w = width, h = SEARCH, gap = 10, pad = 24 }
-    if not m.unified then
-        local symbol = "magnifyingglass"
-        for _, mode in m.modes do
-            if m.expanded and mode.selected then
-                symbol = mode.symbol
-            end
+    local symbol = "magnifyingglass"
+    for _, mode in m.modes do
+        if m.expanded and mode.selected then
+            symbol = mode.symbol
         end
-        row[#row + 1] = look.glyph{ name = symbol, size = 20, weight = "medium", color = "secondaryForeground" }
     end
+    row[#row + 1] = look.glyph{ name = symbol, size = 20, weight = "medium", color = "secondaryForeground" }
     row[#row + 1] = ui.input(input)
     if m.browseModes then
         row[#row + 1] = ui.stack{ w = CONTROL, h = CONTROL, radius = look.radius(8), hover = look.hover,
@@ -375,7 +373,7 @@ local function preview(ctx, m, width, height)
             local ratio = math.min(1, insideWidth / math.max(item.width, 1), box / math.max(item.height, 1))
             picture = ui.image{ image = item.image, w = item.width * ratio, h = item.height * ratio }
         else
-            picture = look.glyph{ name = item.symbol or "doc.fill", size = PREVIEW_SYMBOL, weight = "light",
+            picture = look.glyph{ name = item.symbol or "document.fill", size = PREVIEW_SYMBOL, weight = "light",
                 color = "secondaryForeground" }
         end
         local children = { w = insideWidth, h = insideHeight, gap = PREVIEW_GAP, center = false,
@@ -402,7 +400,7 @@ local function preview(ctx, m, width, height)
     else
         local children = { w = insideWidth, h = insideHeight, gap = 10, center = true }
         if item.state == "loading" then
-            children[#children + 1] = look.glyph{ name = "arrow.triangle.2.circlepath", size = 18,
+            children[#children + 1] = look.glyph{ name = "arrow.trianglehead.2.clockwise.rotate.90", size = 18,
                 color = "secondaryForeground", loop = { rotate = { 0, 360, SPIN_SECONDS } } }
         end
         children[#children + 1] = look.text{ text = if item.state == "loading" then "Loading preview…"
@@ -419,12 +417,10 @@ function popout(ctx)
         placeholder = "", modes = {}, rows = {}, actions = {}, state = "results", mode = "" }
     local width = m.width
     local content = { w = width, h = m.height, pad = 0, gap = 0 }
-    if not m.expanded and not m.unified then
+    if not m.expanded then
         content[1] = ui.row{ w = width, h = SEARCH, gap = 10,
             field(ctx, m, width - (#m.modes * (TAB + 8)) - 10),
             tabs(ctx, m) }
-    elseif not m.expanded then
-        content[1] = field(ctx, m, width)
     else
         local bodyHeight = math.max(m.height - SEARCH - 1, 0)
         content[#content + 1] = field(ctx, m, width)

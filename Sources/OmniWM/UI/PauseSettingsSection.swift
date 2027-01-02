@@ -6,15 +6,19 @@
 
 import SwiftUI
 
+// The rows of the Pause card on the General page.
 struct PauseSettingsSection: View {
     static let anchor = "Pause OmniSpaces"
     static let shortcutsAnchor = "Keep Next and Previous Desktop Shortcuts While Paused"
+    static let group = SettingsGroup(
+        title: "Pause", icon: "pause.circle", tint: .orange, otherAnchors: [anchor, shortcutsAnchor]
+    )
 
     let controller: WMController
     @AppStorage(PauseMode.keepsDesktopShortcutsKey) private var keepsDesktopShortcuts = false
 
     var body: some View {
-        Section("Pause") {
+        Group {
             Toggle(Self.anchor, isOn: Binding(
                 get: { controller.pauseMode.isPaused },
                 set: { _ in controller.pauseMode.toggleSoon(controller) }

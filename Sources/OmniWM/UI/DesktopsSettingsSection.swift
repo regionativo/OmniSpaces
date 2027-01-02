@@ -28,6 +28,9 @@ struct DesktopsSettingsSection: View {
     }
 
     static let anchor = "Desktops"
+    static let group = SettingsGroup(
+        title: "Your Desktops", icon: "rectangle.3.group", tint: .blue, otherAnchors: [anchor]
+    )
     static let keyboardSettingsURLString = "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"
 
     let settings: SettingsStore
@@ -37,21 +40,17 @@ struct DesktopsSettingsSection: View {
     var body: some View {
         // Reading the count draws the list again when the shortcuts may have changed.
         let rows = refreshes >= 0 ? Self.rows(controller) : []
-        Section("Desktops") {
+        Group {
             if rows.isEmpty {
                 Text("macOS has not listed its Desktops yet.")
                     .foregroundStyle(.secondary)
             }
             ForEach(rows, content: row)
-            HStack {
-                SettingsCaption(
-                    "Add, remove and reorder Desktops in Mission Control. A layout stays with its Desktop when its number changes. To switch to a Desktop by number, its “Switch to Desktop” shortcut must be on in macOS: Keyboard Shortcuts → Mission Control."
-                )
-                Spacer()
-                Button("Open Keyboard Settings…") {
-                    if let url = URL(string: Self.keyboardSettingsURLString) { NSWorkspace.shared.open(url) }
-                }
-                .fixedSize()
+            SettingsCaption(
+                "Add, remove and reorder Desktops in Mission Control. A layout stays with its Desktop when its number changes. To switch to a Desktop by number, its “Switch to Desktop” shortcut must be on in macOS: Keyboard Shortcuts → Mission Control."
+            )
+            Button("Open Keyboard Settings…") {
+                if let url = URL(string: Self.keyboardSettingsURLString) { NSWorkspace.shared.open(url) }
             }
         }
         .id(Self.anchor)
@@ -146,17 +145,63 @@ struct ReverseWheelSwitchToggle: View {
 }
 
 struct MenuBarPeekToggle: View {
+    static let anchor = "Peek at the Menu Bar with Option"
+    static let group = SettingsGroup(
+        title: "The macOS menu bar", icon: "menubar.rectangle", tint: .mint, otherAnchors: [anchor]
+    )
+
     let controller: WMController
     @AppStorage(MenuBarPeek.defaultsKey) private var isOn = true
 
     var body: some View {
-        Toggle("Peek at the Menu Bar with Option", isOn: $isOn)
-            .id("Peek at the Menu Bar with Option")
+        Toggle(Self.anchor, isOn: $isOn)
+            .id(Self.anchor)
             .onChange(of: isOn) { _, isOn in
                 if isOn { MenuBarPeek.start(controller) } else { MenuBarPeek.stop() }
             }
         SettingsCaption(
             "Where a bar covers the macOS menu bar, hold Option and push the pointer to the top edge of the display to show the menu bar."
         )
+    }
+}
+
+// The Workspaces page while workspaces are Desktops: macOS adds, removes and places them, so the
+// page lists them and keeps the settings for all of them.
+struct DesktopsSettingsPage: View {
+    let settings: SettingsStore
+    let controller: WMController
+    @Bindable var navigation: SettingsNavigationModel
+
+    static var groups: [SettingsGroup] {
+        [DesktopsSettingsSection.group] + WorkspacesSettingsPage.groups.map { group in
+            var renamed = SettingsGroup(
+                title: DesktopSettings.title(group.title), icon: group.icon, tint: group.tint,
+                toggle: group.toggle, keys: group.keys, otherAnchors: group.otherAnchors,
+                isFolded: group.isFolded, isTrailing: group.isTrailing
+            )
+            if group == WorkspacesSettingsPage.groups.first {
+                renamed = renamed.adding(anchors: ["Reverse Wheel Direction"])
+            }
+            return renamed
+        }
+    }
+
+    var body: some View {
+        let groups = Self.groups
+        SettingsGroupList(
+            groups: groups,
+            context: SettingsControlContext(settings: settings, controller: controller, undo: navigation.undo),
+            navigation: navigation,
+            extra: { group in
+                if group == DesktopsSettingsSection.group {
+                    DesktopsSettingsSection(settings: settings, controller: controller)
+                } else if group == groups.dropFirst().first {
+                    ReverseWheelSwitchToggle()
+                }
+            },
+            after: { _ in EmptyView() }
+        )
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
     }
 }

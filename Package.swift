@@ -10,7 +10,7 @@ let liveChecks = ProcessInfo.processInfo.environment["OMNIWM_LIVE_CHECKS"] != ni
 let package = Package(
     name: "OmniWM",
     platforms: [
-        .macOS(.v26)
+        .macOS(.v27)
     ],
     products: [
         .executable(
@@ -79,6 +79,13 @@ let package = Package(
         .target(
             name: "OmniWMLauncherSPI",
             path: "Sources/OmniWMLauncherSPI",
+            cSettings: [
+                .treatAllWarnings(as: .error)
+            ]
+        ),
+        .target(
+            name: "OmniWMIndicatorSPI",
+            path: "Sources/OmniWMIndicatorSPI",
             cSettings: [
                 .treatAllWarnings(as: .error)
             ]
@@ -173,6 +180,7 @@ let package = Package(
                 "OmniWMIPC",
                 "OmniWMAudioTap",
                 "OmniWMCatalog",
+                "OmniWMIndicatorSPI",
                 "OmniWMLayerCorners",
                 "OmniWMLauncherSPI",
                 "OmniWMWiFiSPI",

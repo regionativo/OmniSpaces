@@ -13,22 +13,55 @@ enum DesktopSettings {
         NativeSpaceWorkspaceLink.isEnabled
     }
 
-    // Anchors of single controls, by the page they are on.
-    private static let hiddenAnchors: [SettingsSection: Set<String>] = [
-        .appearance: ["Slide Workspace Switches", "Slide Direction", "Fade In Focus Border"],
-        .menuBar: ["Use Workspace Number"],
-        .workspaces: ["Delete Workspace", "Cancel", "Display Name (optional)", "Layout", "Home Monitor"]
+    // Single controls that macOS has taken over.
+    private static let hiddenControls: Set<SettingsControlKey> = [
+        .slideWorkspaces, .slideDirection, .borderFade, .borderFadeTime, .statusNumber,
+        .overviewOn, .overviewZoom, .overviewInvert, .overviewWheel, .overviewButton,
+        .overviewBackdrop, .overviewNormal, .overviewHovered, .overviewMatch, .overviewSelected
     ]
 
     static func hides(_ section: SettingsSection) -> Bool {
         isActive && section == .overview
     }
 
+    static func hides(_ key: SettingsControlKey) -> Bool {
+        isActive && (hiddenControls.contains(key) || hides(key.info.section))
+    }
+
+    // Page and topic titles are read off the main actor, so these go by the setting alone.
+    nonisolated static func hides(_ page: SettingsTopic.Page) -> Bool {
+        NativeSpaceWorkspaceLink.isOnInSettings && page.section == .overview
+    }
+
+    // Groups of controls on a page, by their anchors: the hidden bar's icons.
+    static func hides(_ group: SettingsGroup) -> Bool {
+        isActive && group.otherAnchors.contains("Hidden Bar")
+    }
+
     static func hides(_ route: SettingsRoute) -> Bool {
         guard isActive else { return false }
-        return hides(route.section)
-            || route.section == .menuBar && route.tab == "hidden"
-            || route.anchor.map { hiddenAnchors[route.section]?.contains($0) == true } == true
+        return hides(route.section) || route.section == .menuBar && route.anchor.map(hiddenBarAnchors.contains) == true
+    }
+
+    static func hides(_ entry: SettingsSearchEntry) -> Bool {
+        guard isActive else { return false }
+        return hides(entry.route) || entry.control.map(hides) == true
+    }
+
+    private static let hiddenBarAnchors: Set = [
+        "Hidden Bar", "Enable Hidden Bar", "Open Full Disk Access Settings", "Apps to Hide", "Hidden Icons Bar",
+        "Rehide Delay"
+    ]
+
+    // Titles that say Desktop instead of workspace. The same title without native Spaces.
+    nonisolated static func title(_ title: String) -> String {
+        guard NativeSpaceWorkspaceLink.isOnInSettings else { return title }
+        return switch title {
+        case "Workspaces": "Desktops"
+        case "Workspaces and Displays": "Desktops and Displays"
+        case "All workspaces": "All Desktops"
+        default: title
+        }
     }
 
     static func hides(_ command: HotkeyCommand) -> Bool {
@@ -53,7 +86,8 @@ enum DesktopSettings {
     }
 
     static func hides(_ item: StatusMenuItem) -> Bool {
-        isActive && item == .hiddenIcons
+        // OmniSpaces never offers OmniWM's releases.
+        item == .checkForUpdates || isActive && item == .hiddenIcons
     }
 
     static var menuBarAliases: [String] {
@@ -104,8 +138,8 @@ enum DesktopSettings {
                 keywords: ["scroll", "mouse"]
             ),
             SettingsSearchEntry(
-                title: "Peek at the Menu Bar with Option",
-                route: SettingsRoute(section: .menuBar, tab: "status", anchor: "Peek at the Menu Bar with Option")
+                title: MenuBarPeekToggle.anchor,
+                route: SettingsRoute(section: .menuBar, anchor: MenuBarPeekToggle.anchor)
             )
         ]
     }

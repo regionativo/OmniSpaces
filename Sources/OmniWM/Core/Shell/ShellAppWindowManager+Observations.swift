@@ -20,7 +20,11 @@ extension ShellAppWindowManager {
         let window = registered.window
         let entry = registered.entry
         guard controller.hasStartedServices, !applyingFrames.contains(token), entry.mode == .tiling else { return }
-        liveResizeStarts[token] = window.frame
+        liveResizeStarts[token] = LiveResizeStart(
+            frame: window.frame,
+            followsMouse: controller.mouseEventHandler.pressedMouseButtonsProvider()
+                & MouseEventHandler.MouseButton.left.pressedMask != 0
+        )
     }
 
     func windowDidEndLiveResize(_ notification: Notification) {
@@ -29,14 +33,17 @@ extension ShellAppWindowManager {
         let window = registered.window
         let entry = registered.entry
         guard let start = liveResizeStarts[token] else { return }
-        defer { liveResizeStarts.removeValue(forKey: token) }
+        let mouse = controller.mouseEventHandler
+        mouse.discardNativeTitleBarDrag(for: token)
         observeNativeGeometry(window, token: token)
+        liveResizeStarts.removeValue(forKey: token)
         guard controller.hasStartedServices, entry.mode == .tiling else { return }
-        if !controller.mouseEventHandler.adoptHostedNativeResize(entry, from: start, to: window.frame) {
-            controller.layoutRefreshController.requestRelayout(
-                reason: .axWindowChanged, affectedWorkspaceIds: [entry.workspaceId]
+        if !start.followsMouse || !mouse.adoptHostedNativeResize(entry, from: start.frame, to: window.frame) {
+            controller.layoutRefreshController.requestImmediateRelayout(
+                reason: .interactiveGesture, affectedWorkspaceIds: [entry.workspaceId]
             )
         }
+        mouse.runDeferredClickScroll()
     }
 
     func windowDidResize(_ notification: Notification) {
@@ -83,11 +90,11 @@ extension ShellAppWindowManager {
     }
 
     func windowDidMiniaturize(_ notification: Notification) {
-        updateMinimized(true, notification: notification)
+        setMinimized(true, window: notification.object as? NSWindow)
     }
 
     func windowDidDeminiaturize(_ notification: Notification) {
-        updateMinimized(false, notification: notification)
+        setMinimized(false, window: notification.object as? NSWindow)
     }
 
     func windowDidChangeOcclusionState(_ notification: Notification) {
@@ -113,7 +120,11 @@ extension ShellAppWindowManager {
     }
 
     private func registeredWindow(in notification: Notification) -> RegisteredWindow? {
-        guard !isShuttingDown, let window = notification.object as? NSWindow else { return nil }
+        registeredWindow(notification.object as? NSWindow)
+    }
+
+    private func registeredWindow(_ window: NSWindow?) -> RegisteredWindow? {
+        guard !isShuttingDown, let window else { return nil }
         let token = WindowToken(pid: getpid(), windowId: window.windowNumber)
         guard windows[token] === window,
               let entry = controller.workspaceManager.entry(for: token), entry.target.hostedMetadata != nil
@@ -137,7 +148,7 @@ extension ShellAppWindowManager {
     private func observeNativeGeometry(_ window: NSWindow, token: WindowToken) {
         guard controller.hasStartedServices, !applyingFrames.contains(token),
               let entry = controller.workspaceManager.entry(for: token), let role = entry.target.hostedMetadata?.role,
-              !role.isSheet,
+              !role.isSheet, !controller.axManager.isNativeTitleBarDragActive(for: role.parent ?? token),
               controller.workspaceManager.hiddenState(for: token) == nil
         else { return }
         if let parent = role.parent {
@@ -154,13 +165,13 @@ extension ShellAppWindowManager {
             return
         }
         guard !window.inLiveResize, liveResizeStarts[token] == nil else { return }
-        controller.layoutRefreshController.requestRelayout(
-            reason: .axWindowChanged, affectedWorkspaceIds: [entry.workspaceId]
+        controller.layoutRefreshController.requestImmediateRelayout(
+            reason: .interactiveGesture, affectedWorkspaceIds: [entry.workspaceId]
         )
     }
 
-    private func updateMinimized(_ minimized: Bool, notification: Notification) {
-        guard let registered = registeredWindow(in: notification) else { return }
+    func setMinimized(_ minimized: Bool, window: NSWindow?) {
+        guard let registered = registeredWindow(window) else { return }
         let token = registered.token
         guard registered.entry.target.hostedMetadata?.role == .main else { return }
         if minimized {

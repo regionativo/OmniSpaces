@@ -29,18 +29,18 @@ struct ActionSpec: Equatable {
     }
 
     var searchTerms: [String] {
-        ActionCatalog.uniqueTerms(
-            [
-                title,
-                id,
-                layoutCompatibility.localizedDisplayName,
-                layoutCompatibility.rawValue,
-                category.localizedDisplayName,
-                category.rawValue
-            ]
-                + keywords
-                + (ipcDescriptor.map { [$0.path] + $0.commandWords } ?? [])
-        )
+        var terms = [
+            title, id, layoutCompatibility.localizedDisplayName, layoutCompatibility.rawValue,
+            category.localizedDisplayName, category.rawValue
+        ]
+        terms.append(contentsOf: keywords)
+        if let previous = command.previousTitle { terms.append(previous) }
+        terms.append(contentsOf: command.namesOfDoubles)
+        if let descriptor = ipcDescriptor {
+            terms.append(descriptor.path)
+            terms.append(contentsOf: descriptor.commandWords)
+        }
+        return ActionCatalog.uniqueTerms(terms)
     }
 }
 
@@ -217,17 +217,13 @@ enum ActionCatalog {
 
     private static func compatibility(for command: HotkeyCommand) -> LayoutCompatibility {
         switch command {
-        case .moveColumn(.up),
-             .moveColumn(.down):
-            .dwindle
         case .configFunction,
              .namedKeyMode,
              .runProgram,
              .showNotice,
              .focus,
              .move,
-             .moveColumn(.left),
-             .moveColumn(.right),
+             .moveColumn,
              .monitorFocus,
              .fullscreen,
              .openCommandPalette,
@@ -243,6 +239,7 @@ enum ActionCatalog {
              .openSettings,
              .openCommunity,
              .openWelcome,
+             .toggleDisplayArranging,
              .pauseOmniSpaces,
              .windowMark,
              .renameWorkspace,
@@ -285,7 +282,7 @@ enum ActionCatalog {
         case let .move(direction): moveTitle(direction)
         case let .monitorFocus(command): command.actionDisplayName()
         case let .fullscreen(command): command.actionDisplayName()
-        case let .moveColumn(direction): moveContainerTitle(direction)
+        case let .moveColumn(direction): "Swap Places \(direction.displayName)"
         case .openCommandPalette: openPaletteTitle
         case let .openCommandPaletteMode(mode): mode.actionDisplayName()
         case let .paletteShortcut(shortcut): shortcut.title
@@ -297,6 +294,7 @@ enum ActionCatalog {
         case let .windowState(command): command.actionDisplayName()
         case .openMenuAnywhere: openMenuAnywhereTitle
         case .openWelcome: openWelcomeTitle
+        case .toggleDisplayArranging: toggleDisplayArrangingTitle
         case .pauseOmniSpaces: "Pause or Resume OmniSpaces"
         case .openSettings: openSettingsTitle
         case .openCommunity: openCommunityTitle
@@ -383,15 +381,6 @@ extension ActionCatalog {
         case .right: "Move Right"
         case .up: "Move Up"
         case .down: "Move Down"
-        }
-    }
-
-    private static func moveContainerTitle(_ direction: Direction) -> String {
-        switch direction {
-        case .left: "Move Container Left"
-        case .right: "Move Container Right"
-        case .up: "Move Container Up"
-        case .down: "Move Container Down"
         }
     }
 }

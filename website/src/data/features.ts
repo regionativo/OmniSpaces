@@ -28,7 +28,7 @@ export const features: Feature[] = [
     title: 'Overview',
     kicker: 'Every workspace at once',
     blurb:
-      'Every window from every workspace flies into one searchable, zoomable view. Arrow around, send windows to other workspaces, merge them into columns, drag or close them — your whole layout is editable from above, then everything flies back to exactly where it belongs.',
+      'One map of every workspace, with each window exactly where it stands. Type to find one, drag it to any place on any workspace, or press Command Return and say where it should go. The spot lights up before anything moves, and Undo takes it back.',
     kbHref: '/features/overview/',
   },
   {
@@ -84,7 +84,7 @@ export const features: Feature[] = [
     title: 'Hidden Bar',
     kicker: 'Ice-style, built in',
     blurb:
-      'On macOS 27 or later, grant Full Disk Access and choose which menu-bar icons to hide. Right-click or Option-click the OmniWM icon to reveal them in a floating panel. Click an icon to use its menu, then the icons hide again automatically.',
+      'Grant Full Disk Access and choose which menu-bar icons to hide. Right-click or Option-click the OmniWM icon to reveal them in a floating panel. Click an icon to use its menu, then the icons hide again automatically.',
     kbHref: '/features/hidden-bar/',
   },
   {
@@ -100,7 +100,7 @@ export const features: Feature[] = [
     title: 'Move edge',
     kicker: 'Across displays',
     blurb:
-      'Enable Move Window Across Monitor at Edge and your monitors become one big canvas. At the edge of a layout, the same Move keystroke carries the window onto the adjacent routed display — layouts on both sides adapt, and focus travels with it.',
+      'Turn on “At the edge, windows move to the next display”. When you reach the edge, press the same Move shortcut again to take the window to the next display. Both layouts adjust and focus follows the window.',
     kbHref: '/guides/multi-monitor/#per-monitor-behavior',
   },
 ];
@@ -109,21 +109,20 @@ export interface ToggleTile {
   name: string;
   detail: string;
   defaultOn: boolean;
-  requires?: string;
 }
 
 export const toggleTiles: ToggleTile[] = [
-  { name: 'Borders', detail: 'Focused-window outline with optional gradients and glow', defaultOn: true },
-  { name: 'Workspace Bar', detail: 'Per-display clickable workspace island', defaultOn: true },
-  { name: 'Keep Awake', detail: 'Blocks idle display sleep', defaultOn: false },
-  { name: 'Focus Mouse', detail: 'Focus follows mouse, no click needed', defaultOn: false },
-  { name: 'Focus Edge', detail: 'Focus crosses to the adjacent display at a layout edge', defaultOn: false },
-  { name: 'Mouse to Focused', detail: 'Pointer warps to the window after keyboard focus', defaultOn: false },
-  { name: 'Follow Monitor', detail: 'Follow windows you move to another workspace', defaultOn: false },
-  { name: 'Move Edge', detail: 'Move crosses to the adjacent display at a layout edge', defaultOn: false },
-  { name: 'Mouse Warp', detail: 'Pointer crosses displays via your routing map', defaultOn: true },
-  { name: 'Hide Menu Icons', detail: 'Conceal menu-bar icons, Ice-style', defaultOn: true, requires: 'macOS 27+' },
-  { name: 'Dim Inactive', detail: 'Dims other windows so the focused one stands out', defaultOn: false },
+  { name: 'Bar', detail: 'Show or hide the workspace bar on all displays', defaultOn: true },
+  { name: 'Borders', detail: 'Outline the focused window', defaultOn: true },
+  { name: 'Dim Others', detail: 'Dim other windows so the focused one stands out', defaultOn: false },
+  { name: 'Keep Awake', detail: 'Keep the display awake while the Mac is idle', defaultOn: false },
+  { name: 'Focus Follows Mouse', detail: 'Focus the window under the pointer without clicking', defaultOn: false },
+  { name: 'Mouse Follows Focus', detail: 'Move the pointer into the window you focus with a shortcut', defaultOn: false },
+  { name: 'Mouse Crosses Displays', detail: 'Move the pointer between displays according to your map', defaultOn: true },
+  { name: 'Focus Crosses Displays', detail: 'Continue to the next display when focus reaches an edge', defaultOn: false },
+  { name: 'Windows Cross Displays', detail: 'Send a window to the next display when it reaches an edge', defaultOn: false },
+  { name: 'Follow Sent Windows', detail: 'Switch to the workspace you send a window to', defaultOn: false },
+  { name: 'Hide Menu Icons', detail: 'Hide selected icons in the macOS menu bar', defaultOn: true },
 ];
 
 export interface ExtraFeature {
@@ -134,7 +133,7 @@ export interface ExtraFeature {
 
 export const extraFeatures: ExtraFeature[] = [
   { name: 'Live settings reload', detail: 'settings.luau re-applies the moment you save it', href: '/config/configuration/' },
-  { name: 'Hyper key', detail: 'One held key or mouse button becomes ⌃⌥⇧⌘', href: '/guides/keyboard-shortcuts/' },
+  { name: 'Hyper key', detail: 'Hold one key or mouse button for several modifiers', href: '/guides/keyboard-shortcuts/' },
   { name: 'Clipboard history', detail: 'Local, deduplicated history inside the palette', href: '/features/command-palette/' },
   { name: 'App rules', detail: 'Route apps to workspaces, float them, size them', href: '/features/app-rules/' },
   { name: 'Native tabs', detail: 'macOS window tabs, fully managed' },

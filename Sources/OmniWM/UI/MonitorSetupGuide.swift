@@ -6,40 +6,25 @@ import SwiftUI
 
 struct MonitorSetupGuide: View {
     private enum Step: Int, CaseIterable {
-        case macOSArrangement
-        case physicalArrangement
+        case displays
         case workspaceHomes
-        case mouseWarp
 
         // OmniSpaces: every display has Desktops of its own, so there are no workspaces to hand out.
         @MainActor static var shown: [Step] {
             allCases.filter { $0 != .workspaceHomes || !DesktopSettings.isActive }
         }
 
-        @MainActor var position: Int {
-            Self.shown.firstIndex(of: self) ?? 0
-        }
-
-        @MainActor func moved(by offset: Int) -> Step {
-            let index = position + offset
-            return Self.shown.indices.contains(index) ? Self.shown[index] : self
-        }
-
         var title: String {
             switch self {
-            case .macOSArrangement: "Arrange Displays in macOS"
-            case .physicalArrangement: "Match Your Real Desk"
+            case .displays: "Your Displays"
             case .workspaceHomes: "Give Every Display a Workspace"
-            case .mouseWarp: "Make the Pointer Feel Natural"
             }
         }
 
         var icon: String {
             switch self {
-            case .macOSArrangement: "macwindow.on.rectangle"
-            case .physicalArrangement: "display.2"
+            case .displays: "display.2"
             case .workspaceHomes: "rectangle.3.group"
-            case .mouseWarp: "computermouse"
             }
         }
     }
@@ -49,12 +34,10 @@ struct MonitorSetupGuide: View {
     private let onFinish: () -> Void
     private let onSkip: () -> Void
 
-    @State private var step = Step.macOSArrangement
+    @State private var step = Step.displays
     @State private var draft: MonitorSetupDraft
     @State private var draftMonitors: [Monitor]
     @State private var liveMonitors: [Monitor]
-    @State private var selectedMonitor: Monitor.ID?
-    @State private var confirmedMacOSArrangement = false
     @State private var identificationOverlayController: MonitorIdentificationOverlayController
     @AccessibilityFocusState private var headingFocused: Bool
 
@@ -65,44 +48,20 @@ struct MonitorSetupGuide: View {
         onFinish: @escaping () -> Void,
         onSkip: @escaping () -> Void
     ) {
-        let sortedMonitors = MonitorSettingsTabModel.sortedMonitors(monitors)
+        let sortedMonitors = MonitorSettingsTabModel.sortedMonitors(settings.monitors.managedDisplays(in: monitors))
         self.settings = settings
         self.controller = controller
         self.onFinish = onFinish
         self.onSkip = onSkip
-        _draft = State(initialValue: MonitorSetupDraft(
-            monitors: sortedMonitors,
-            routingMode: settings.monitors.routingMode,
-            arrangements: settings.monitors.arrangements,
-            mouseWarpEnabled: settings.pointer.enabled,
-            workspaceConfigurations: settings.workspaces.configurations,
-            monitorRanking: settings.monitors.ranking
-        ))
+        _draft = State(initialValue: MonitorSetupDraft(monitors: sortedMonitors, settings: settings))
         _draftMonitors = State(initialValue: sortedMonitors)
         _liveMonitors = State(initialValue: sortedMonitors)
-        _selectedMonitor = State(initialValue: sortedMonitors.first?.id)
         _identificationOverlayController = State(initialValue: MonitorIdentificationOverlayController())
     }
 
-    private var routingReadiness: MonitorSetupDraft.Readiness {
-        draft.readiness(for: liveMonitors)
-    }
-
-    private var hasWorkspaceCoverage: Bool {
-        DesktopSettings.isActive || draft.hasWorkspaceCoverage(in: liveMonitors)
-    }
-
     private var canContinue: Bool {
-        switch step {
-        case .macOSArrangement:
-            confirmedMacOSArrangement && liveMonitors.count > 1
-        case .physicalArrangement:
-            routingReadiness == .ready
-        case .workspaceHomes:
-            routingReadiness == .ready && hasWorkspaceCoverage
-        case .mouseWarp:
-            routingReadiness == .ready && hasWorkspaceCoverage
-        }
+        guard draft.isMade(for: liveMonitors), liveMonitors.count > 1 else { return false }
+        return step == .displays || DesktopSettings.isActive || draft.hasWorkspaceCoverage(in: liveMonitors)
     }
 
     var body: some View {
@@ -116,9 +75,10 @@ struct MonitorSetupGuide: View {
             Divider()
             footer
         }
-        .frame(width: 760, height: 560)
+        .frame(width: 760, height: 620)
         .background(.background)
         .onAppear {
+            controller.serviceLifecycleManager.setMonitorSetupOpen(true)
             headingFocused = true
             refreshLiveMonitors()
         }
@@ -133,6 +93,7 @@ struct MonitorSetupGuide: View {
             refreshLiveMonitors()
         }
         .onDisappear {
+            controller.serviceLifecycleManager.setMonitorSetupOpen(false)
             identificationOverlayController.hide()
         }
     }
@@ -147,17 +108,21 @@ struct MonitorSetupGuide: View {
 
                 Spacer()
 
-                Text("Step \(step.position + 1) of \(Step.shown.count)")
-                    .font(.callout.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                if Step.shown.count > 1 {
+                    Text("Step \(step.rawValue + 1) of \(Step.allCases.count)")
+                        .font(.callout.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
             }
 
-            ProgressView(
-                value: Double(step.position + 1),
-                total: Double(Step.shown.count)
-            )
-            .accessibilityLabel("Monitor setup progress")
-            .accessibilityValue("Step \(step.position + 1) of \(Step.shown.count)")
+            if Step.shown.count > 1 {
+                ProgressView(
+                    value: Double(step.rawValue + 1),
+                    total: Double(Step.allCases.count)
+                )
+                .accessibilityLabel("Monitor setup progress")
+                .accessibilityValue("Step \(step.rawValue + 1) of \(Step.allCases.count)")
+            }
         }
         .padding(.horizontal, 28)
         .padding(.vertical, 22)
@@ -165,24 +130,15 @@ struct MonitorSetupGuide: View {
 
     @ViewBuilder
     private var stepContent: some View {
-        if routingReadiness == .monitorConfigurationChanged {
-            monitorConfigurationChangedContent
-        } else {
+        if draft.isMade(for: liveMonitors) {
             switch step {
-            case .macOSArrangement:
-                MonitorSetupMacOSArrangementStep(
-                    liveMonitors: liveMonitors,
+            case .displays:
+                MonitorSetupDisplaysStep(
+                    arrangesAutomatically: $draft.arrangesAutomatically,
+                    monitors: liveMonitors,
+                    replacesCustomMap: settings.monitors.routingMode == .custom,
                     animationsEnabled: controller.motionPolicy.animationsEnabled,
-                    confirmedMacOSArrangement: $confirmedMacOSArrangement
-                )
-            case .physicalArrangement:
-                MonitorSetupPhysicalArrangementStep(
-                    draft: $draft,
-                    selectedMonitor: $selectedMonitor,
-                    draftMonitors: draftMonitors,
-                    liveMonitors: liveMonitors,
-                    identificationOverlayController: identificationOverlayController,
-                    alignment: settings.pointer.crossingAlignment
+                    identificationOverlayController: identificationOverlayController
                 )
             case .workspaceHomes:
                 MonitorSetupWorkspaceHomesStep(
@@ -190,12 +146,9 @@ struct MonitorSetupGuide: View {
                     draftMonitors: draftMonitors,
                     liveMonitors: liveMonitors
                 )
-            case .mouseWarp:
-                MonitorSetupMouseWarpStep(
-                    mouseWarpEnabled: $draft.mouseWarpEnabled,
-                    animationsEnabled: controller.motionPolicy.animationsEnabled
-                )
             }
+        } else {
+            monitorConfigurationChangedContent
         }
     }
 
@@ -214,31 +167,32 @@ struct MonitorSetupGuide: View {
         HStack(spacing: 10) {
             Button("Skip for Now") {
                 identificationOverlayController.hide()
+                controller.serviceLifecycleManager.answerDisplayArrangement()
                 onSkip()
             }
             .keyboardShortcut(.cancelAction)
 
             Spacer()
 
-            if step != .macOSArrangement {
-                Button("Back") {
-                    step = step.moved(by: -1)
-                }
-            }
-
-            if step == .mouseWarp {
+            switch step {
+            case .displays where Step.shown.count == 1:
                 Button("Finish", action: finish)
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canContinue)
-                    .settingsField(.routingMode, .routingArrangements, .workspaces, .mouseWarpEnabled)
-            } else {
-                Button("Continue") {
-                    step = step.moved(by: 1)
-                }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
-                .disabled(!canContinue)
+                    .settingsField(.monitorsArrangeAutomatically, .routingMode)
+            case .displays:
+                Button("Continue") { step = .workspaceHomes }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!canContinue)
+            case .workspaceHomes:
+                Button("Back") { step = .displays }
+                Button("Finish", action: finish)
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!canContinue)
+                    .settingsField(.monitorsArrangeAutomatically, .routingMode, .workspaces)
             }
         }
         .padding(.horizontal, 28)
@@ -246,47 +200,33 @@ struct MonitorSetupGuide: View {
     }
 
     private func refreshLiveMonitors() {
-        let monitors = MonitorSettingsTabModel.sortedMonitors(Monitor.current())
-        liveMonitors = monitors
-        if draft.readiness(for: monitors) == .monitorConfigurationChanged {
-            identificationOverlayController.hide()
-        }
+        liveMonitors = MonitorSettingsTabModel.sortedMonitors(
+            settings.monitors.managedDisplays(in: Monitor.current())
+        )
+        if !draft.isMade(for: liveMonitors) { identificationOverlayController.hide() }
     }
 
     private func restartWithCurrentDisplays() {
-        let monitors = liveMonitors
-        draftMonitors = monitors
-        draft = MonitorSetupDraft(
-            monitors: monitors,
-            routingMode: settings.monitors.routingMode,
-            arrangements: settings.monitors.arrangements,
-            mouseWarpEnabled: draft.mouseWarpEnabled,
-            workspaceConfigurations: settings.workspaces.configurations,
-            monitorRanking: settings.monitors.ranking
-        )
-        selectedMonitor = monitors.first?.id
-        confirmedMacOSArrangement = false
-        step = .macOSArrangement
+        var restarted = MonitorSetupDraft(monitors: liveMonitors, settings: settings)
+        restarted.arrangesAutomatically = draft.arrangesAutomatically
+        draft = restarted
+        draftMonitors = liveMonitors
+        step = .displays
         identificationOverlayController.hide()
     }
 
     private func finish() {
-        guard routingReadiness == .ready,
-              hasWorkspaceCoverage,
-              let routingSettings = draft.routingSettings(monitors: liveMonitors)
-        else { return }
-
+        guard canContinue else { return }
         let workspaceConfigurationsChanged = settings.workspaces.configurations != draft.workspaceConfigurations
         settings.applyMonitorSetup(
-            routingSettings: routingSettings,
-            monitors: liveMonitors,
-            mouseWarpEnabled: draft.mouseWarpEnabled,
+            arrangesDisplays: draft.arrangesAutomatically,
             workspaceConfigurations: draft.workspaceConfigurations
         )
         if workspaceConfigurationsChanged {
             controller.updateWorkspaceConfig()
         }
         controller.resetMouseWarpTransientState()
+        controller.serviceLifecycleManager.answerDisplayArrangement()
         settings.monitorSetupStatus = .completed
         identificationOverlayController.hide()
         onFinish()

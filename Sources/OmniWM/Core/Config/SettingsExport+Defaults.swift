@@ -46,6 +46,7 @@ extension SettingsExport {
             statusMenu: StatusMenu.defaults(),
             hiddenBar: HiddenBar.defaults(),
             animationsEnabled: true,
+            animationFeel: .balanced,
             animationSpeed: 1,
             clipboard: Clipboard.defaults(),
             quakeTerminal: QuakeTerminal.defaults(),
@@ -53,6 +54,16 @@ extension SettingsExport {
             tabRailMode: .reserved,
             tabRailPosition: .left
         )
+    }
+}
+
+extension SettingsExport {
+    static func newSetup() -> SettingsExport {
+        var export = defaults()
+        let set = HotkeySet().printed(on: .now)
+        export.hotkeySet = set
+        export.hotkeyBindings = HotkeyBindingRegistry.defaults(in: set)
+        return export
     }
 }
 
@@ -136,7 +147,8 @@ extension SettingsExport.Niri {
             keepSizesOnDisplayMove: false,
             keepSizesOnSettingsChange: false,
             keepStripEndsOnScreen: false,
-            showSharedEdgePreviews: false
+            showSharedEdgePreviews: false,
+            picturesWhileSliding: false
         )
     }
 }

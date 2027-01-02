@@ -137,6 +137,7 @@ extension WMController {
             moveAllWindowsFromBar(from: source, to: target)
         case .renameWorkspace,
              .editShellWidget,
+             .editBar,
              .openBarWidgetSettings,
              .openNetworkPermissions:
             return
@@ -163,8 +164,7 @@ extension WMController {
             assignWindowToScratchpadFromBar(token, to: index)
         case let .createAppRule(token):
             AppRulesWindowController.shared.show(
-                settings: settings,
-                controller: self,
+                settings: settings, controller: self,
                 draft: windowDecisionDebugSnapshot(for: token).flatMap(AppRuleDraft.guided(from:))
             )
         case let .closeWindow(token):

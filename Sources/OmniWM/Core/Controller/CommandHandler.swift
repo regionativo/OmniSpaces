@@ -63,10 +63,16 @@ final class CommandHandler {
             return .ignoredOverview
         }
 
+        if case let .sizing(.resizeContainerPrimarySpan(grow)) = command,
+           currentLayoutType(for: controller) == .dwindle
+        {
+            return performAllowedCommand(.dwindle(.resizeFocusedWindow(grow)), source: source, controller: controller)
+        }
+
         let compatibility = command.layoutCompatibility
         guard compatibility == .shared || Self.isLayoutCompatible(
             compatibility,
-            with: controller.commandHandler.currentLayoutType()
+            with: currentLayoutType(for: controller)
         ) else {
             return .ignoredLayoutMismatch
         }
@@ -92,7 +98,10 @@ final class CommandHandler {
     ) -> ExternalCommandResult {
         var changeStart = layoutChangeStart(recording: command, controller: controller)
         let mixedTransferSource = mixedTransferSelection(for: command, controller: controller)
-        defer { finishLayoutChange(changeStart, transfer: mixedTransferSource, controller: controller) }
+        defer {
+            finishLayoutChange(changeStart, transfer: mixedTransferSource, controller: controller)
+            controller.onTourCommand?()
+        }
         return dispatch(command, source: source, controller: controller, changeStart: &changeStart)
     }
 
@@ -132,6 +141,7 @@ final class CommandHandler {
         case .openSettings: controller.openSettings()
         case .openCommunity: controller.openCommunityWindow()
         case .openWelcome: handler.openWelcome?()
+        case .toggleDisplayArranging: controller.settings.monitors.arrangesAutomatically.toggle()
         case .pauseOmniSpaces: controller.pauseMode.toggleSoon(controller)
         case let .windowMark(action):
             return handler.performWindowMarkAction(action, for: controller.workspaceManager.nativeManagedFocusToken)
@@ -327,6 +337,10 @@ extension CommandHandler {
 
     private func currentLayoutType() -> LayoutType {
         guard let controller else { return .niri }
+        return Self.currentLayoutType(for: controller)
+    }
+
+    private static func currentLayoutType(for controller: WMController) -> LayoutType {
         guard let ws = controller.activeWorkspace() else { return .niri }
         return controller.settings.workspaces.layoutType(for: ws.name)
     }

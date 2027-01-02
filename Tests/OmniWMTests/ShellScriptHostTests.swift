@@ -133,6 +133,33 @@ final class ShellScriptHostTests: XCTestCase {
         XCTAssertEqual(store.string(nodes[2].content.reserve), "100%")
     }
 
+    func testAnEmptyChildLeavesItsSiblingsAndTheirPlaces() throws {
+        for (children, empty) in [
+            ("nil, box, box", [1, 0]), ("box, nil, box", [0, 1]), ("box, false, nil, box", [0, 2]),
+            ("nil, nil, nil, box, nil", [3]), ("box, box, nil", [0, 0]), ("nil", [])
+        ] as [(String, [UInt16])] {
+            let script = try Script("function render() local box = ui.box{ w = 1 } return ui.row{ \(children) } end")
+            XCTAssertEqual(script.render().status, OMNI_OK, script.message)
+            let nodes = decode(script.output)
+            XCTAssertEqual(nodes.dropFirst().map(\.kind), empty.map { _ in .box }, children)
+            XCTAssertEqual(nodes.dropFirst().map(\.emptyPlaces), empty, children)
+        }
+    }
+
+    @MainActor
+    func testEveryPlaceUpToTheNodeLimitIsCounted() throws {
+        let last = ShellWidgetLayout.nodeCapacity
+        let script = try Script("function render() return ui.row{ [\(last)] = ui.box{}, [\(last + 1)] = ui.box{} } end")
+        XCTAssertEqual(script.render().status, OMNI_OK, script.message)
+        XCTAssertEqual(decode(script.output).dropFirst().map(\.emptyPlaces), [UInt16(last - 1)])
+    }
+
+    func testAnInputStillRefusesChildrenAfterAnEmptyPlace() throws {
+        let script = try Script("function render() return ui.input{ key = \"field\", nil, ui.box{} } end")
+        XCTAssertNotEqual(script.render().status, OMNI_OK)
+        XCTAssertTrue(script.message.contains("does not accept children"), script.message)
+    }
+
     func testGeometryNumbersStayFiniteThroughLayout() throws {
         let measure: MeasureText = { _, _, _, _, _, width, height in
             width.pointee = 10
@@ -163,7 +190,7 @@ final class ShellScriptHostTests: XCTestCase {
         XCTAssertEqual(huge.render().status, OMNI_OK, huge.message)
         let nodes = decode(huge.output)
         XCTAssertEqual(nodes[0].layout.gap, 1e6)
-        XCTAssertEqual(nodes[0].layout.padding, 0)
+        XCTAssertEqual(nodes[0].layout.padding, Insets())
         XCTAssertEqual(nodes[2].layout.width, 1e6)
         XCTAssertEqual(nodes[2].layout.height, 1e6)
         XCTAssertEqual(nodes[4].layout.width, 1e6)
@@ -341,7 +368,7 @@ final class ShellScriptHostTests: XCTestCase {
         XCTAssertEqual(interval, 1)
         let uptime = (seconds: 93_784.0, label: "1d 2h 3m")
         let display = ShellSystemDisplay(width: 5120, height: 2880, refresh: 120)
-        let system = ShellSystemData(
+        var system = ShellSystemData(
             memoryUsed: 8 << 30,
             memoryTotal: 16 << 30,
             pressure: .warning,
@@ -387,6 +414,12 @@ final class ShellScriptHostTests: XCTestCase {
             "\(display.width)×\(display.height) @ \(display.refresh) Hz"
         ])
         XCTAssertEqual(nodes.filter { $0.kind == .progress }.map(\.content.value), [420, 0, 500, 400])
+
+        (system.diskUsed, system.diskTotal) = (0, 0)
+        widget.set("system") { system.write(into: &$0) }
+        let labels = widget.renderPopout().filter { $0.kind == .label }.map { widget.text.string($0.content.text) }
+        let disk = try XCTUnwrap(labels.firstIndex(of: "Disk"))
+        XCTAssertEqual(labels[disk ... disk + 2], ["Disk", "—", "Unavailable"])
     }
 
     func testUnchangedRenderDoesNotPublish() throws {

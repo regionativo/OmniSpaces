@@ -5,6 +5,7 @@ import Darwin
 import Foundation
 import IOKit
 import IOKit.ps
+import SystemConfiguration
 
 struct CPUTicks: Equatable, Sendable {
     var busy: UInt64
@@ -334,25 +335,29 @@ enum SystemStatsSampler {
     }
 
     static func diskSample() -> (used: Int64, total: Int64) {
-        let url = URL(fileURLWithPath: "/")
-        guard let values = try? url.resourceValues(forKeys: [
-            .volumeTotalCapacityKey,
-            .volumeAvailableCapacityForImportantUsageKey
-        ]),
-            let total = values.volumeTotalCapacity
-        else {
+        let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [
+            .volumeTotalCapacityKey, .volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey
+        ])
+        return diskUsage(
+            total: values?.volumeTotalCapacity, free: values?.volumeAvailableCapacity,
+            freeWithClearing: values?.volumeAvailableCapacityForImportantUsage
+        )
+    }
+
+    static func diskUsage(total: Int?, free: Int?, freeWithClearing: Int64?) -> (used: Int64, total: Int64) {
+        let clearable = freeWithClearing.flatMap { $0 > 0 ? $0 : nil }
+        guard let total = total.map(Int64.init), let free = clearable ?? free.map(Int64.init), free >= 0 else {
             return (0, 0)
         }
-        let available = values.volumeAvailableCapacityForImportantUsage ?? 0
-        return (Int64(total) - available, Int64(total))
+        return (total - min(free, total), total)
     }
 
     static func hostInfo() -> SystemStatsHostInfo {
         SystemStatsHostInfo(
             chip: sysctlString("machdep.cpu.brand_string") ?? "Apple Silicon",
-            modelIdentifier: sysctlString("hw.model") ?? "Mac",
+            modelIdentifier: sysctlString("hw.product") ?? "Mac",
             osVersion: ProcessInfo.processInfo.operatingSystemVersionString,
-            hostname: Host.current().localizedName ?? ProcessInfo.processInfo.hostName
+            hostname: SCDynamicStoreCopyComputerName(nil, nil) as String? ?? ProcessInfo.processInfo.hostName
         )
     }
 
