@@ -112,7 +112,7 @@ struct BarEditArrangement {
     }
 
     private func waiting(for name: String, on key: ShellBarKey, host: ShellWidgetHost?) -> Bool {
-        guard let host, BarOrder(host.config) == order else { return true }
+        guard let host, BarOrder(host.config, onMonitorNamed: host.bars[key]?.monitor) == order else { return true }
         if host.missingWidgets.contains(name) { return false }
         guard let state = host.widgets[name] else { return true }
         if state.lastFailure != nil { return false }

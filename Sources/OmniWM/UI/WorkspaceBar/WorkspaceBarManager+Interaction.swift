@@ -193,7 +193,8 @@ extension WorkspaceBarManager {
         let edge = controller.settings.workspaceBar.resolved(for: instance.monitor).position.popupEdge
         let point = event.barEditPoint
         let place = BarEditOverlay(island: island, edge: edge, lanes: instance.lanes(of: island))
-            .track(order: BarOrder(shellConfiguration.config)).destination(at: point, removing: nil)
+            .track(order: BarOrder(shellConfiguration.config, onMonitorNamed: instance.monitor.name))
+            .destination(at: point, removing: nil)
         hoverPreview?.dismiss()
         present(
             Self.barMenuItems(place: place), at: view.convert(event.locationInWindow, from: nil), in: view,

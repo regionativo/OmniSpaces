@@ -86,7 +86,8 @@ extension BarEditLayer {
             || WorkspaceBarManager.isDark(NSApplication.shared.effectiveAppearance)
         let hasNotch = geometry.zones(frame: frame, monitor: bar.monitor, resolved: resolved)?.notch != nil
         let input = BarEditIdle.Input(
-            order: BarOrder(host.config), slots: host.slots(for: monitor), missing: host.missingWidgets,
+            order: BarOrder(host.config, onMonitorNamed: bar.monitor.name), slots: host.slots(for: monitor),
+            missing: host.missingWidgets,
             failures: host.failures, split: split, vertical: bar.snapshot.orientation.isVertical,
             length: hasNotch ? 0 : frame.width, thickness: bar.snapshot.barHeight,
             dark: dark, revision: editor.desktop.configuration.revision, textColor: resolved.textColor

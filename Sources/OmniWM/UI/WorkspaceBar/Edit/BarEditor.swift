@@ -75,7 +75,7 @@ final class BarEditor {
     }
 
     var order: BarOrder {
-        draft ?? BarOrder(desktop.configuration.config)
+        draft ?? BarOrder(desktop.configuration.config, onMonitorNamed: displayName)
     }
 
     var isSavingOrder: Bool {
@@ -272,7 +272,9 @@ final class BarEditor {
                     return await desktop.reload()
                 }
                 try await saves.write(step) {
-                    try await desktop.configuration.editBar(profile: profile, slot: slot, confirm: confirm) { layout in
+                    try await desktop.configuration.editBar(
+                        profile: profile, slot: slot, display: ownLanesDisplay, confirm: confirm
+                    ) { layout in
                         if BarOrder(layout) == before { next.write(to: &layout) }
                     }
                 }

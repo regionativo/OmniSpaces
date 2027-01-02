@@ -46,6 +46,28 @@ final class ShellDisplayLanesTests: XCTestCase {
         XCTAssertEqual(config.lane(of: "volume", onMonitorNamed: "Odyssey G95C")?.rank, 0)
     }
 
+    func testTheBarEditorOrderIsTheOneOnItsDisplay() throws {
+        try write("""
+        return { profiles = { default = {
+            leading = { "apple-menu" },
+            trailing = { "volume", "clock" },
+            displays = { { monitorName = "Sidecar Display (AirPlay)", trailing = { "clock" } } },
+        } } }
+        """, to: "shell.luau")
+        var problems: [String] = []
+        let config = try XCTUnwrap(ShellConfig.load(shellDirectory: root, problems: &problems))
+
+        XCTAssertEqual(
+            BarOrder(config, onMonitorNamed: "Sidecar Display (AirPlay)"),
+            BarOrder(leading: ["apple-menu"], trailing: ["clock"])
+        )
+        XCTAssertEqual(BarOrder(config, onMonitorNamed: "Odyssey G95C"), BarOrder(config))
+        XCTAssertEqual(
+            BarOrder(config, onMonitorNamed: nil),
+            BarOrder(leading: ["apple-menu"], trailing: ["volume", "clock"])
+        )
+    }
+
     func testAWidgetOnlyOneDisplayListsIsStillLoaded() throws {
         try write("""
         return { profiles = { default = {

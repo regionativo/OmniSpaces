@@ -158,7 +158,9 @@ final class BarEditLayer {
             if gap != nil { caughtUp = false }
             if view.rootView.editGap != gap { view.rootView.editGap = gap }
         }
-        if caughtUp, !editor.isSavingOrder, !covers.isEmpty, let host, BarOrder(host.config) == arrangement.order {
+        if caughtUp, !editor.isSavingOrder, !covers.isEmpty, let host,
+           BarOrder(host.config, onMonitorNamed: editor.displayName) == arrangement.order
+        {
             arrangement.settled()
         }
     }

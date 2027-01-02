@@ -23,6 +23,16 @@ struct BarOrder: Equatable, Sendable {
         trailing = config.trailing
     }
 
+    // OmniSpaces: the widgets of the bar on one display, which may have its own.
+    init(_ config: ShellConfig, onMonitorNamed name: String?) {
+        guard let name else {
+            self.init(config)
+            return
+        }
+        let lanes = config.lanes(onMonitorNamed: name)
+        self.init(leading: lanes.leading, center: lanes.center, trailing: lanes.trailing)
+    }
+
     init(_ layout: ShellBarLayout) {
         leading = layout.leading
         center = layout.center
